@@ -1,0 +1,6 @@
+{
+  "needs_owner": false,
+  "registration": "invite",
+  "password_min": 10,
+  "version": "0.1.0"
+}

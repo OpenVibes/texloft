@@ -1,0 +1,7 @@
+{
+  "name": "Technical Report",
+  "description": "Structured technical or laboratory report with metadata header, summary, booktabs tables, and references.",
+  "kind": "report",
+  "engine": "pdflatex",
+  "order": 8
+}

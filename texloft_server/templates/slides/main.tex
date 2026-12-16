@@ -1,0 +1,135 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Clean custom typographic style (no stock Beamer theme)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+% Calm light-paper palette with slate text and steel-blue accent
+\definecolor{slidebg}{HTML}{FAF9F6}
+\definecolor{ink}{HTML}{1C242B}
+\definecolor{muted}{HTML}{5E6C77}
+\definecolor{accent}{HTML}{215E85}
+\definecolor{rulecol}{HTML}{D8DEE4}
+\definecolor{cardbg}{HTML}{F0F3F6}
+
+\setbeamercolor{background canvas}{bg=slidebg}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=muted}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{item}{fg=accent}
+\setbeamercolor{block title}{fg=accent,bg=cardbg}
+\setbeamercolor{block body}{fg=ink,bg=cardbg}
+
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+
+% Remove clutter and define clean headers/footers
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamersize{text margin left=1.2cm,text margin right=1.2cm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.55cm}%
+  \insertframetitle\par%
+  \vspace*{0.18cm}%
+  {\color{rulecol}\hrule height 0.6pt}%
+  \vspace*{0.25cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.75\paperwidth,ht=2.8ex,dp=1.6ex,leftskip=1.2cm]{author}%
+      \footnotesize\color{muted}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.25\paperwidth,ht=2.8ex,dp=1.6ex,rightskip=1.2cm]{date}%
+      \hfill\footnotesize\color{muted}\insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\setbeamertemplate{title page}{%
+  \vspace*{1.6cm}
+  {\color{accent}\rule{1.8cm}{2.2pt}}\par
+  \vspace{0.5cm}
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vspace{0.35cm}
+  {\large\color{muted}\insertsubtitle\par}
+  \vfill
+  {\normalsize\color{ink}\insertauthor\par}
+  \vspace{0.15cm}
+  {\small\color{muted}\insertdate\par}
+  \vspace*{0.8cm}
+}
+
+\title{{{title}}}
+\subtitle{A concise overview of motivation, methods, and results}
+\author{{{author}}}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Motivation}
+  \begin{itemize}
+    \setlength{\itemsep}{0.65em}
+    \item Keep each slide focused on a single idea with generous whitespace.
+    \item Use one calm accent colour for hierarchy and key numbers.
+    \item Replace decorative banners with clear typography and alignment.
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{block}{Key Takeaway}
+    A well-paced slide deck lets the audience read each figure in three seconds.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Model and Quantitative Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Governing Relation}\par
+      \vspace{0.4em}
+      \[
+        \eta(t) = \sum_{k=1}^{K} a_k \cos(\omega_k t - \phi_k)
+      \]
+      \vspace{0.4em}
+      \noindent{\small\color{muted}Harmonic constituents capture over 94\% of the observed sea-level variance across six winter months.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Error Comparison}\par
+      \vspace{0.6em}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Method & RMSE & Bias \\
+        \midrule
+        Baseline & 4.8\,cm & $+1.1$\,cm \\
+        Harmonic & 1.9\,cm & $-0.2$\,cm \\
+        Proposed & 1.3\,cm & $+0.1$\,cm \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.6em}
+    \item Clean typography improves legibility from the back of the room.
+    \item Tables and equations stay compact when paired side by side.
+    \item Questions and discussion welcome.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

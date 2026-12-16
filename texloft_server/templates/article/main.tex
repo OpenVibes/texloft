@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+
+% Typography and page geometry
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.08}
+
+% Mathematics, tables, and graphics
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+
+% Subtle section styling
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+% Quiet hyperlinks (no bright boxes)
+\definecolor{linkblue}{HTML}{1F4E79}
+\usepackage[
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue
+]{hyperref}
+
+\title{\textbf{{{title}}}}
+\author{{{author}}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A concise summary of the research question, the method used, and the principal finding. Keep the abstract self-contained and under two hundred words so readers can scan the contribution at a glance.
+\end{abstract}
+
+\section{Introduction}
+Introduce the problem and motivate why it matters. Prior field measurements show that small geometric changes can alter system response substantially~\citep{arden2024baseline}. In this article we outline a clean structure for presenting observations, models, and quantitative tables.
+
+\section{Method}
+State the governing model clearly and define every symbol on first use. For a linear damped oscillator forced at frequency $\omega$, the steady-state amplitude obeys
+\begin{equation}
+  A(\omega) = \frac{F_0 / m}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\zeta\omega_0\omega)^2}},
+  \label{eq:amplitude}
+\end{equation}
+where $\omega_0$ is the natural angular frequency and $\zeta$ is the dimensionless damping ratio.
+
+\section{Results}
+Table~\ref{tab:summary} illustrates clean tabular formatting using \texttt{booktabs} rules without vertical lines.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Example summary of measured and modelled quantities.}
+  \label{tab:summary}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Case & Observed & Modelled & Residual \\
+    \midrule
+    Baseline & 1.42 & 1.40 & $+0.02$ \\
+    Sheltered & 0.89 & 0.91 & $-0.02$ \\
+    Exposed & 2.18 & 2.15 & $+0.03$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Summarize the main takeaways and point out open questions for future work. Reference Equation~\eqref{eq:amplitude} and Table~\ref{tab:summary} as needed.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

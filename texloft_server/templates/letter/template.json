@@ -1,0 +1,7 @@
+{
+  "name": "Letter",
+  "description": "Clean modern correspondence and cover letter layout with a quiet letterhead and balanced spacing.",
+  "kind": "letter",
+  "engine": "pdflatex",
+  "order": 6
+}

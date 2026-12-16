@@ -1,0 +1,98 @@
+{
+  "files": [
+    {
+      "path": "tides.tex",
+      "kind": "root",
+      "size": 19800,
+      "sha": "07fb06a0d12b06cc661585ac1c8bf41d75a10e79d178a635fd4633a5c533a033",
+      "modified_at": "2026-12-14T11:56:38Z",
+      "mime": "text/x-tex",
+      "state": "used",
+      "editable": true,
+      "stored": true,
+      "used_by": [],
+      "meta": {},
+      "thumb_url": null,
+      "found": []
+    },
+    {
+      "path": "refs.bib",
+      "kind": "bib",
+      "size": 4072,
+      "sha": "17b65d9dfa8f1249ce34371d6927d80ed7bb86296ed886bad60ceacae9d9d670",
+      "modified_at": "2026-12-11T16:44:38Z",
+      "mime": "text/x-tex",
+      "state": "used",
+      "editable": true,
+      "stored": true,
+      "used_by": [
+        {
+          "path": "tides.tex",
+          "line": 318,
+          "command": "\\bibliography"
+        }
+      ],
+      "meta": {},
+      "thumb_url": null,
+      "found": []
+    },
+    {
+      "path": "figures/harbour_bathymetry.png",
+      "kind": "figure",
+      "size": 78831,
+      "sha": "6a57f9bfcae7b9bea968e9cd5c6086e85e8df52085f5b20b4a18881e39e3041a",
+      "modified_at": "2026-11-27T16:44:38Z",
+      "mime": "image/png",
+      "state": "used",
+      "editable": false,
+      "stored": false,
+      "used_by": [
+        {
+          "path": "tides.tex",
+          "line": 125,
+          "command": "\\includegraphics"
+        }
+      ],
+      "meta": {
+        "format": "png",
+        "width": 960,
+        "height": 580
+      },
+      "thumb_url": "/api/v1/versions/17/thumb?path=figures/harbour_bathymetry.png&v=6a57f9bfcae7&exp=1797465600&sig=184326bd0fe1b8efd78e0682ab443c42",
+      "found": []
+    },
+    {
+      "path": "figures/sensor_waveform.png",
+      "kind": "figure",
+      "size": 29990,
+      "sha": "94875d53d719308612b83abef3035897e0e309b1a44de73b6fd06b317fe170d1",
+      "modified_at": "2026-12-03T16:44:38Z",
+      "mime": "image/png",
+      "state": "used",
+      "editable": false,
+      "stored": false,
+      "used_by": [
+        {
+          "path": "tides.tex",
+          "line": 161,
+          "command": "\\includegraphics"
+        }
+      ],
+      "meta": {
+        "format": "png",
+        "width": 960,
+        "height": 500
+      },
+      "thumb_url": "/api/v1/versions/17/thumb?path=figures/sensor_waveform.png&v=94875d53d719&exp=1797465600&sig=1ecff90b8580e099cd5f39bf4c95cd85",
+      "found": []
+    }
+  ],
+  "icons": [],
+  "totals": {
+    "used": 4,
+    "missing": 0,
+    "unresolved": 0,
+    "unused": 0,
+    "bytes": 132693
+  }
+}

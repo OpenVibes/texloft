@@ -1,0 +1,133 @@
+{
+  "ran_at": "2026-12-15T16:44:41Z",
+  "built": true,
+  "items": [
+    {
+      "id": "missing-files",
+      "level": "ok",
+      "title": "All figures and inputs found",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "undefined-refs",
+      "level": "ok",
+      "title": "All cross-references resolve",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "undefined-cites",
+      "level": "ok",
+      "title": "All citations have bibliography entries",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "uncited",
+      "level": "info",
+      "title": "2 bibliography entries are never cited",
+      "detail": "bjerke2021mooring, holm2020datum",
+      "where": [
+        {
+          "path": "refs.bib",
+          "line": 121
+        },
+        {
+          "path": "refs.bib",
+          "line": 130
+        }
+      ]
+    },
+    {
+      "id": "duplicate-entries",
+      "level": "warning",
+      "title": "1 duplicate bibliography entry",
+      "detail": "solberg2024entrance_dup (same as solberg2024entrance)",
+      "where": [
+        {
+          "path": "refs.bib",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "id": "preprints",
+      "level": "warning",
+      "title": "2 preprints in the bibliography",
+      "detail": "Check for published versions: solberg2026preprint, okafor2026corr",
+      "where": [
+        {
+          "path": "refs.bib",
+          "line": 104
+        },
+        {
+          "path": "refs.bib",
+          "line": 113
+        }
+      ]
+    },
+    {
+      "id": "overfull",
+      "level": "info",
+      "title": "Build the PDF to check for overfull boxes",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "fonts",
+      "level": "info",
+      "title": "Font embedding not checked yet",
+      "detail": "Build the PDF to inspect embedded fonts.",
+      "where": []
+    },
+    {
+      "id": "todos",
+      "level": "ok",
+      "title": "No TODOs or placeholders",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "page-limit",
+      "level": "ok",
+      "title": "3 of 12 pages",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "blind",
+      "level": "ok",
+      "title": "Double-blind check is off",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "paper-size",
+      "level": "info",
+      "title": "Paper size not checked yet",
+      "detail": "Build the PDF to detect paper size.",
+      "where": []
+    },
+    {
+      "id": "unused-figures",
+      "level": "ok",
+      "title": "No unused figures",
+      "detail": "",
+      "where": []
+    },
+    {
+      "id": "stale-pdf",
+      "level": "ok",
+      "title": "PDF is up to date",
+      "detail": "",
+      "where": []
+    }
+  ],
+  "totals": {
+    "error": 0,
+    "warning": 2,
+    "info": 4,
+    "ok": 8
+  }
+}

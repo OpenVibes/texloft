@@ -1,0 +1,7 @@
+{
+  "name": "Curriculum Vitae",
+  "description": "One-page modern CV with FontAwesome 5 contact icons, clean section rules, and crisp spacing.",
+  "kind": "resume",
+  "engine": "pdflatex",
+  "order": 5
+}

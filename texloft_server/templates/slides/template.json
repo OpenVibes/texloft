@@ -1,0 +1,7 @@
+{
+  "name": "Slides",
+  "description": "Clean 16:9 Beamer presentation with a custom minimal typographic style instead of a stock theme.",
+  "kind": "slides",
+  "engine": "pdflatex",
+  "order": 4
+}

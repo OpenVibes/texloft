@@ -1,0 +1,882 @@
+{
+  "projects": [
+    {
+      "id": 15,
+      "title": "cheat-sheet-compact",
+      "kind": "cheatsheet",
+      "kind_by": "ai",
+      "summary": "cheat-sheet-compact is a cheatsheet.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "accepted",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "latex",
+        "reference"
+      ],
+      "shelf_ids": [
+        3
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 31,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Teaching/cheat-sheets/cheat-sheet-compact.tex",
+      "authors": [],
+      "pages": null,
+      "words": 113,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-20T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 14,
+      "title": "cheat-sheet-slate",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "cheat-sheet-slate is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "accepted",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "latex",
+        "reference"
+      ],
+      "shelf_ids": [
+        3
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 32,
+      "main_pinned": false,
+      "versions_count": 3,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Teaching/cheat-sheets/cheat-sheet-slate.tex",
+      "authors": [],
+      "pages": null,
+      "words": 199,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-22T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 11,
+      "title": "Mira Solberg",
+      "kind": "resume",
+      "kind_by": "ai",
+      "summary": "Mira Solberg is a resume.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "personal"
+      ],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 26,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Personal/cv/solberg_cv.tex",
+      "authors": [],
+      "pages": 1,
+      "words": 334,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/26/cover?v=af96923ce5a4&exp=1797465600&sig=bde263faff6e221f9d7872cccb030fe1",
+      "updated_at": "2026-12-08T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 4,
+      "title": "Autumn Mooring Deployment Checklist",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Autumn Mooring Deployment Checklist is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "archived",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "old-laptop"
+      ],
+      "shelf_ids": [
+        4
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 2,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 2,
+          "name": "Old laptop",
+          "online": false
+        }
+      ],
+      "path": "~/Notes/field-checklist/mooring_checklist.tex",
+      "authors": [
+        "Maren Solberg"
+      ],
+      "pages": null,
+      "words": 30,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-11T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 3,
+      "title": "Salt-Wedge Mixing in Stratified Fjords",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Salt-Wedge Mixing in Stratified Fjords is a notes. A one-dimensional two-layer box model for winter stratification in narrow northern fjords.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "archived",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "old-laptop"
+      ],
+      "shelf_ids": [
+        4
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 1,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 2,
+          "name": "Old laptop",
+          "online": false
+        }
+      ],
+      "path": "~/Papers/estuary-notes/estuary_model.tex",
+      "authors": [
+        "Maren Solberg"
+      ],
+      "pages": null,
+      "words": 46,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-26T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 7,
+      "title": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Field Notes on Subsurface Acoustic Links in Small Harbours is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 15,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/buoy-drift/early_notes.tex",
+      "authors": [
+        "Ines Okafor",
+        "Mira Solberg"
+      ],
+      "pages": 2,
+      "words": 346,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/15/cover?v=1f636518ba4c&exp=1797465600&sig=8e8931f3f329f5220d03fc0ccd593e66",
+      "updated_at": "2026-12-01T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    }
+  ],
+  "hits": [
+    {
+      "project_id": 15,
+      "project": "cheat-sheet-compact",
+      "version_id": 31,
+      "path": "cheat-sheet-compact.tex",
+      "line": 15,
+      "text": "\\titleformat{\\section}{\\small\\bfseries\\scshape\\color{accent}}{}{0pt}{}[\\vspace{1pt}{\\color{accent!50}\\titlerule[0.5pt]}]",
+      "marks": [
+        [
+          14,
+          21
+        ]
+      ]
+    },
+    {
+      "project_id": 15,
+      "project": "cheat-sheet-compact",
+      "version_id": 31,
+      "path": "cheat-sheet-compact.tex",
+      "line": 16,
+      "text": "\\titlespacing*{\\section}{0pt}{6pt}{2pt}",
+      "marks": [
+        [
+          16,
+          23
+        ]
+      ]
+    },
+    {
+      "project_id": 15,
+      "project": "cheat-sheet-compact",
+      "version_id": 31,
+      "path": "cheat-sheet-compact.tex",
+      "line": 24,
+      "text": "\\section*{1. Tidal Constituents}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 15,
+      "project": "cheat-sheet-compact",
+      "version_id": 31,
+      "path": "cheat-sheet-compact.tex",
+      "line": 40,
+      "text": "\\section*{2. Rayleigh Resolution}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 15,
+      "project": "cheat-sheet-compact",
+      "version_id": 31,
+      "path": "cheat-sheet-compact.tex",
+      "line": 50,
+      "text": "\\section*{3. Basin Helmholtz Mode}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 14,
+      "project": "cheat-sheet-slate",
+      "version_id": 32,
+      "path": "cheat-sheet-slate.tex",
+      "line": 17,
+      "text": "\\titleformat{\\section}{\\small\\bfseries\\color{accent}}{}{0pt}{\\colorbox{barbg}{\\makebox[\\dimexpr\\linewidth-2\\fboxsep\\relax][l]{\\strut #1}}}",
+      "marks": [
+        [
+          14,
+          21
+        ]
+      ]
+    },
+    {
+      "project_id": 14,
+      "project": "cheat-sheet-slate",
+      "version_id": 32,
+      "path": "cheat-sheet-slate.tex",
+      "line": 18,
+      "text": "\\titlespacing*{\\section}{0pt}{7pt}{3pt}",
+      "marks": [
+        [
+          16,
+          23
+        ]
+      ]
+    },
+    {
+      "project_id": 14,
+      "project": "cheat-sheet-slate",
+      "version_id": 32,
+      "path": "cheat-sheet-slate.tex",
+      "line": 25,
+      "text": "\\section*{1. Tidal Constituents}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 14,
+      "project": "cheat-sheet-slate",
+      "version_id": 32,
+      "path": "cheat-sheet-slate.tex",
+      "line": 41,
+      "text": "\\section*{2. Rayleigh Resolution}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 14,
+      "project": "cheat-sheet-slate",
+      "version_id": 32,
+      "path": "cheat-sheet-slate.tex",
+      "line": 51,
+      "text": "\\section*{3. Basin Helmholtz Mode}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 11,
+      "project": "Mira Solberg",
+      "version_id": 26,
+      "path": "solberg_cv.tex",
+      "line": 21,
+      "text": "\\titleformat{\\section}",
+      "marks": [
+        [
+          14,
+          21
+        ]
+      ]
+    },
+    {
+      "project_id": 11,
+      "project": "Mira Solberg",
+      "version_id": 26,
+      "path": "solberg_cv.tex",
+      "line": 25,
+      "text": "\\titlespacing*{\\section}{0pt}{10pt}{5pt}",
+      "marks": [
+        [
+          16,
+          23
+        ]
+      ]
+    },
+    {
+      "project_id": 11,
+      "project": "Mira Solberg",
+      "version_id": 26,
+      "path": "solberg_cv.tex",
+      "line": 45,
+      "text": "\\section{\\faGraduationCap\\ Education}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 11,
+      "project": "Mira Solberg",
+      "version_id": 26,
+      "path": "solberg_cv.tex",
+      "line": 56,
+      "text": "\\section{\\faFlask\\ Research \\& Engineering Experience}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 11,
+      "project": "Mira Solberg",
+      "version_id": 26,
+      "path": "solberg_cv.tex",
+      "line": 74,
+      "text": "\\section{\\faBookOpen\\ Selected Publications}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 4,
+      "project": "Autumn Mooring Deployment Checklist",
+      "version_id": 2,
+      "path": "mooring_checklist.tex",
+      "line": 6,
+      "text": "\\section{Deck Preparation}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 4,
+      "project": "Autumn Mooring Deployment Checklist",
+      "version_id": 2,
+      "path": "mooring_checklist.tex",
+      "line": 8,
+      "text": "\\section{Recovery Log}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 3,
+      "project": "Salt-Wedge Mixing in Stratified Fjords",
+      "version_id": 1,
+      "path": "estuary_model.tex",
+      "line": 7,
+      "text": "\\section{Governing Balance}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 3,
+      "project": "Salt-Wedge Mixing in Stratified Fjords",
+      "version_id": 1,
+      "path": "estuary_model.tex",
+      "line": 9,
+      "text": "\\section{Sensitivity to Wind}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 7,
+      "project": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "version_id": 15,
+      "path": "early_notes.tex",
+      "line": 18,
+      "text": "\\section{Preliminary Notes}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 7,
+      "project": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "version_id": 15,
+      "path": "early_notes.tex",
+      "line": 23,
+      "text": "\\section{Acoustic Channel Characterization}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 7,
+      "project": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "version_id": 15,
+      "path": "early_notes.tex",
+      "line": 30,
+      "text": "\\section{Bench Power Measurements}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 7,
+      "project": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "version_id": 15,
+      "path": "early_notes.tex",
+      "line": 33,
+      "text": "\\section{Remaining Hardware Checks}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 6,
+      "project": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "version_id": 14,
+      "path": "buoy_telemetry.tex",
+      "line": 26,
+      "text": "\\section{Introduction}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 6,
+      "project": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "version_id": 14,
+      "path": "buoy_telemetry.tex",
+      "line": 29,
+      "text": "\\section{Acoustic Channel Characterization}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 6,
+      "project": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "version_id": 14,
+      "path": "buoy_telemetry.tex",
+      "line": 36,
+      "text": "\\section{Protocol Frame Architecture}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 6,
+      "project": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "version_id": 14,
+      "path": "buoy_telemetry.tex",
+      "line": 52,
+      "text": "\\section{Winter Reliability Summary}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 6,
+      "project": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "version_id": 14,
+      "path": "buoy_telemetry.tex",
+      "line": 70,
+      "text": "\\section{Conclusion}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/app_calibration.tex",
+      "line": 4,
+      "text": "\\section{Pre-Deployment Bench Procedure}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/app_calibration.tex",
+      "line": 7,
+      "text": "\\section{Automated Quality-Control Flags}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/app_calibration.tex",
+      "line": 27,
+      "text": "\\section{Datum Levelling Checklist}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 5,
+      "project": "Unfinished Harbour Calibration Scratchpad",
+      "version_id": 13,
+      "path": "broken.tex",
+      "line": 13,
+      "text": "\\section{Draft Notes}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 5,
+      "project": "Unfinished Harbour Calibration Scratchpad",
+      "version_id": 13,
+      "path": "broken.tex",
+      "line": 26,
+      "text": "Third, an undefined citation appears in text~\\cite{ghost2099missing}, alongside an unresolved cross-reference to Section~\\ref{sec:notyet}.",
+      "marks": [
+        [
+          113,
+          120
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/ch5_conclusion.tex",
+      "line": 4,
+      "text": "\\section{Summary of Contributions}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/ch5_conclusion.tex",
+      "line": 12,
+      "text": "\\section{Practical Guidance for Harbour Operators}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 18,
+      "project": "Tidal Dynamics and Compact Instrumentation",
+      "version_id": 35,
+      "path": "chapters/ch5_conclusion.tex",
+      "line": 20,
+      "text": "\\section{Directions for Future Work}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 12,
+      "project": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "version_id": 27,
+      "path": "harbour_network_proposal.tex",
+      "line": 45,
+      "text": "\\section{Executive Summary}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 12,
+      "project": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "version_id": 27,
+      "path": "harbour_network_proposal.tex",
+      "line": 48,
+      "text": "\\section{Work Packages and Timeline}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 12,
+      "project": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "version_id": 27,
+      "path": "harbour_network_proposal.tex",
+      "line": 77,
+      "text": "\\section{Budget Summary}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "project_id": 12,
+      "project": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "version_id": 27,
+      "path": "harbour_network_proposal.tex",
+      "line": 98,
+      "text": "\\section{Expected Impact}",
+      "marks": [
+        [
+          1,
+          8
+        ]
+      ]
+    }
+  ],
+  "total": 111
+}

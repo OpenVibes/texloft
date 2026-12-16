@@ -1,0 +1,81 @@
+\documentclass[10.5pt,a4paper]{article}
+
+% Typography and compact margins
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{5A6570}
+
+% Clean uppercase section headers with subtle bottom rule
+\titleformat{\section}
+  {\normalsize\bfseries\scshape\color{accent}}
+  {}{0pt}{}
+  [\vspace{2pt}{\color{accent!40}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt,parsep=0pt}
+
+\newcommand{\entry}[4]{%
+  \textbf{#1} \hfill {\small\color{muted}#2}\\
+  {\small\textit{#3}} \hfill {\small\color{muted}#4}\vspace{2pt}
+}
+
+\begin{document}
+
+% --- Header ---
+{\LARGE\bfseries {{author}}}\\[4pt]
+{\normalsize\color{muted} {{title}}}\\[6pt]
+{\small\color{muted}
+  \faEnvelope\ \href{mailto:you@example.com}{you@example.com} \quad
+  \faGlobe\ \href{https://example.com}{example.com} \quad
+  \faGithub\ \href{https://github.com/example}{github.com/example} \quad
+  \faMapMarker*\ Northport, Coastal Region
+}
+
+\section{Education}
+\entry{Northport Technical Institute}{2022 -- 2026}{Ph.D. in Coastal \& Environmental Engineering}{Northport}
+\begin{itemize}
+  \item Dissertation on harmonic modelling and low-cost telemetry for small sheltered harbours.
+\end{itemize}
+\vspace{4pt}
+\entry{Bergvik University}{2018 -- 2022}{B.Sc. in Applied Physics (Honours)}{Bergvik}
+
+\section{Experience}
+\entry{Research Fellow, Harbour Instrumentation Lab}{2022 -- Present}{Northport Technical Institute}{Northport}
+\begin{itemize}
+  \item Designed and deployed twelve pressure-sensor stations recording continuous tidal series at 2\,Hz.
+  \item Authored open-source calibration and spectral-fitting utilities in Python and C.
+\end{itemize}
+\vspace{4pt}
+\entry{Junior Systems Engineer}{2021 -- 2022}{Fjordline Marine Instruments}{Solheim}
+\begin{itemize}
+  \item Built automated bench-testing pipelines that cut sensor calibration time by 40\%.
+\end{itemize}
+
+\section{Selected Publications}
+\begin{itemize}
+  \item \textbf{{{author}}} and T.~Arden. ``Reading the Tides of Small Harbours.'' \textit{Nordic Journal of Coastal Mechanics}, 2025.
+  \item I.~Okafor and \textbf{{{author}}}. ``Low-Power Harmonic Telemetry for Autonomous Coastal Buoys.'' \textit{Proc.\ Field Instrumentation}, 2024.
+\end{itemize}
+
+\section{Technical Skills}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+  \textbf{Languages} & Python, C, SQL, \LaTeX, Bash \\
+  \textbf{Methods} & Time-series analysis, spectral estimation, sensor calibration, embedded firmware \\
+  \textbf{Tools} & Git, Linux, PGFPlots, NumPy, SciPy
+\end{tabularx}
+
+\end{document}

@@ -1,0 +1,7 @@
+{
+  "name": "Thesis",
+  "description": "Multi-chapter thesis layout with separate chapter files, front matter, running headers, and bibliography.",
+  "kind": "thesis",
+  "engine": "pdflatex",
+  "order": 3
+}

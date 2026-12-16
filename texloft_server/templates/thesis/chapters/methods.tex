@@ -1,0 +1,25 @@
+\chapter{Methodology}
+\label{ch:methods}
+
+This chapter outlines the experimental protocol and data-processing workflow.
+
+\section{Measurement Setup}
+Table~\ref{tab:sensors} summarizes the key specifications of the deployed logging instruments.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of field sensor specifications.}
+  \label{tab:sensors}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Instrument & Range & Resolution & Sample Rate \\
+    \midrule
+    Pressure gauge & 0--10\,m & 0.5\,mm & 2\,Hz \\
+    Barometer & 950--1050\,hPa & 0.05\,hPa & 0.1\,Hz \\
+    Thermistor & $-5$--$35\,^\circ$C & $0.02\,^\circ$C & 0.1\,Hz \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Data Reduction}
+Raw pressure readings are compensated for local barometric fluctuations before harmonic fitting is performed.

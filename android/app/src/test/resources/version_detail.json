@@ -1,0 +1,137 @@
+{
+  "version": {
+    "id": 17,
+    "project_id": 9,
+    "computer_id": 1,
+    "computer": "Studio desk",
+    "dir": "~/Papers/tides",
+    "root": "tides.tex",
+    "path": "~/Papers/tides/tides.tex",
+    "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+    "authors": [
+      "Mira Solberg",
+      "Tomas Arden",
+      "Ines Okafor"
+    ],
+    "label": "Current",
+    "label_by": "rule",
+    "relation": "main",
+    "ordinal": 8,
+    "document_class": "IEEEtran",
+    "class_options": [
+      "conference"
+    ],
+    "engine": "pdflatex",
+    "bib": "bibtex",
+    "words": 1558,
+    "sections": 6,
+    "figures": 6,
+    "tables": 3,
+    "equations": 4,
+    "citations": 12,
+    "pages": 3,
+    "files": 4,
+    "missing": 0,
+    "size": 132693,
+    "modified_at": "2026-12-14T11:56:38Z",
+    "pdf": "fresh",
+    "pdf_url": "/api/v1/versions/17/pdf?v=2c811a63740a&exp=1797465600&sig=b1f4b8c383181f76eb8b3652a8d2d807",
+    "pdf_sha": "2c811a63740ad38046a7ffed88979861f2d588070aee435a47a3012b95976fb3",
+    "pdf_at": "2026-12-15T16:44:40Z",
+    "cover_url": "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+    "last_build": null,
+    "change_note": "Added 900 words; cut 23.",
+    "copies": [
+      {
+        "computer_id": 1,
+        "computer": "Studio desk",
+        "path": "~/Archive/tides-old-laptop/tides.tex",
+        "modified_at": "2026-12-14T11:56:38Z"
+      }
+    ],
+    "git": null,
+    "online": true,
+    "removed": false,
+    "outline": [
+      {
+        "level": 2,
+        "title": "Introduction",
+        "path": "tides.tex",
+        "line": 41,
+        "number": "1"
+      },
+      {
+        "level": 2,
+        "title": "Study Sites and Instrumentation",
+        "path": "tides.tex",
+        "line": 53,
+        "number": "2"
+      },
+      {
+        "level": 2,
+        "title": "Coupled Harmonic and Entrance-Loss Model",
+        "path": "tides.tex",
+        "line": 130,
+        "number": "3"
+      },
+      {
+        "level": 2,
+        "title": "Experimental Results",
+        "path": "tides.tex",
+        "line": 155,
+        "number": "4"
+      },
+      {
+        "level": 3,
+        "title": "Compensation and Time-Series Fit",
+        "path": "tides.tex",
+        "line": 156,
+        "number": "4.1"
+      },
+      {
+        "level": 3,
+        "title": "Cross-Harbour Scaling and Benchmark",
+        "path": "tides.tex",
+        "line": 199,
+        "number": "4.2"
+      },
+      {
+        "level": 3,
+        "title": "Training Window Sensitivity and Siltation Diagnostics",
+        "path": "tides.tex",
+        "line": 255,
+        "number": "4.3"
+      },
+      {
+        "level": 2,
+        "title": "Discussion and Conclusion",
+        "path": "tides.tex",
+        "line": 307,
+        "number": "5"
+      },
+      {
+        "level": 2,
+        "title": "Acknowledgment",
+        "path": "tides.tex",
+        "line": 314,
+        "number": null
+      }
+    ],
+    "abstract": "Small working harbours rarely appear in national tide-gauge networks, yet their narrow stone entrances alter both tidal amplitude and phase relative to nearby open-coast stations. We present an eight-month field campaign across six sheltered harbours along the northern fjord coast using low-cost, barometrically compensated pressure loggers sampled at 2 Hz. Combining a lumped Helmholtz entrance-loss balance with Tikhonov-regularized harmonic regression reduces water-level prediction error from 4.8 cm (open-coast transfer) to 1.3 cm across all six basins, even when trained on a single 15-day spring\u2013neap cycle. We further quantify quadratic entrance friction during winter low-pressure surges and show that a three-parameter geometric prior predicts phase lag within 4.2 minutes at uninstrumented sites.",
+    "packages": [
+      "fontenc",
+      "inputenc",
+      "microtype",
+      "amsmath",
+      "amssymb",
+      "booktabs",
+      "graphicx",
+      "tikz",
+      "pgfplots",
+      "cite",
+      "hyperref"
+    ],
+    "macros": 0,
+    "todos": []
+  }
+}

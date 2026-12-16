@@ -1,0 +1,73 @@
+\documentclass[conference]{IEEEtran}
+
+% Typography and math
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+
+% Quiet links for IEEE manuscripts
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{{{title}}}
+
+\author{
+  \IEEEauthorblockN{{{author}}}
+  \IEEEauthorblockA{
+    Department of Systems Engineering\\
+    Northport Technical Institute\\
+    Email: you@example.com
+  }
+}
+
+\maketitle
+
+\begin{abstract}
+This template provides a ready-to-compile two-column IEEE conference layout with micro-typography, clean tables, and quiet hyperlinks. Replace this paragraph with a brief summary of your problem, method, and quantitative findings.
+\end{abstract}
+
+\begin{IEEEkeywords}
+signal processing, sensor calibration, spectral estimation, embedded telemetry
+\end{IEEEkeywords}
+
+\section{Introduction}
+Two-column conference papers reward tight phrasing and clear visual hierarchy. Early work on compact telemetry nodes highlighted the trade-off between sampling rate and battery endurance~\cite{okafor2024telemetry}. This starter manuscript demonstrates equations, tables, and references configured for \texttt{IEEEtran}.
+
+\section{System Model}
+Given discrete observations $y[n]$ sampled at interval $T_s$, we estimate the harmonic amplitudes by solving the regularized least-squares problem
+\begin{equation}
+  \hat{\theta} = \arg\min_{\theta} \| \Phi \theta - y \|_2^2 + \lambda \|\theta\|_2^2,
+  \label{eq:rls}
+\end{equation}
+where $\Phi$ is the Fourier design matrix and $\lambda > 0$ stabilizes ill-conditioned frequency pairs.
+
+\section{Experimental Summary}
+Table~\ref{tab:ieee-metrics} presents a compact comparison that fits cleanly inside a single column.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of estimation error and runtime.}
+  \label{tab:ieee-metrics}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Estimator & RMSE (mm) & Runtime (ms) \\
+    \midrule
+    Unweighted LS & 14.8 & 1.2 \\
+    Regularized LS~\eqref{eq:rls} & 8.4 & 1.5 \\
+    Adaptive Filter & 9.1 & 2.9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+State the main contribution concisely and note limitations or planned extensions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

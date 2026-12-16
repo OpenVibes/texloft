@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+
+% Typography and layout
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[round]{natbib}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{5E6C77}
+\usepackage[
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent
+]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}{{title}}}
+\fancyhead[R]{\small\color{muted}Technical Report}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+% --- Report title banner ---
+\thispagestyle{plain}
+\noindent
+{\small\scshape\color{accent} Technical Report \hfill \today}\\[6pt]
+{\Huge\bfseries {{title}}}\\[8pt]
+{\large {{author}}}\\[10pt]
+{\color{accent}\rule{\textwidth}{1pt}}
+\vspace{0.5cm}
+
+\section*{Executive Summary}
+This report documents the test setup, calibration measurements, and key conclusions from our evaluation run. Replace this summary with two or three sentences that state the outcome directly.
+
+\section{Scope and Setup}
+All instruments were calibrated against a reference column prior to deployment following the procedure in~\citet{arden2024report}. Readings were logged at 10-second intervals over a 72-hour test window.
+
+\section{Measurements}
+Table~\ref{tab:report-results} lists the observed drift and repeatability across three test units.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Calibration repeatability across tested units.}
+  \label{tab:report-results}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Unit & Mean Offset (mm) & Std.\ Dev.\ (mm) & Pass \\
+    \midrule
+    Unit A & $+0.4$ & 0.3 & Yes \\
+    Unit B & $-0.2$ & 0.4 & Yes \\
+    Unit C & $+0.6$ & 0.3 & Yes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Recommendations}
+All three units met the $\pm 1.0$\,mm acceptance threshold and are cleared for field installation. Re-check zero offsets after six months of continuous immersion.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

@@ -1,0 +1,100 @@
+{
+  "computers": [
+    {
+      "id": 1,
+      "name": "Studio desk",
+      "os": "linux",
+      "mine": true,
+      "owner": null,
+      "roots": [
+        "~"
+      ],
+      "ignore": [],
+      "enabled": true,
+      "online": true,
+      "last_seen": "2026-12-15T16:44:40Z",
+      "press_version": "0.0.0-dev",
+      "tex": {
+        "engines": [
+          "pdflatex",
+          "xelatex",
+          "lualatex"
+        ],
+        "latexmk": true,
+        "biber": true,
+        "synctex": true,
+        "latexdiff": true,
+        "distribution": "TeX Live 2025",
+        "sandbox": false
+      },
+      "auto_scan_hours": 6.0,
+      "watch": true,
+      "auto_clean": "off",
+      "pdf_beside": true,
+      "lent": false,
+      "scanning": false,
+      "last_scan": {
+        "id": 1,
+        "computer_id": 1,
+        "trigger": "first",
+        "status": "done",
+        "started_at": "2026-12-15T16:44:40Z",
+        "finished_at": "2026-12-15T16:44:40Z",
+        "counts": {
+          "folders": 27,
+          "tex_files": 37,
+          "versions": 31,
+          "added": 31,
+          "changed": 0,
+          "files": 78,
+          "removed": 0
+        },
+        "error": null
+      },
+      "counts": {
+        "projects": 14,
+        "versions": 31,
+        "files": 78,
+        "leftovers": 42,
+        "leftover_bytes": 75911,
+        "trash_bytes": 0
+      },
+      "key_prefix": "txk_sian",
+      "created_at": "2026-12-15T16:44:38Z"
+    },
+    {
+      "id": 2,
+      "name": "Old laptop",
+      "os": "mac",
+      "mine": true,
+      "owner": null,
+      "roots": [
+        "~/Papers",
+        "~/Notes"
+      ],
+      "ignore": [],
+      "enabled": true,
+      "online": false,
+      "last_seen": "2026-12-01T16:44:38Z",
+      "press_version": "0.1.0",
+      "tex": null,
+      "auto_scan_hours": 6.0,
+      "watch": true,
+      "auto_clean": "off",
+      "pdf_beside": true,
+      "lent": false,
+      "scanning": false,
+      "last_scan": null,
+      "counts": {
+        "projects": 2,
+        "versions": 2,
+        "files": 2,
+        "leftovers": 0,
+        "leftover_bytes": 0,
+        "trash_bytes": 0
+      },
+      "key_prefix": "txk_Xk3b",
+      "created_at": "2026-12-15T16:44:38Z"
+    }
+  ]
+}

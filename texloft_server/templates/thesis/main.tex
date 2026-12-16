@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{report}
+
+% Typography and margins
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[inner=3.0cm,outer=2.6cm,top=2.8cm,bottom=2.8cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+
+% Math, tables, and headers
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[round]{natbib}
+
+% Clean chapter headings
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries}
+  {\chaptername\ \thechapter}{8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-12pt}{28pt}
+
+% Quiet links
+\definecolor{accent}{HTML}{1F4E79}
+\usepackage[
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent
+]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+% --- Front matter ---
+\pagenumbering{roman}
+\begin{titlepage}
+  \centering
+  \vspace*{2.2cm}
+  {\large\scshape Department of Applied Sciences \par}
+  \vspace{2.5cm}
+  {\Huge\bfseries {{title}} \par}
+  \vspace{1.2cm}
+  {\large A thesis submitted in partial fulfilment of the requirements\\for the degree of Master of Science \par}
+  \vspace{2.5cm}
+  {\Large {{author}} \par}
+  \vfill
+  {\normalsize Northport Technical Institute \\ \today \par}
+\end{titlepage}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This thesis investigates how compact physical models and field measurements can be combined to predict seasonal coastal behaviour. Replace this text with a concise overview of your chapters, findings, and contributions.
+
+\tableofcontents
+\clearpage
+
+% --- Main matter ---
+\pagenumbering{arabic}
+\include{chapters/intro}
+\include{chapters/methods}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

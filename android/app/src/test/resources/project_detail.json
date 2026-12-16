@@ -1,0 +1,516 @@
+{
+  "project": {
+    "id": 9,
+    "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+    "kind": "paper",
+    "kind_by": "ai",
+    "summary": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays is a paper. Small working harbours rarely appear in national tide-gauge networks, yet their narrow stone entrances alter both tidal amplitude and phase relative to nearby open-coast stations.",
+    "role": "owner",
+    "owner_name": null,
+    "shared_with": 1,
+    "status": "review",
+    "deadline": "2026-12-26",
+    "venue": "Journal of Coastal Fluid Mechanics",
+    "page_limit": 12,
+    "blind": false,
+    "engine": "auto",
+    "shell_escape": false,
+    "auto_build": false,
+    "note": "Reviewer 2 asked for a clearer explanation of the entrance-channel drag coefficient before camera-ready.",
+    "tags": [
+      "harbour",
+      "kaldvik",
+      "tides"
+    ],
+    "shelf_ids": [
+      1
+    ],
+    "starred": true,
+    "hidden": false,
+    "main_version_id": 17,
+    "main_pinned": false,
+    "versions_count": 8,
+    "copies_count": 8,
+    "computers": [
+      {
+        "id": 1,
+        "name": "Studio desk",
+        "online": true
+      }
+    ],
+    "path": "~/Papers/tides/tides.tex",
+    "authors": [
+      "Mira Solberg",
+      "Tomas Arden",
+      "Ines Okafor"
+    ],
+    "pages": 3,
+    "words": 1558,
+    "figures": 6,
+    "missing": 0,
+    "errors": 0,
+    "warnings": 0,
+    "pdf": "fresh",
+    "cover_url": "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+    "updated_at": "2026-12-14T11:56:38Z",
+    "built_at": null,
+    "created_at": "2026-12-15T16:44:40Z",
+    "suggestions": 0
+  },
+  "versions": [
+    {
+      "id": 17,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides.tex",
+      "path": "~/Papers/tides/tides.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Current",
+      "label_by": "rule",
+      "relation": "main",
+      "ordinal": 8,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 1558,
+      "sections": 6,
+      "figures": 6,
+      "tables": 3,
+      "equations": 4,
+      "citations": 12,
+      "pages": 3,
+      "files": 4,
+      "missing": 0,
+      "size": 132693,
+      "modified_at": "2026-12-14T11:56:38Z",
+      "pdf": "fresh",
+      "pdf_url": "/api/v1/versions/17/pdf?v=2c811a63740a&exp=1797465600&sig=b1f4b8c383181f76eb8b3652a8d2d807",
+      "pdf_sha": "2c811a63740ad38046a7ffed88979861f2d588070aee435a47a3012b95976fb3",
+      "pdf_at": "2026-12-15T16:44:40Z",
+      "cover_url": "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+      "last_build": null,
+      "change_note": "Added 900 words; cut 23.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides.tex",
+          "modified_at": "2026-12-14T11:56:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 23,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft6.tex",
+      "path": "~/Papers/tides/tides_draft6.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 6",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 6,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 1560,
+      "sections": 6,
+      "figures": 6,
+      "tables": 3,
+      "equations": 4,
+      "citations": 12,
+      "pages": null,
+      "files": 4,
+      "missing": 0,
+      "size": 132719,
+      "modified_at": "2026-12-11T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 687 words; cut 52.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft6.tex",
+          "modified_at": "2026-12-11T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 22,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft5.tex",
+      "path": "~/Papers/tides/tides_draft5.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 5",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 5,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 925,
+      "sections": 4,
+      "figures": 4,
+      "tables": 1,
+      "equations": 4,
+      "citations": 11,
+      "pages": null,
+      "files": 4,
+      "missing": 0,
+      "size": 125501,
+      "modified_at": "2026-12-11T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 100 words; cut 26.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft5.tex",
+          "modified_at": "2026-12-11T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 21,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft4.tex",
+      "path": "~/Papers/tides/tides_draft4.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 4",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 4,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 851,
+      "sections": 4,
+      "figures": 2,
+      "tables": 1,
+      "equations": 4,
+      "citations": 11,
+      "pages": null,
+      "files": 3,
+      "missing": 0,
+      "size": 93766,
+      "modified_at": "2026-12-11T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 193 words; cut 21.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft4.tex",
+          "modified_at": "2026-12-11T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 20,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft3.tex",
+      "path": "~/Papers/tides/tides_draft3.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 3",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 3,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 679,
+      "sections": 3,
+      "figures": 2,
+      "tables": 1,
+      "equations": 0,
+      "citations": 10,
+      "pages": null,
+      "files": 3,
+      "missing": 0,
+      "size": 91311,
+      "modified_at": "2026-12-11T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 275 words; cut 68.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft3.tex",
+          "modified_at": "2026-12-11T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 19,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft2.tex",
+      "path": "~/Papers/tides/tides_draft2.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 2",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 2,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 472,
+      "sections": 3,
+      "figures": 0,
+      "tables": 1,
+      "equations": 0,
+      "citations": 9,
+      "pages": null,
+      "files": 2,
+      "missing": 0,
+      "size": 8851,
+      "modified_at": "2026-12-11T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 418 words; cut 130.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft2.tex",
+          "modified_at": "2026-12-11T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 24,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides/v3backup",
+      "root": "tides.tex",
+      "path": "~/Papers/tides/v3backup/tides.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Backup of v3",
+      "label_by": "rule",
+      "relation": "backup",
+      "ordinal": 7,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "bibtex",
+      "words": 681,
+      "sections": 3,
+      "figures": 2,
+      "tables": 1,
+      "equations": 0,
+      "citations": 10,
+      "pages": null,
+      "files": 3,
+      "missing": 0,
+      "size": 91319,
+      "modified_at": "2026-11-15T04:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": "Added 23 words; cut 902.",
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/v3backup/tides.tex",
+          "modified_at": "2026-11-15T04:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    },
+    {
+      "id": 18,
+      "project_id": 9,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tides",
+      "root": "tides_draft1.tex",
+      "path": "~/Papers/tides/tides_draft1.tex",
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "label": "Draft 1",
+      "label_by": "rule",
+      "relation": "draft",
+      "ordinal": 1,
+      "document_class": "IEEEtran",
+      "class_options": [
+        "conference"
+      ],
+      "engine": "pdflatex",
+      "bib": "none",
+      "words": 184,
+      "sections": 4,
+      "figures": 0,
+      "tables": 0,
+      "equations": 0,
+      "citations": 0,
+      "pages": null,
+      "files": 1,
+      "missing": 0,
+      "size": 2138,
+      "modified_at": "2026-10-24T16:44:38Z",
+      "pdf": "missing",
+      "pdf_url": null,
+      "pdf_sha": null,
+      "pdf_at": null,
+      "cover_url": null,
+      "last_build": null,
+      "change_note": null,
+      "copies": [
+        {
+          "computer_id": 1,
+          "computer": "Studio desk",
+          "path": "~/Archive/tides-old-laptop/tides_draft1.tex",
+          "modified_at": "2026-10-24T16:44:38Z"
+        }
+      ],
+      "git": null,
+      "online": true,
+      "removed": false
+    }
+  ],
+  "suggestions": [],
+  "shelves": [
+    {
+      "id": 1,
+      "name": "Active papers",
+      "color": "#9ADCF0",
+      "projects": 4,
+      "covers": [
+        "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+        "/api/v1/versions/16/cover?v=0cac4bcfef1f&exp=1797465600&sig=8c38288c8b31f3b732c47d01eb7fc564",
+        "/api/v1/versions/14/cover?v=37536b58ac2d&exp=1797465600&sig=bbb64fc9f358148feaa7838995961ca1"
+      ]
+    }
+  ],
+  "shares": [
+    {
+      "user_id": 2,
+      "name": "Ines Lindholm",
+      "email": "ines@example.com",
+      "role": "editor"
+    }
+  ]
+}

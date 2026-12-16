@@ -1,0 +1,37 @@
+{
+  "people": [
+    {
+      "id": 1,
+      "email": "demo@example.com",
+      "name": "Maren Solberg",
+      "role": "owner",
+      "disabled": false,
+      "created_at": "2026-12-15T16:44:38Z",
+      "last_seen_at": "2026-12-15T16:44:40Z",
+      "computers": 2,
+      "projects": 16,
+      "versions": 33,
+      "bytes": 1330845,
+      "guest_bytes": 0,
+      "keys": 0,
+      "quota_mb": 0
+    },
+    {
+      "id": 2,
+      "email": "ines@example.com",
+      "name": "Ines Lindholm",
+      "role": "member",
+      "disabled": false,
+      "created_at": "2026-12-15T16:44:38Z",
+      "last_seen_at": null,
+      "computers": 1,
+      "projects": 2,
+      "versions": 2,
+      "bytes": 753,
+      "guest_bytes": 0,
+      "keys": 0,
+      "quota_mb": 0
+    }
+  ],
+  "invites": []
+}

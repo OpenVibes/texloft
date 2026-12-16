@@ -1,0 +1,505 @@
+package com.openvibes.texloft
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import android.view.WindowManager
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** Dark-page inversion matrix with warm ink reduction for comfortable night reading. */
+private val DarkPageMatrix = ColorMatrix(
+    floatArrayOf(
+        -0.86f, 0f, 0f, 0f, 232f,
+        0f, -0.86f, 0f, 0f, 235f,
+        0f, 0f, -0.86f, 0f, 238f,
+        0f, 0f, 0f, 1f, 0f,
+    )
+)
+
+private class PdfDocHolder(val file: File) {
+    private val pfd: ParcelFileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    private val renderer: PdfRenderer = PdfRenderer(pfd)
+    private val mutex = Mutex()
+
+    val pageCount: Int = renderer.pageCount
+    val pageSizes: List<Pair<Int, Int>> = (0 until pageCount).map { idx ->
+        renderer.openPage(idx).use { page -> page.width to page.height }
+    }
+
+    suspend fun renderPage(index: Int, targetWidthPx: Int): Bitmap? = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (index !in 0 until pageCount) return@withLock null
+            renderer.openPage(index).use { page ->
+                val aspect = page.height.toFloat() / page.width.coerceAtLeast(1).toFloat()
+                val w = targetWidthPx.coerceIn(240, 2600)
+                val h = (w * aspect).toInt().coerceIn(240, 3600)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                bmp.eraseColor(AndroidColor.rgb(246, 243, 236)) // warm paper #F6F3EC
+                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                bmp
+            }
+        }
+    }
+
+    fun close() {
+        runCatching { renderer.close() }
+        runCatching { pfd.close() }
+    }
+}
+
+@Composable
+fun PdfReaderPane(
+    project: Project,
+    versions: List<Version>,
+    activeVersion: Version,
+    initialPage: Int? = null,
+    onSelectVersion: (Version) -> Unit,
+    onJumpToSource: (path: String, line: Int) -> Unit,
+) {
+    val env = LocalEnv.current
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // Keep screen awake while reading a PDF
+    DisposableEffect(context) {
+        val window = (context as? Activity)?.window
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    var holder by remember { mutableStateOf<PdfDocHolder?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var fromCache by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+
+    var darkPages by remember { mutableStateOf(env.store.darkPages) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    var showJumpDialog by remember { mutableStateOf(false) }
+    var showVersionMenu by remember { mutableStateOf(false) }
+    var synctexMenu by remember { mutableStateOf<Triple<Int, Float, Float>?>(null) }
+    var synctexBusy by remember { mutableStateOf(false) }
+
+    val savedPage = remember(activeVersion.id, initialPage) {
+        (initialPage?.minus(1) ?: env.store.lastReadPage(activeVersion.id)).coerceAtLeast(0)
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = savedPage)
+
+    // Remember current page whenever user scrolls
+    val currentPage by remember {
+        derivedStateOf { listState.firstVisibleItemIndex }
+    }
+    LaunchedEffect(currentPage, activeVersion.id) {
+        env.store.setLastReadPage(activeVersion.id, currentPage)
+    }
+
+    // Load PDF from offline cache or network
+    LaunchedEffect(activeVersion.id, activeVersion.pdfSha, activeVersion.pdfUrl) {
+        holder?.close()
+        holder = null
+        loading = true
+        error = ""
+        fromCache = false
+        try {
+            val cached = env.store.offline.getPdf(activeVersion.id, activeVersion.pdfSha)
+            val file = if (cached != null && activeVersion.pdfSha != null) {
+                fromCache = true
+                cached
+            } else {
+                try {
+                    val bytes = if (!activeVersion.pdfUrl.isNullOrBlank()) {
+                        env.api.getBytesAbsolute(activeVersion.pdfUrl)
+                    } else {
+                        env.api.getBytes("versions/${activeVersion.id}/pdf")
+                    }
+                    env.store.offline.putPdf(activeVersion.id, activeVersion.pdfSha, bytes, pinned = project.starred)
+                } catch (netErr: Exception) {
+                    if (cached != null) {
+                        fromCache = true
+                        cached
+                    } else {
+                        throw netErr
+                    }
+                }
+            }
+            val opened = withContext(Dispatchers.IO) { PdfDocHolder(file) }
+            holder = opened
+            val clamped = savedPage.coerceIn(0, (opened.pageCount - 1).coerceAtLeast(0))
+            if (clamped > 0) listState.scrollToItem(clamped)
+        } catch (e: ApiError) {
+            error = if (e.code == 404) "No PDF built for this version yet." else (e.localizedMessage ?: "Couldn't open PDF")
+        } catch (e: Exception) {
+            error = e.localizedMessage ?: "Couldn't open PDF"
+        } finally {
+            loading = false
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { holder?.close() }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(p.ground)) {
+        when {
+            loading -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(color = p.accent)
+                        MutedText("Opening PDF…")
+                    }
+                }
+            }
+            error.isNotEmpty() -> {
+                Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+                    EmptyBox(
+                        title = "PDF unavailable",
+                        detail = error,
+                        actionLabel = "Build now",
+                        onAction = { env.startBuild(activeVersion.id, project.id, project.title, null, false) },
+                    )
+                }
+            }
+            holder != null -> {
+                val doc = holder!!
+                val density = LocalDensity.current
+                val renderScale = remember(zoom) {
+                    when {
+                        zoom > 2.2f -> 2.8f
+                        zoom > 1.4f -> 2.0f
+                        else -> 1.35f
+                    }
+                }
+
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val pointers = event.changes.count { it.pressed }
+                                    if (pointers >= 2 || zoom > 1.05f) {
+                                        val zoomChange = event.calculateZoom()
+                                        val panChange = event.calculatePan()
+                                        val nextZoom = (zoom * zoomChange).coerceIn(1f, 3.5f)
+                                        if (zoomChange != 1f || zoom > 1.05f) {
+                                            zoom = nextZoom
+                                            pan = if (nextZoom <= 1.02f) {
+                                                Offset.Zero
+                                            } else {
+                                                val maxX = size.width * (nextZoom - 1f) / 2f
+                                                val maxY = size.height * (nextZoom - 1f) / 2f
+                                                Offset(
+                                                    (pan.x + panChange.x).coerceIn(-maxX, maxX),
+                                                    (pan.y + panChange.y).coerceIn(-maxY, maxY),
+                                                )
+                                            }
+                                            if (pointers >= 2) {
+                                                event.changes.forEach { it.consume() }
+                                            }
+                                        }
+                                    }
+                                } while (event.changes.any { it.pressed })
+                            }
+                        },
+                ) {
+                    val baseWidthPx = with(density) { (maxWidth - 20.dp).toPx().toInt().coerceAtLeast(320) }
+                    val targetWidthPx = (baseWidthPx * renderScale).toInt()
+
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer(
+                                scaleX = zoom,
+                                scaleY = zoom,
+                                translationX = pan.x,
+                                translationY = pan.y,
+                            ),
+                        contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 50.dp, bottom = 76.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(doc.pageCount, key = { idx -> "${activeVersion.id}-$idx" }) { idx ->
+                            val (pw, ph) = doc.pageSizes[idx]
+                            val aspect = pw.toFloat() / ph.coerceAtLeast(1).toFloat()
+                            var bitmap by remember(activeVersion.id, idx, targetWidthPx) { mutableStateOf<Bitmap?>(null) }
+                            var boxSize by remember { mutableStateOf(IntSize.Zero) }
+
+                            LaunchedEffect(activeVersion.id, idx, targetWidthPx) {
+                                bitmap = doc.renderPage(idx, targetWidthPx)
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(aspect)
+                                    .clip(CardShape)
+                                    .background(if (darkPages) Color(0xFF161A1E) else p.paper)
+                                    .border(1.dp, p.line, CardShape)
+                                    .onSizeChanged { boxSize = it }
+                                    .pointerInput(idx, pw, ph, boxSize) {
+                                        detectTapGestures(
+                                            onDoubleTap = {
+                                                if (zoom > 1.2f) {
+                                                    zoom = 1f
+                                                    pan = Offset.Zero
+                                                } else {
+                                                    zoom = 2.2f
+                                                }
+                                            },
+                                            onLongPress = { offset ->
+                                                if (boxSize.width > 0 && boxSize.height > 0) {
+                                                    val pdfX = (offset.x / boxSize.width.toFloat()) * pw.toFloat()
+                                                    val pdfY = (offset.y / boxSize.height.toFloat()) * ph.toFloat()
+                                                    synctexMenu = Triple(idx + 1, pdfX, pdfY)
+                                                }
+                                            },
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val bmp = bitmap
+                                if (bmp != null) {
+                                    Image(
+                                        bitmap = bmp.asImageBitmap(),
+                                        contentDescription = "Page ${idx + 1}",
+                                        contentScale = ContentScale.FillBounds,
+                                        colorFilter = if (darkPages) ColorFilter.colorMatrix(DarkPageMatrix) else null,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else {
+                                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = p.accent)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Top floating reader bar: version flip + dark pages + zoom reset
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        Row(
+                            modifier = Modifier
+                                .clip(CardShape)
+                                .background(p.panel.copy(alpha = 0.94f))
+                                .border(1.dp, p.line, CardShape)
+                                .clickable(enabled = versions.size > 1) { showVersionMenu = true }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                activeVersion.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = p.ink,
+                            )
+                            if (fromCache) {
+                                Icon(Icons.Outlined.OfflinePin, "Offline copy", tint = p.success, modifier = Modifier.size(14.dp))
+                            }
+                            if (versions.size > 1) {
+                                Icon(Icons.Outlined.SwapVert, "Switch version", tint = p.accent, modifier = Modifier.size(15.dp))
+                            }
+                        }
+                        DropdownMenu(showVersionMenu, { showVersionMenu = false }) {
+                            versions.forEach { v ->
+                                DropdownMenuItem(
+                                    text = { Text("${v.label} (${v.pdf})") },
+                                    onClick = {
+                                        showVersionMenu = false
+                                        // Preserve current page when flipping to another version
+                                        env.store.setLastReadPage(v.id, currentPage)
+                                        onSelectVersion(v)
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (zoom > 1.05f) {
+                            SmallFloatingActionButton(
+                                onClick = { zoom = 1f; pan = Offset.Zero },
+                                containerColor = p.panel,
+                                contentColor = p.accent,
+                                shape = CardShape,
+                            ) {
+                                Text("${String.format("%.1f", zoom)}×", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .clip(CardShape)
+                                .background(p.panel.copy(alpha = 0.94f))
+                                .border(1.dp, p.line, CardShape)
+                                .clickable {
+                                    darkPages = !darkPages
+                                    env.store.darkPages = darkPages
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                if (darkPages) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                contentDescription = "Toggle dark pages",
+                                tint = p.accent,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                if (darkPages) "Paper" else "Dark page",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = p.ink,
+                            )
+                        }
+                    }
+                }
+
+                // Bottom floating page pill (tap to jump to page)
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 14.dp)
+                        .clip(CardShape)
+                        .background(p.panel.copy(alpha = 0.95f))
+                        .border(1.dp, p.line, CardShape)
+                        .clickable { showJumpDialog = true }
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        "Page ${currentPage + 1} / ${doc.pageCount}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = p.ink,
+                    )
+                    Text("· Jump", style = MaterialTheme.typography.labelMedium, color = p.accent)
+                }
+            }
+        }
+    }
+
+    // Jump to page dialog
+    val total = holder?.pageCount ?: 0
+    if (showJumpDialog && total > 0) {
+        var pageInput by remember { mutableStateOf((currentPage + 1).toString()) }
+        AlertDialog(
+            onDismissRequest = { showJumpDialog = false },
+            title = { Text("Jump to page") },
+            text = {
+                OutlinedTextField(
+                    value = pageInput,
+                    onValueChange = { pageInput = it.filter(Char::isDigit) },
+                    label = { Text("Page (1–$total)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val target = (pageInput.toIntOrNull() ?: 1).coerceIn(1, total) - 1
+                    showJumpDialog = false
+                    scope.launch { listState.scrollToItem(target) }
+                }) { Text("Go", color = p.accent) }
+            },
+            dismissButton = { TextButton(onClick = { showJumpDialog = false }) { Text("Cancel") } },
+        )
+    }
+
+    // Long-press SyncTeX "Go to source" sheet/dialog
+    synctexMenu?.let { (pageNum, pdfX, pdfY) ->
+        AlertDialog(
+            onDismissRequest = { synctexMenu = null },
+            title = { Text("Page $pageNum") },
+            text = {
+                Text(
+                    if (synctexBusy) "Finding source line via SyncTeX…"
+                    else "Jump to the LaTeX source line corresponding to this spot (SyncTeX)?",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !synctexBusy,
+                    onClick = {
+                        synctexBusy = true
+                        scope.launch {
+                            try {
+                                val res = env.api.get(
+                                    "versions/${activeVersion.id}/synctex/edit",
+                                    mapOf(
+                                        "page" to pageNum.toString(),
+                                        "x" to String.format("%.1f", pdfX),
+                                        "y" to String.format("%.1f", pdfY),
+                                    ),
+                                )
+                                val path = res.str("path", activeVersion.root)
+                                val line = res.optInt("line", 1)
+                                synctexMenu = null
+                                onJumpToSource(path, line)
+                            } catch (e: Exception) {
+                                synctexMenu = null
+                                env.showSnack(e.localizedMessage ?: "SyncTeX unavailable — build here first")
+                            } finally {
+                                synctexBusy = false
+                            }
+                        }
+                    },
+                ) { Text("Go to source", color = p.accent) }
+            },
+            dismissButton = { TextButton(onClick = { synctexMenu = null }) { Text("Cancel") } },
+        )
+    }
+}

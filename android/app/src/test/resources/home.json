@@ -1,0 +1,780 @@
+{
+  "counts": {
+    "projects": 16,
+    "versions": 25,
+    "copies": 8,
+    "computers_online": 1,
+    "computers": 2,
+    "missing": 1,
+    "stale_pdfs": 0,
+    "leftovers": 42,
+    "leftover_bytes": 75911,
+    "suggestions": 0
+  },
+  "recent": [
+    {
+      "id": 9,
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays is a paper. Small working harbours rarely appear in national tide-gauge networks, yet their narrow stone entrances alter both tidal amplitude and phase relative to nearby open-coast stations.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "review",
+      "deadline": "2026-12-26",
+      "venue": "Journal of Coastal Fluid Mechanics",
+      "page_limit": 12,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "Reviewer 2 asked for a clearer explanation of the entrance-channel drag coefficient before camera-ready.",
+      "tags": [
+        "harbour",
+        "kaldvik",
+        "tides"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": true,
+      "hidden": false,
+      "main_version_id": 17,
+      "main_pinned": false,
+      "versions_count": 8,
+      "copies_count": 8,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/tides/tides.tex",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "pages": 3,
+      "words": 1558,
+      "figures": 6,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+      "updated_at": "2026-12-14T11:56:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 5,
+      "title": "Unfinished Harbour Calibration Scratchpad",
+      "kind": "other",
+      "kind_by": "ai",
+      "summary": "Unfinished Harbour Calibration Scratchpad is a other.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 13,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/broken-notes/broken.tex",
+      "authors": [
+        "Tomas Arden"
+      ],
+      "pages": null,
+      "words": 51,
+      "figures": 1,
+      "missing": 1,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-13T21:32:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 8,
+      "title": "Reading the Tides of Small Harbours",
+      "kind": "slides",
+      "kind_by": "ai",
+      "summary": "Reading the Tides of Small Harbours is a slides.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-01-02",
+      "venue": "Nordic Oceanography Workshop",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "kaldvik",
+        "talk"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 16,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/tides-slides/tides_slides.tex",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "pages": 10,
+      "words": 360,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/16/cover?v=0cac4bcfef1f&exp=1797465600&sig=8c38288c8b31f3b732c47d01eb7fc564",
+      "updated_at": "2026-12-13T04:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 18,
+      "title": "Tidal Dynamics and Compact Instrumentation",
+      "kind": "thesis",
+      "kind_by": "ai",
+      "summary": "Tidal Dynamics and Compact Instrumentation is a thesis in 4 main parts (Abstract, Acknowledgements, Introduction, Hydraulic and Harmonic Theory).",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-02-01",
+      "venue": "Nordic Maritime University",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "Chapter 4 figures updated; still polishing Appendix A calibration table.",
+      "tags": [
+        "coastal",
+        "thesis"
+      ],
+      "shelf_ids": [
+        2
+      ],
+      "starred": true,
+      "hidden": false,
+      "main_version_id": 35,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Thesis/coastal-dissertation/thesis.tex",
+      "authors": [],
+      "pages": null,
+      "words": 2174,
+      "figures": 6,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-12T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 6,
+      "title": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays is a paper. Autonomous coastal monitoring networks often fail at the physical cable connecting submerged sensors to shore stations.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-01-05",
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "buoys",
+        "telemetry"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 14,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/buoy-drift/buoy_telemetry.tex",
+      "authors": [
+        "Ines Okafor",
+        "Mira Solberg"
+      ],
+      "pages": 2,
+      "words": 421,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/14/cover?v=37536b58ac2d&exp=1797465600&sig=bbb64fc9f358148feaa7838995961ca1",
+      "updated_at": "2026-12-09T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 11,
+      "title": "Mira Solberg",
+      "kind": "resume",
+      "kind_by": "ai",
+      "summary": "Mira Solberg is a resume.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "personal"
+      ],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 26,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Personal/cv/solberg_cv.tex",
+      "authors": [],
+      "pages": 1,
+      "words": 334,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/26/cover?v=af96923ce5a4&exp=1797465600&sig=bde263faff6e221f9d7872cccb030fe1",
+      "updated_at": "2026-12-08T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 10,
+      "title": "Mira Solberg",
+      "kind": "other",
+      "kind_by": "ai",
+      "summary": "Mira Solberg is a other.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "personal"
+      ],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 25,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Personal/cover-letter/cover_letter.tex",
+      "authors": [],
+      "pages": 1,
+      "words": 256,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/25/cover?v=6d30542b5f6d&exp=1797465600&sig=b07e652d94b66c550744967e2b63c3bf",
+      "updated_at": "2026-12-07T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 13,
+      "title": "Engraved Granite and Painted Timber:",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Engraved Granite and Painted Timber: is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 28,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Personal/typography-essay/nordic_coast_monograph.tex",
+      "authors": [],
+      "pages": null,
+      "words": 302,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-05T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    }
+  ],
+  "deadlines": [
+    {
+      "id": 9,
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays is a paper. Small working harbours rarely appear in national tide-gauge networks, yet their narrow stone entrances alter both tidal amplitude and phase relative to nearby open-coast stations.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "review",
+      "deadline": "2026-12-26",
+      "venue": "Journal of Coastal Fluid Mechanics",
+      "page_limit": 12,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "Reviewer 2 asked for a clearer explanation of the entrance-channel drag coefficient before camera-ready.",
+      "tags": [
+        "harbour",
+        "kaldvik",
+        "tides"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": true,
+      "hidden": false,
+      "main_version_id": 17,
+      "main_pinned": false,
+      "versions_count": 8,
+      "copies_count": 8,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/tides/tides.tex",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "pages": 3,
+      "words": 1558,
+      "figures": 6,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/17/cover?v=2c811a63740a&exp=1797465600&sig=6499fb899bc23b8df7752435aa08e862",
+      "updated_at": "2026-12-14T11:56:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 8,
+      "title": "Reading the Tides of Small Harbours",
+      "kind": "slides",
+      "kind_by": "ai",
+      "summary": "Reading the Tides of Small Harbours is a slides.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-01-02",
+      "venue": "Nordic Oceanography Workshop",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "kaldvik",
+        "talk"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 16,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/tides-slides/tides_slides.tex",
+      "authors": [
+        "Mira Solberg",
+        "Tomas Arden",
+        "Ines Okafor"
+      ],
+      "pages": 10,
+      "words": 360,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/16/cover?v=0cac4bcfef1f&exp=1797465600&sig=8c38288c8b31f3b732c47d01eb7fc564",
+      "updated_at": "2026-12-13T04:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 6,
+      "title": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays is a paper. Autonomous coastal monitoring networks often fail at the physical cable connecting submerged sensors to shore stations.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-01-05",
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "buoys",
+        "telemetry"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 14,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Papers/buoy-drift/buoy_telemetry.tex",
+      "authors": [
+        "Ines Okafor",
+        "Mira Solberg"
+      ],
+      "pages": 2,
+      "words": 421,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/14/cover?v=37536b58ac2d&exp=1797465600&sig=bbb64fc9f358148feaa7838995961ca1",
+      "updated_at": "2026-12-09T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 12,
+      "title": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "kind": "other",
+      "kind_by": "ai",
+      "summary": "An Open Coastal Sensor Network for Northern Small Harbours is a other.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "submitted",
+      "deadline": "2027-01-14",
+      "venue": "North Sea Research Council",
+      "page_limit": 8,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+        "grant",
+        "sensors"
+      ],
+      "shelf_ids": [
+        1
+      ],
+      "starred": false,
+      "hidden": false,
+      "main_version_id": 27,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Personal/proposal/harbour_network_proposal.tex",
+      "authors": [],
+      "pages": null,
+      "words": 279,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "building",
+      "cover_url": null,
+      "updated_at": "2026-12-02T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    },
+    {
+      "id": 18,
+      "title": "Tidal Dynamics and Compact Instrumentation",
+      "kind": "thesis",
+      "kind_by": "ai",
+      "summary": "Tidal Dynamics and Compact Instrumentation is a thesis in 4 main parts (Abstract, Acknowledgements, Introduction, Hydraulic and Harmonic Theory).",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "drafting",
+      "deadline": "2027-02-01",
+      "venue": "Nordic Maritime University",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "Chapter 4 figures updated; still polishing Appendix A calibration table.",
+      "tags": [
+        "coastal",
+        "thesis"
+      ],
+      "shelf_ids": [
+        2
+      ],
+      "starred": true,
+      "hidden": false,
+      "main_version_id": 35,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+        {
+          "id": 1,
+          "name": "Studio desk",
+          "online": true
+        }
+      ],
+      "path": "~/Thesis/coastal-dissertation/thesis.tex",
+      "authors": [],
+      "pages": null,
+      "words": 2174,
+      "figures": 6,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-12T16:44:38Z",
+      "built_at": null,
+      "created_at": "2026-12-15T16:44:40Z",
+      "suggestions": 0
+    }
+  ],
+  "attention": [
+    {
+      "kind": "missing",
+      "text": "Unfinished Harbour Calibration Scratchpad has 1 missing file",
+      "project_id": 5,
+      "computer_id": null,
+      "count": 1
+    },
+    {
+      "kind": "leftovers",
+      "text": "42 leftover files can be cleaned",
+      "project_id": null,
+      "computer_id": null,
+      "count": 42
+    },
+    {
+      "kind": "offline",
+      "text": "Old laptop is offline",
+      "project_id": null,
+      "computer_id": 2,
+      "count": 1
+    }
+  ],
+  "building": [
+    {
+      "id": 1,
+      "version_id": 27,
+      "project_id": 12,
+      "status": "running",
+      "trigger": "auto",
+      "engine": "pdflatex",
+      "requested_by": "Demo",
+      "queued_at": "2026-12-15T16:44:40Z",
+      "started_at": "2026-12-15T16:44:40Z",
+      "seconds": null,
+      "pages": null,
+      "pdf_url": null,
+      "pdf_sha": null,
+      "sandboxed": false,
+      "errors": 0,
+      "warnings": 0,
+      "badboxes": 0,
+      "leftovers_removed": 0
+    }
+  ],
+  "last_scan": {
+    "id": 1,
+    "computer_id": 1,
+    "trigger": "first",
+    "status": "done",
+    "started_at": "2026-12-15T16:44:40Z",
+    "finished_at": "2026-12-15T16:44:40Z",
+    "counts": {
+      "folders": 27,
+      "tex_files": 37,
+      "versions": 31,
+      "added": 31,
+      "changed": 0,
+      "files": 78,
+      "removed": 0
+    },
+    "error": null
+  }
+}

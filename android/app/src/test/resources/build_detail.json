@@ -1,0 +1,23 @@
+{
+  "build": {
+    "id": 1,
+    "version_id": 27,
+    "project_id": 12,
+    "status": "running",
+    "trigger": "auto",
+    "engine": "pdflatex",
+    "requested_by": "Demo",
+    "queued_at": "2026-12-15T16:44:40Z",
+    "started_at": "2026-12-15T16:44:40Z",
+    "seconds": null,
+    "pages": null,
+    "pdf_url": null,
+    "pdf_sha": null,
+    "sandboxed": false,
+    "errors": 0,
+    "warnings": 0,
+    "badboxes": 0,
+    "leftovers_removed": 0,
+    "problems": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "templates": [
+    {
+      "id": "article",
+      "name": "Article",
+      "description": "Clean single-column article with microtype, booktabs, quiet links, and a BibTeX bibliography.",
+      "kind": "paper",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "ieee-paper",
+      "name": "IEEE Conference Paper",
+      "description": "Two-column IEEEtran conference manuscript with microtype, booktabs, and BibTeX.",
+      "kind": "paper",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "thesis",
+      "name": "Thesis",
+      "description": "Multi-chapter thesis layout with separate chapter files, front matter, running headers, and bibliography.",
+      "kind": "thesis",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "slides",
+      "name": "Slides",
+      "description": "Clean 16:9 Beamer presentation with a custom minimal typographic style instead of a stock theme.",
+      "kind": "slides",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "cv",
+      "name": "Curriculum Vitae",
+      "description": "One-page modern CV with FontAwesome 5 contact icons, clean section rules, and crisp spacing.",
+      "kind": "resume",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "letter",
+      "name": "Letter",
+      "description": "Clean modern correspondence and cover letter layout with a quiet letterhead and balanced spacing.",
+      "kind": "letter",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "lecture-notes",
+      "name": "Lecture Notes",
+      "description": "Course lecture notes with theorem, definition, and example environments, running headers, and references.",
+      "kind": "notes",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    },
+    {
+      "id": "report",
+      "name": "Technical Report",
+      "description": "Structured technical or laboratory report with metadata header, summary, booktabs tables, and references.",
+      "kind": "report",
+      "engine": "pdflatex",
+      "builtin": true,
+      "version_id": null,
+      "cover_url": null
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "IEEE Conference Paper",
+  "description": "Two-column IEEEtran conference manuscript with microtype, booktabs, and BibTeX.",
+  "kind": "paper",
+  "engine": "pdflatex",
+  "order": 2
+}

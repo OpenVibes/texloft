@@ -1,0 +1,106 @@
+{
+  "server": {
+    "sources": 179660,
+    "states": 0,
+    "pdfs": 1151185,
+    "thumbs": 482353,
+    "total": 1813198
+  },
+  "computers": [
+    {
+      "id": 1,
+      "name": "Studio desk",
+      "projects_bytes": 1585702,
+      "figures_bytes": 1262507,
+      "leftovers_bytes": 75911,
+      "trash_bytes": 0,
+      "build_cache_bytes": 0
+    },
+    {
+      "id": 2,
+      "name": "Old laptop",
+      "projects_bytes": 868,
+      "figures_bytes": 0,
+      "leftovers_bytes": 0,
+      "trash_bytes": 0,
+      "build_cache_bytes": 0
+    }
+  ],
+  "biggest": [
+    {
+      "project_id": 9,
+      "title": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays",
+      "bytes": 678298
+    },
+    {
+      "project_id": 18,
+      "title": "Tidal Dynamics and Compact Instrumentation",
+      "bytes": 165505
+    },
+    {
+      "project_id": 14,
+      "title": "cheat-sheet-slate",
+      "bytes": 12233
+    },
+    {
+      "project_id": 8,
+      "title": "Reading the Tides of Small Harbours",
+      "bytes": 9574
+    },
+    {
+      "project_id": 17,
+      "title": "Harmonic Decomposition and Spectral Leakage",
+      "bytes": 6527
+    },
+    {
+      "project_id": 16,
+      "title": "Wave Attenuation Across Model Rubble-Mound Breakwaters",
+      "bytes": 6284
+    },
+    {
+      "project_id": 6,
+      "title": "Low-Power Acoustic Telemetry for Coastal Mooring Arrays",
+      "bytes": 5036
+    },
+    {
+      "project_id": 12,
+      "title": "An Open Coastal Sensor Network for Northern Small Harbours",
+      "bytes": 4904
+    },
+    {
+      "project_id": 11,
+      "title": "Mira Solberg",
+      "bytes": 4488
+    },
+    {
+      "project_id": 15,
+      "title": "cheat-sheet-compact",
+      "bytes": 4036
+    },
+    {
+      "project_id": 7,
+      "title": "Field Notes on Subsurface Acoustic Links in Small Harbours",
+      "bytes": 3562
+    },
+    {
+      "project_id": 13,
+      "title": "Engraved Granite and Painted Timber:",
+      "bytes": 3465
+    },
+    {
+      "project_id": 10,
+      "title": "Mira Solberg",
+      "bytes": 2618
+    },
+    {
+      "project_id": 5,
+      "title": "Unfinished Harbour Calibration Scratchpad",
+      "bytes": 874
+    },
+    {
+      "project_id": 3,
+      "title": "Salt-Wedge Mixing in Stratified Fjords",
+      "bytes": 494
+    }
+  ]
+}

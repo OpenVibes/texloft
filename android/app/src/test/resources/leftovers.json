@@ -1,0 +1,449 @@
+{
+  "items": [
+    {
+      "path": "~/Archive/tides-old-laptop/tides.aux",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "aux",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.bbl",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "bbl",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.blg",
+      "size": 174,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "blg",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.fdb_latexmk",
+      "size": 152,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "fdb_latexmk",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.fls",
+      "size": 97,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "fls",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.log",
+      "size": 2616,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "log",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.out",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "out",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Archive/tides-old-laptop/tides.synctex.gz",
+      "size": 198,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "synctex.gz",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.aux",
+      "size": 3280,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "aux",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.fdb_latexmk",
+      "size": 180,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "fdb_latexmk",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.fls",
+      "size": 132,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "fls",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.log",
+      "size": 2637,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "log",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.nav",
+      "size": 3280,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "nav",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.out",
+      "size": 3280,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "out",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.snm",
+      "size": 3280,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "snm",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.synctex.gz",
+      "size": 205,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "synctex.gz",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides-slides/tides_slides.toc",
+      "size": 3280,
+      "modified_at": "2026-12-13T07:08:38Z",
+      "ext": "toc",
+      "stem": "tides_slides",
+      "computer_id": 1,
+      "project_id": 8
+    },
+    {
+      "path": "~/Papers/tides/tides.aux",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "aux",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.bbl",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "bbl",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.blg",
+      "size": 174,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "blg",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.fdb_latexmk",
+      "size": 152,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "fdb_latexmk",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.fls",
+      "size": 97,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "fls",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.log",
+      "size": 2616,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "log",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.out",
+      "size": 3000,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "out",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Papers/tides/tides.synctex.gz",
+      "size": 198,
+      "modified_at": "2026-12-14T14:20:38Z",
+      "ext": "synctex.gz",
+      "stem": "tides",
+      "computer_id": 1,
+      "project_id": 9
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.aux",
+      "size": 3560,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "aux",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.fdb_latexmk",
+      "size": 208,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "fdb_latexmk",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.fls",
+      "size": 162,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "fls",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.log",
+      "size": 2658,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "log",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.out",
+      "size": 3560,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "out",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Teaching/spectral-notes/lecture04_harmonics.synctex.gz",
+      "size": 219,
+      "modified_at": "2026-11-30T19:08:38Z",
+      "ext": "synctex.gz",
+      "stem": "lecture04_harmonics",
+      "computer_id": 1,
+      "project_id": 17
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.aux",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "aux",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.bbl",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "bbl",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.blg",
+      "size": 175,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "blg",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.fdb_latexmk",
+      "size": 156,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "fdb_latexmk",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.fls",
+      "size": 116,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "fls",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.lof",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "lof",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.log",
+      "size": 2619,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "log",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.lot",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "lot",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.out",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "out",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.synctex.gz",
+      "size": 210,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "synctex.gz",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    },
+    {
+      "path": "~/Thesis/coastal-dissertation/thesis.toc",
+      "size": 3040,
+      "modified_at": "2026-12-12T21:32:38Z",
+      "ext": "toc",
+      "stem": "thesis",
+      "computer_id": 1,
+      "project_id": 18
+    }
+  ],
+  "totals": {
+    "files": 42,
+    "bytes": 75911,
+    "by_ext": {
+      "aux": {
+        "files": 5,
+        "bytes": 15880
+      },
+      "bbl": {
+        "files": 3,
+        "bytes": 9040
+      },
+      "blg": {
+        "files": 3,
+        "bytes": 523
+      },
+      "fdb_latexmk": {
+        "files": 5,
+        "bytes": 848
+      },
+      "fls": {
+        "files": 5,
+        "bytes": 604
+      },
+      "log": {
+        "files": 5,
+        "bytes": 13146
+      },
+      "out": {
+        "files": 5,
+        "bytes": 15880
+      },
+      "synctex.gz": {
+        "files": 5,
+        "bytes": 1030
+      },
+      "nav": {
+        "files": 1,
+        "bytes": 3280
+      },
+      "snm": {
+        "files": 1,
+        "bytes": 3280
+      },
+      "toc": {
+        "files": 2,
+        "bytes": 6320
+      },
+      "lof": {
+        "files": 1,
+        "bytes": 3040
+      },
+      "lot": {
+        "files": 1,
+        "bytes": 3040
+      }
+    },
+    "by_computer": [
+      {
+        "id": 1,
+        "name": "Studio desk",
+        "files": 42,
+        "bytes": 75911,
+        "online": true
+      }
+    ]
+  }
+}

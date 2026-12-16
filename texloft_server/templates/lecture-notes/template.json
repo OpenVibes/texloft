@@ -1,0 +1,7 @@
+{
+  "name": "Lecture Notes",
+  "description": "Course lecture notes with theorem, definition, and example environments, running headers, and references.",
+  "kind": "notes",
+  "engine": "pdflatex",
+  "order": 7
+}

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texloft — Every draft finds its shelf.</title>
+<meta name="description" content="A self-hosted home for every LaTeX document you have. Finds drafts where they live, groups versions into one stack, builds without .aux litter, checks papers before submission, and connects agents over MCP.">
+<meta name="theme-color" content="#F3F0E8">
+<meta property="og:title" content="Texloft — Every draft finds its shelf.">
+<meta property="og:description" content="Self-hosted library, side-by-side editor, clean builder, pre-submission checker, and MCP server for all your LaTeX documents.">
+<meta property="og:image" content="https://openvibes.github.io/texloft/assets/og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openvibes.github.io/texloft/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="#top" aria-label="Texloft home">
+      <img src="assets/icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">Texloft</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#film">Film</a>
+      <a href="#try-it">Try it</a>
+      <a href="#screens">Screens</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#bring-it-home">Install</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="icon-link" href="https://github.com/OpenVibes/texloft" aria-label="Texloft on GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.36 6.84 9.71.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.24C22 6.58 17.52 2 12 2Z"/></svg>
+        <span class="gh-text">GitHub</span>
+      </a>
+      <a class="pill-cta pill-cta-sm" href="#bring-it-home">Bring it home</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ========================================================= HERO -->
+  <section class="hero" id="top" aria-label="Introduction">
+    <div class="grid-wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow-pill">
+          <span class="pencil-dot" aria-hidden="true"></span>
+          <span>Open source · self-hosted · v0.1.0</span>
+        </p>
+
+        <h1 class="hero-title">
+          Fifteen drafts.<br>
+          <span class="circled-wrap">
+            <em>One</em>
+            <svg class="pencil-circle" viewBox="0 0 164 82" preserveAspectRatio="none" aria-hidden="true" fill="none">
+              <path d="M 24 18 C 66 2, 146 6, 154 38 C 160 66, 102 79, 46 74 C 8 70, 3 44, 15 24 C 24 10, 56 8, 92 10" stroke="currentColor" stroke-width="3.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          paper.
+        </h1>
+
+        <p class="hero-lede">
+          Texloft finds every scattered LaTeX document where it already lives, stacks its drafts and copies into one clean card, compiles without <code>.aux</code> litter, and checks the paper before you send it.
+        </p>
+
+        <div class="hero-actions">
+          <a class="pill-cta" href="#bring-it-home">Bring it home</a>
+          <a class="pill-ghost" href="#try-it">Try build &amp; check</a>
+          <a class="text-action" href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk">Android APK ↓</a>
+        </div>
+
+        <ul class="trust-row" aria-label="Core guarantees">
+          <li>Files stay in their folders</li>
+          <li>0 <code>.aux</code> leftovers</li>
+          <li>No cloud or telemetry</li>
+          <li>MCP at <code>/mcp</code></li>
+        </ul>
+
+        <p class="margin-note hero-margin-note" aria-hidden="true">
+          <span class="note-arrow">↗</span> Every draft finds its shelf.
+        </p>
+      </div>
+
+      <!-- Interactive paper heap / stack -->
+      <div class="hero-stage-col">
+        <div class="proof-desk" id="proof-desk" data-state="scattered" aria-label="Interactive stack of LaTeX drafts: drag sheets around, or press Tidy up to square them into one stack">
+          <canvas class="desk-canvas" id="desk-canvas" aria-hidden="true"></canvas>
+
+          <div class="desk-topbar">
+            <span class="desk-status" id="desk-status" aria-live="polite">4 loose drafts · drag a sheet or tidy up</span>
+            <div class="desk-controls">
+              <button type="button" class="desk-btn desk-btn-primary" id="tidy-btn">Tidy up</button>
+              <button type="button" class="desk-btn" id="scatter-btn" hidden>Scatter</button>
+            </div>
+          </div>
+
+          <div class="desk-surface" id="desk-surface">
+            <div class="sheet-pile" id="sheet-pile">
+              <article class="draft-sheet" data-sheet="0" tabindex="0" aria-label="Draft 3: tides(1).tex">
+                <header class="sheet-tab">
+                  <span class="sheet-file">tides(1).tex</span>
+                  <span class="sheet-meta">Draft 3 · 679 w</span>
+                </header>
+                <div class="sheet-body">
+                  <div class="mini-title">Tidal Response in Small Harbours</div>
+                  <div class="mini-authors">M. Solberg · Nov 18</div>
+                  <div class="mini-cols">
+                    <div class="mini-col">
+                      <span class="mini-h">I. Setup</span>
+                      <span class="mini-line w90"></span>
+                      <span class="mini-line w100"></span>
+                      <span class="mini-line w75"></span>
+                      <span class="mini-eq">Δη = C_f u |u|</span>
+                      <span class="mini-line w85"></span>
+                      <span class="mini-line w60"></span>
+                    </div>
+                    <div class="mini-col">
+                      <span class="mini-line w100"></span>
+                      <span class="mini-line w80"></span>
+                      <span class="mini-line w95"></span>
+                      <span class="mini-todo">% TODO: add Brekk</span>
+                      <span class="mini-line w70"></span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="draft-sheet" data-sheet="1" tabindex="0" aria-label="Draft 5: tides_draft6_old.tex">
+                <header class="sheet-tab">
+                  <span class="sheet-file">tides_draft6_old.tex</span>
+                  <span class="sheet-meta">Draft 5 · 925 w</span>
+                </header>
+                <div class="sheet-body">
+                  <div class="mini-title">Reading the Tides of Small Harbours</div>
+                  <div class="mini-authors">M. Solberg, T. Arden · Dec 4</div>
+                  <div class="mini-cols">
+                    <div class="mini-col">
+                      <span class="mini-h">II. Study Sites</span>
+                      <span class="mini-line w95"></span>
+                      <span class="mini-line w88"></span>
+                      <span class="mini-line w100"></span>
+                      <span class="mini-line w65"></span>
+                    </div>
+                    <div class="mini-col">
+                      <span class="mini-h">III. Preliminary</span>
+                      <span class="mini-fig" aria-hidden="true"><span></span></span>
+                      <span class="mini-line w90"></span>
+                      <span class="mini-line w75"></span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="draft-sheet" data-sheet="2" tabindex="0" aria-label="Draft 6: tides_final.tex">
+                <header class="sheet-tab">
+                  <span class="sheet-file">tides_final.tex</span>
+                  <span class="sheet-meta">Draft 6 · 1,560 w</span>
+                </header>
+                <div class="sheet-body">
+                  <div class="mini-title">Reading the Tides of Small Harbours: Compact Harmonic Models</div>
+                  <div class="mini-authors">M. Solberg, T. Arden, I. Okafor · Dec 10</div>
+                  <div class="mini-cols">
+                    <div class="mini-col">
+                      <span class="mini-h">IV. Results</span>
+                      <span class="mini-line w100"></span>
+                      <span class="mini-line w92"></span>
+                      <span class="mini-line w84"></span>
+                      <span class="mini-line w96"></span>
+                    </div>
+                    <div class="mini-col">
+                      <span class="mini-table" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="mini-line w90"></span>
+                      <span class="mini-line w82"></span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="draft-sheet is-top" data-sheet="3" tabindex="0" aria-label="Current version: tides_final2.tex">
+                <header class="sheet-tab">
+                  <span class="sheet-file">tides_final2.tex</span>
+                  <span class="sheet-badge">Current · 4 pp</span>
+                </header>
+                <div class="sheet-body">
+                  <div class="mini-title">Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays</div>
+                  <div class="mini-authors">Mira Solberg, Tomas Arden, and Ines Okafor</div>
+                  <div class="mini-cols">
+                    <div class="mini-col">
+                      <span class="mini-h">I. Introduction</span>
+                      <span class="mini-line w100"></span>
+                      <span class="mini-line w92"></span>
+                      <span class="mini-line w96"></span>
+                      <span class="mini-line w80"></span>
+                      <span class="mini-line w94"></span>
+                      <span class="mini-line w70"></span>
+                    </div>
+                    <div class="mini-col">
+                      <span class="mini-h">II. Study Sites</span>
+                      <span class="mini-table" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="mini-fig mini-fig-blue" aria-hidden="true"><span></span></span>
+                      <span class="mini-cap">Fig. 1. Basin gauge layout.</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <aside class="stack-timeline" id="stack-timeline" aria-label="Grouped version timeline">
+              <div class="tl-head">
+                <span class="tl-kicker">One project</span>
+                <span class="tl-count">4 versions · 1 copy folded</span>
+              </div>
+              <ol class="tl-list">
+                <li class="tl-row is-active" data-idx="3">
+                  <span class="tl-dot"></span>
+                  <div>
+                    <strong>Current</strong> <span class="tl-tag">main</span>
+                    <code>tides_final2.tex</code>
+                  </div>
+                </li>
+                <li class="tl-row" data-idx="2">
+                  <span class="tl-dot"></span>
+                  <div>
+                    <strong>Draft 6</strong> <span class="tl-delta">+5 / −7 w</span>
+                    <code>tides_final.tex</code>
+                  </div>
+                </li>
+                <li class="tl-row" data-idx="1">
+                  <span class="tl-dot"></span>
+                  <div>
+                    <strong>Draft 5</strong> <span class="tl-delta">+635 w</span>
+                    <code>tides_draft6_old.tex</code>
+                  </div>
+                </li>
+                <li class="tl-row" data-idx="0">
+                  <span class="tl-dot"></span>
+                  <div>
+                    <strong>Draft 3</strong> <span class="tl-delta">Nov 18</span>
+                    <code>tides(1).tex</code>
+                  </div>
+                </li>
+              </ol>
+              <p class="tl-hint">Hover stack to fan sheets</p>
+            </aside>
+          </div>
+
+          <div class="desk-footer">
+            <span class="desk-hint" id="desk-hint">Drag any sheet — release to square the stack.</span>
+            <span class="desk-crop" aria-hidden="true">FOLIO 01 · A4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature jump chips (light-product.md) -->
+    <div class="grid-wrap">
+      <nav class="jump-chips" aria-label="Jump to section">
+        <a class="jump-chip" href="#film">
+          <span class="chip-num">01</span>
+          <span class="chip-label">Launch film</span>
+          <span class="chip-arrow" aria-hidden="true">See it ↓</span>
+        </a>
+        <a class="jump-chip" href="#try-it">
+          <span class="chip-num">02</span>
+          <span class="chip-label">Build, compare &amp; check</span>
+          <span class="chip-arrow" aria-hidden="true">Try it ↓</span>
+        </a>
+        <a class="jump-chip" href="#features">
+          <span class="chip-num">03</span>
+          <span class="chip-label">What it handles</span>
+          <span class="chip-arrow" aria-hidden="true">See it ↓</span>
+        </a>
+        <a class="jump-chip" href="#screens">
+          <span class="chip-num">04</span>
+          <span class="chip-label">Web &amp; Android screens</span>
+          <span class="chip-arrow" aria-hidden="true">See it ↓</span>
+        </a>
+        <a class="jump-chip" href="#bring-it-home">
+          <span class="chip-num">05</span>
+          <span class="chip-label">Bring it home</span>
+          <span class="chip-arrow" aria-hidden="true">Install ↓</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ========================================================= LAUNCH FILM -->
+  <section class="section film-section" id="film" aria-label="Launch film">
+    <div class="grid-wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">01 / Launch film</p>
+          <h2>One minute at the proof desk.</h2>
+          <p class="section-lede">Scanning a messy folder of drafts, stacking them into one paper, compiling without leftovers, checking the bibliography, and reading on Android.</p>
+        </div>
+        <aside class="margin-note" aria-hidden="true">62 seconds · music only · demo library</aside>
+      </div>
+
+      <figure class="film-frame">
+        <div class="film-bar">
+          <span class="film-bar-title">Texloft · Launch film</span>
+          <span class="film-bar-meta">1080p · MP4</span>
+        </div>
+        <video controls preload="none" playsinline poster="assets/film-poster.jpg" width="1920" height="1080">
+          <source src="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft_demo.mp4" type="video/mp4">
+        </video>
+        <figcaption class="film-caption">
+          <span>Recorded from <code>texloft demo</code> with invented papers, authors, and figures.</span>
+          <a href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft_demo.mp4">Direct MP4 ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================================================= STATS + WORKS WITH -->
+  <section class="section stats-band" aria-label="Key numbers and compatibility">
+    <div class="grid-wrap">
+      <dl class="stats-grid">
+        <div class="stat-cell">
+          <dt><span class="count-num" data-target="0">0</span></dt>
+          <dd><strong><code>.aux</code> leftovers beside your source.</strong> Every build compiles inside the press's own cache directory.</dd>
+        </div>
+        <div class="stat-cell">
+          <dt><span class="count-num" data-target="26">26</span></dt>
+          <dd><strong>MCP tools at <code>/mcp</code>.</strong> 14 read-only tools plus 12 undoable writes for Claude, Codex, or Gemini.</dd>
+        </div>
+        <div class="stat-cell">
+          <dt><span class="count-num" data-target="30" data-suffix=" d">30 d</span></dt>
+          <dd><strong>Undoable local trash.</strong> Cleaned leftovers and overwritten PDFs stay recoverable for 30 days.</dd>
+        </div>
+        <div class="stat-cell">
+          <dt>1 file</dt>
+          <dd><strong>Stdlib Python 3.9+ press.</strong> Calls out to your server; nothing ever connects into your laptop.</dd>
+        </div>
+      </dl>
+
+      <div class="works-strip" aria-label="Works with">
+        <span class="works-label">Works with</span>
+        <div class="marquee-viewport">
+          <div class="marquee-track">
+            <ul class="works-list">
+              <li>pdfLaTeX</li><li>XeLaTeX</li><li>LuaLaTeX</li><li>latexmk</li><li>Biber</li><li>BibTeX</li><li>SyncTeX</li><li>latexdiff</li><li>Bubblewrap</li><li>Git</li><li>Ollama</li><li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>Tailscale</li><li>WireGuard</li>
+            </ul>
+            <ul class="works-list" aria-hidden="true">
+              <li>pdfLaTeX</li><li>XeLaTeX</li><li>LuaLaTeX</li><li>latexmk</li><li>Biber</li><li>BibTeX</li><li>SyncTeX</li><li>latexdiff</li><li>Bubblewrap</li><li>Git</li><li>Ollama</li><li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>Tailscale</li><li>WireGuard</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= DARK TRY-IT BAND -->
+  <section class="dark-band" id="try-it" aria-label="Interactive proof desk demo">
+    <div class="grid-wrap">
+      <div class="section-head section-head-dark">
+        <div>
+          <p class="kicker kicker-dark">02 / Try it here</p>
+          <h2>Build, compare, check. Right here.</h2>
+          <p class="section-lede">Pick a mode and tap a sample from the demo library to see how Texloft compiles cleanly, diffs drafts at word level, and flags submission snags.</p>
+        </div>
+        <div class="try-tabs" role="tablist" aria-label="Interactive demo modes">
+          <button type="button" class="try-tab is-active" role="tab" aria-selected="true" aria-controls="panel-build" id="tab-build" data-mode="build">Build</button>
+          <button type="button" class="try-tab" role="tab" aria-selected="false" aria-controls="panel-compare" id="tab-compare" data-mode="compare">Compare</button>
+          <button type="button" class="try-tab" role="tab" aria-selected="false" aria-controls="panel-check" id="tab-check" data-mode="check">Check</button>
+        </div>
+      </div>
+
+      <!-- MODE 1: BUILD -->
+      <div class="try-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build">
+        <div class="sample-bar">
+          <span class="sample-label">Samples</span>
+          <button type="button" class="sample-pill is-active" data-build-sample="tides"><code>tides.tex</code> · IEEEtran</button>
+          <button type="button" class="sample-pill" data-build-sample="thesis"><code>thesis.tex</code> · XeLaTeX</button>
+          <button type="button" class="sample-pill" data-build-sample="broken"><code>scratchpad.tex</code> · missing figure</button>
+          <button type="button" class="rerun-btn" id="rerun-build">Run build</button>
+        </div>
+
+        <div class="build-grid">
+          <div class="term-pane">
+            <div class="pane-head">
+              <span id="build-cmd">latexmk -pdf -outdir=~/.cache/texloft/b17 tides.tex</span>
+              <span class="pane-badge" id="build-state">ok · 1.4 s</span>
+            </div>
+            <pre class="build-log" id="build-log" aria-live="polite"></pre>
+            <div class="build-problems" id="build-problems"></div>
+          </div>
+
+          <div class="preview-pane">
+            <div class="pane-head">
+              <span id="preview-title">tides.pdf · 4 pages</span>
+              <span class="zero-pill" id="leftover-pill">0 leftovers</span>
+            </div>
+            <div class="preview-stage" id="preview-stage">
+              <div class="rendered-page" id="rendered-page"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: COMPARE -->
+      <div class="try-panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div class="sample-bar">
+          <span class="sample-label">Draft pairs</span>
+          <button type="button" class="sample-pill is-active" data-diff-sample="d5-cur">Draft 5 → Current</button>
+          <button type="button" class="sample-pill" data-diff-sample="d6-cur">Draft 6 → Current</button>
+          <button type="button" class="sample-pill" data-diff-sample="v3-d5">v3backup → Draft 5</button>
+          <span class="diff-summary" id="diff-summary">+966 / −54 words · 1 changed file</span>
+        </div>
+
+        <div class="diff-box">
+          <div class="pane-head">
+            <span id="diff-path">~/Papers/tides/tides.tex</span>
+            <span class="pane-badge">LaTeX-aware word diff</span>
+          </div>
+          <div class="diff-rows" id="diff-rows"></div>
+        </div>
+      </div>
+
+      <!-- MODE 3: CHECK -->
+      <div class="try-panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+        <div class="sample-bar">
+          <span class="sample-label">Checklists</span>
+          <button type="button" class="sample-pill is-active" data-check-sample="tides"><code>tides.tex</code> · Journal submission</button>
+          <button type="button" class="sample-pill" data-check-sample="blind"><code>proposal.tex</code> · Double-blind</button>
+          <button type="button" class="rerun-btn" id="rerun-check">Re-run checks</button>
+        </div>
+
+        <div class="check-grid">
+          <div class="check-card">
+            <div class="check-banner">
+              <div>
+                <h3 id="check-verdict">Nearly ready — 0 errors, 2 warnings worth a look.</h3>
+                <p id="check-sub">11 passed · 2 warnings · 1 info · 3 of 12 pages</p>
+              </div>
+              <span class="pane-badge" id="check-badge">Ready to send?</span>
+            </div>
+            <ul class="check-list" id="check-list"></ul>
+          </div>
+
+          <div class="check-inspector">
+            <div class="pane-head">
+              <span id="inspector-file">refs.bib · line 104</span>
+              <span class="pane-badge">Flagged preprint</span>
+            </div>
+            <pre class="bib-snippet" id="inspector-code"></pre>
+            <p class="inspector-note" id="inspector-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= FEATURES -->
+  <section class="section" id="features" aria-label="Features">
+    <div class="grid-wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">03 / What you get</p>
+          <h2>Made for folders that have been lived in.</h2>
+          <p class="section-lede">No import wizard, no cloud repo migration. Point Texloft at the folders you already keep on your workstation or laptop.</p>
+        </div>
+        <aside class="margin-note" aria-hidden="true">Your merges, splits &amp; pins win forever.</aside>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="24" y="22" width="52" height="58" rx="4" fill="#FCFBF8" stroke="#C4BDB0" transform="rotate(-7 50 51)"/>
+              <rect x="46" y="18" width="52" height="58" rx="4" fill="#FCFBF8" stroke="#C4BDB0" transform="rotate(5 72 47)"/>
+              <path d="M108 46 H138 M132 40 L138 46 L132 52" stroke="#2F7F99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="150" y="14" width="46" height="56" rx="4" fill="#EAE5DA" stroke="#2F7F99" stroke-dasharray="3 2"/>
+              <rect x="154" y="18" width="46" height="56" rx="4" fill="#FCFBF8" stroke="#14181D" stroke-width="1.4"/>
+              <path d="M163 31 H191 M163 40 H188 M163 49 H181" stroke="#545E68" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">01 / Version stacks</p>
+          <h3>Groups drafts and folds exact copies.</h3>
+          <p>Matches <code>final2.tex</code> and <code>v3backup/</code> by name, body 5-grams and optional embeddings. Byte-identical copies collapse into one "also at…" line.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="18" y="14" width="88" height="64" rx="4" fill="#14181D"/>
+              <path d="M28 28 H64 M28 38 H84 M28 48 H76 M28 58 H58" stroke="#9ADCF0" stroke-width="2" stroke-linecap="round"/>
+              <rect x="114" y="14" width="88" height="64" rx="4" fill="#FCFBF8" stroke="#C4BDB0"/>
+              <path d="M126 28 H190 M126 37 H182 M126 48 H155 M163 48 H190 M126 57 H155 M163 57 H186" stroke="#14181D" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M100 44 H120" stroke="#2F7F99" stroke-width="2" stroke-dasharray="2 2"/>
+              <circle cx="100" cy="44" r="3" fill="#2F7F99"/>
+              <circle cx="120" cy="44" r="3" fill="#2F7F99"/>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">02 / Side-by-side</p>
+          <h3>Source, PDF and two-way SyncTeX.</h3>
+          <p>Edit in dark or paper theme next to the compiled PDF. Double-click a line in the page to jump into the source, or jump straight back into the PDF.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="20" y="18" width="110" height="56" rx="4" fill="#FCFBF8" stroke="#C4BDB0"/>
+              <text x="30" y="37" fill="#14181D" font-family="Source Code Pro, monospace" font-size="11">tides.tex</text>
+              <text x="30" y="53" fill="#2F7F99" font-family="Source Code Pro, monospace" font-size="11">tides.pdf</text>
+              <text x="30" y="66" fill="#545E68" font-family="Source Code Pro, monospace" font-size="9.5">0 .aux · 0 .log</text>
+              <rect x="144" y="26" width="56" height="40" rx="4" fill="#EAE5DA" stroke="#C4BDB0" stroke-dasharray="3 2"/>
+              <text x="153" y="44" fill="#545E68" font-family="Source Code Pro, monospace" font-size="9">-outdir</text>
+              <text x="153" y="57" fill="#545E68" font-family="Source Code Pro, monospace" font-size="9">cache</text>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">03 / Clean compiles</p>
+          <h3>Builds without leaving .aux litter.</h3>
+          <p>Runs your local TeX Live in an isolated cache directory and copies only the finished PDF back. Older leftovers move to 30-day undoable trash.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="22" y="14" width="176" height="64" rx="4" fill="#FCFBF8" stroke="#C4BDB0"/>
+              <circle cx="38" cy="30" r="4" fill="#21733E"/>
+              <path d="M50 30 H148" stroke="#14181D" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="38" cy="46" r="4" fill="#21733E"/>
+              <path d="M50 46 H134" stroke="#14181D" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="38" cy="62" r="4" fill="#94630E"/>
+              <path d="M50 62 H122" stroke="#94630E" stroke-width="2" stroke-linecap="round"/>
+              <rect x="132" y="55" width="54" height="14" rx="3" fill="#F3E7CE"/>
+              <text x="139" y="65" fill="#94630E" font-family="Source Code Pro, monospace" font-size="8.5">preprint</text>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">04 / Pre-submission</p>
+          <h3>Ready to send? Checked in one pass.</h3>
+          <p>Catches missing figures, broken refs, uncited or duplicate BibTeX entries, arXiv preprints, overfull boxes, unembedded fonts and double-blind leaks.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="24" y="16" width="172" height="60" rx="4" fill="#FCFBF8" stroke="#C4BDB0"/>
+              <rect x="34" y="26" width="66" height="16" rx="3" fill="#F8E2DF"/>
+              <path d="M40 34 H92" stroke="#BF372D" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="108" y="26" width="76" height="16" rx="3" fill="#DEF0E4"/>
+              <path d="M114 34 H176" stroke="#21733E" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M34 54 H184 M34 64 H154" stroke="#C4BDB0" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">05 / Unified timeline</p>
+          <h3>Disk drafts, saves and git commits.</h3>
+          <p>Compare any two points with a LaTeX-aware word diff or generate a marked-up PDF via <code>latexdiff</code>. Restore an earlier file in one click.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 92" fill="none">
+              <rect x="16" y="20" width="188" height="52" rx="4" fill="#14181D"/>
+              <text x="28" y="42" fill="#9ADCF0" font-family="Source Code Pro, monospace" font-size="10.5">/mcp · Bearer txk_…</text>
+              <text x="28" y="59" fill="#8C979F" font-family="Source Code Pro, monospace" font-size="8.2">checks() · edit_file() · undo()</text>
+            </svg>
+          </div>
+          <p class="feat-eyebrow">06 / Built for agents</p>
+          <h3>An MCP server with undoable writes.</h3>
+          <p>Hand an agent a read-only or full <code>txk_</code> key. It can search papers, edit lines, trigger builds and run checks while every edit stays undoable.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= SCREENS -->
+  <section class="section screens-section" id="screens" aria-label="Application screenshots">
+    <div class="grid-wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">04 / Screens</p>
+          <h2>Dark proof desk, or warm paper.</h2>
+          <p class="section-lede">Every screen below comes directly from <code>texloft demo</code> — both the web app and the native Android client.</p>
+        </div>
+        <aside class="margin-note" aria-hidden="true">No fake mockups. Real demo PDFs.</aside>
+      </div>
+
+      <div class="screen-tabs" role="tablist" aria-label="Screenshot views">
+        <button type="button" class="screen-tab is-active" role="tab" aria-selected="true" data-shot="library-paper">Library (Paper)</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="library-dark">Library (Dark)</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="write-dark">Write (Dark)</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="write-paper">Write (Paper)</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="compare-dark">Timeline &amp; Diff</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="check-dark">Ready to send?</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="clean-dark">Clean-up</button>
+        <button type="button" class="screen-tab" role="tab" aria-selected="false" data-shot="android">Android</button>
+      </div>
+
+      <!-- Desktop screenshot viewer -->
+      <figure class="shot-stage" id="desktop-shot-stage">
+        <div class="shot-chrome">
+          <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="chrome-url" id="shot-url">http://my-server:8950/app/#/</span>
+        </div>
+        <div class="shot-media">
+          <img id="shot-img" src="assets/shots/library-paper.webp" alt="Texloft web library in paper theme showing grouped LaTeX projects as stacked first pages with shelves and upcoming deadlines" width="1600" height="1000" loading="lazy">
+        </div>
+        <figcaption class="shot-caption" id="shot-caption">
+          Library in paper theme — grouped version stacks, shelves, deadlines, and attention strip from demo data.
+        </figcaption>
+      </figure>
+
+      <!-- Android phone trio (shown when Android tab is active) -->
+      <div class="android-stage" id="android-shot-stage" hidden>
+        <div class="android-bar">
+          <p class="android-note">Native Kotlin &amp; Jetpack Compose app (Android 10+). Switch themes below:</p>
+          <div class="theme-switch" role="group" aria-label="Android theme">
+            <button type="button" class="theme-pill is-active" data-phone-theme="paper">Paper theme</button>
+            <button type="button" class="theme-pill" data-phone-theme="dark">Dark theme</button>
+          </div>
+        </div>
+        <div class="phone-trio" id="phone-trio">
+          <figure class="phone-card">
+            <div class="phone-bezel">
+              <img id="phone-img-1" src="assets/shots/phone/library-paper.webp" alt="Texloft Android library in paper theme showing stacked covers" width="720" height="1606" loading="lazy">
+            </div>
+            <figcaption id="phone-cap-1">Library with stacked covers</figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone-bezel">
+              <img id="phone-img-2" src="assets/shots/phone/read-paper.webp" alt="Texloft Android PDF reader displaying Reading the Tides of Small Harbours" width="720" height="1606" loading="lazy">
+            </div>
+            <figcaption id="phone-cap-2">PDF reader &amp; quick build</figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone-bezel">
+              <img id="phone-img-3" src="assets/shots/phone/check.webp" alt="Texloft Android Ready to send check screen highlighting duplicate and preprint bibliography warnings" width="720" height="1606" loading="lazy">
+            </div>
+            <figcaption id="phone-cap-3">Ready to send? checks</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= HOW IT WORKS -->
+  <section class="section how-section" id="how-it-works" aria-label="Architecture and honest constraints">
+    <div class="grid-wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">05 / How it works</p>
+          <h2>Files stay home. The press calls out.</h2>
+          <p class="section-lede">One lightweight server container coordinates your library. Each computer holding your papers runs a single stdlib Python script alongside your existing TeX Live.</p>
+        </div>
+        <aside class="margin-note" aria-hidden="true">No inbound ports on your laptop.</aside>
+      </div>
+
+      <div class="arch-diagram" aria-label="Architecture flow from your machines to the Texloft server to your browser, Android app, and agents">
+        <div class="arch-node">
+          <span class="arch-step">01 · Your computers</span>
+          <h3>texloft-press</h3>
+          <p>Stdlib Python 3.9+ user service. Scans chosen roots, compiles with local TeX Live in <code>-outdir</code>, keeps 30-day trash.</p>
+          <span class="arch-tag">Linux (bwrap sandbox) · macOS</span>
+        </div>
+
+        <div class="arch-wire" aria-hidden="true">
+          <svg viewBox="0 0 96 36" fill="none" preserveAspectRatio="none">
+            <line x1="2" y1="18" x2="88" y2="18" class="wire-base"/>
+            <line x1="2" y1="18" x2="88" y2="18" class="wire-pulse"/>
+            <path d="M82 12 L90 18 L82 24" stroke="#2F7F99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>outbound poll</span>
+        </div>
+
+        <div class="arch-node arch-node-center">
+          <span class="arch-step">02 · Your server</span>
+          <h3>Texloft server</h3>
+          <p>One FastAPI + SQLite container. Stores metadata, text sources, PDFs, thumbnails and grouping rules. Talks to local Ollama if enabled.</p>
+          <span class="arch-tag">Port 8950 · no TeX Live in image</span>
+        </div>
+
+        <div class="arch-wire" aria-hidden="true">
+          <svg viewBox="0 0 96 36" fill="none" preserveAspectRatio="none">
+            <line x1="2" y1="18" x2="88" y2="18" class="wire-base"/>
+            <line x1="2" y1="18" x2="88" y2="18" class="wire-pulse"/>
+            <path d="M82 12 L90 18 L82 24" stroke="#2F7F99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>HTTP / SSE / MCP</span>
+        </div>
+
+        <div class="arch-node">
+          <span class="arch-step">03 · Anywhere on tailnet</span>
+          <h3>Web, Android &amp; MCP</h3>
+          <p>Read offline copies, edit side by side, trigger builds, compare drafts, or let coding agents inspect and edit via <code>/mcp</code>.</p>
+          <span class="arch-tag">txs_ sessions · txk_ keys</span>
+        </div>
+      </div>
+
+      <div class="honest-grid">
+        <div class="honest-item">
+          <h4>Needs your own TeX Live</h4>
+          <p>The server container intentionally ships without TeX Live. Compiling happens on the computer that holds your files, using the engines and packages you already installed.</p>
+        </div>
+        <div class="honest-item">
+          <h4>Sandboxed on Linux with bwrap</h4>
+          <p>On Linux with Bubblewrap, builds run with no network and read-only sources. macOS builds run unsandboxed, so lending a Mac as guest space is disabled.</p>
+        </div>
+        <div class="honest-item">
+          <h4>Plain HTTP — keep it private</h4>
+          <p>Designed for Tailscale or WireGuard rather than the open internet. Passwords use <code>scrypt</code> (min 10 chars), tokens are hashed, and every account's library is isolated.</p>
+        </div>
+        <div class="honest-item">
+          <h4>Optional local AI via Ollama</h4>
+          <p>Everything works with AI turned off. Enable Ollama (<code>qwen2.5:7b</code> + <code>bge-m3</code>) for unclear version pairs, change notes, error explanations and Q&amp;A.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= BRING IT HOME (STORE + INSTALL + FAQ) -->
+  <section class="section store-section" id="bring-it-home" aria-label="Install and download Texloft">
+    <div class="grid-wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">06 / Bring it home</p>
+          <h2>Self-host it in five minutes.</h2>
+          <p class="section-lede">Free, MIT licensed, and built to stay out of your way. Start the server, paste one line on each computer, and grab the Android APK.</p>
+        </div>
+      </div>
+
+      <!-- Store-like product card -->
+      <div class="store-grid">
+        <div class="store-gallery">
+          <div class="store-main">
+            <img id="store-hero-img" src="assets/shots/library-paper.webp" alt="Texloft library preview in paper theme" width="1600" height="1000" loading="lazy">
+          </div>
+          <div class="store-thumbs" role="group" aria-label="Product gallery thumbnails">
+            <button type="button" class="store-thumb is-active" data-store-src="assets/shots/library-paper.webp" data-store-alt="Texloft library preview in paper theme" data-store-ratio="landscape">
+              <img src="assets/shots/library-paper.webp" alt="" width="160" height="100" loading="lazy">
+              <span>Library</span>
+            </button>
+            <button type="button" class="store-thumb" data-store-src="assets/shots/write-dark.webp" data-store-alt="Texloft side-by-side editor and live PDF in dark theme" data-store-ratio="landscape">
+              <img src="assets/shots/write-dark.webp" alt="" width="160" height="100" loading="lazy">
+              <span>Write</span>
+            </button>
+            <button type="button" class="store-thumb" data-store-src="assets/shots/compare-dark.webp" data-store-alt="Texloft draft comparison with LaTeX word-level diff" data-store-ratio="landscape">
+              <img src="assets/shots/compare-dark.webp" alt="" width="160" height="100" loading="lazy">
+              <span>Compare</span>
+            </button>
+            <button type="button" class="store-thumb" data-store-src="assets/shots/check-dark.webp" data-store-alt="Texloft Ready to send pre-submission checks" data-store-ratio="landscape">
+              <img src="assets/shots/check-dark.webp" alt="" width="160" height="100" loading="lazy">
+              <span>Checks</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="store-details">
+          <div class="store-price-row">
+            <span class="store-price">$0</span>
+            <span class="store-license">MIT License · OpenVibes</span>
+          </div>
+          <h3 class="store-name">Texloft Self-Hosted Kit</h3>
+          <p class="store-sub">Server container, single-file press for Linux &amp; macOS, browser app, native Android client, and streamable-HTTP MCP server.</p>
+
+          <div class="store-actions">
+            <a class="pill-cta" href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk">Download Android APK</a>
+            <a class="pill-ghost" href="https://github.com/OpenVibes/texloft">Source on GitHub ↗</a>
+          </div>
+
+          <div class="included-box">
+            <h4>What's included</h4>
+            <ul>
+              <li>FastAPI + SQLite Docker server (port <code>8950</code>, no TeX Live bundled)</li>
+              <li><code>texloft-press</code> stdlib Python 3.9+ daemon (<code>/press.py</code>)</li>
+              <li>Vanilla JS web app at <code>/app/</code> (dark &amp; paper themes, SyncTeX)</li>
+              <li>Signed Android 10+ APK (<code>com.openvibes.texloft</code>)</li>
+              <li>Stateless MCP server at <code>/mcp</code> with scoped <code>txk_</code> keys</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-step install commands with Copy buttons -->
+      <div class="install-steps">
+        <div class="step-card">
+          <div class="step-head">
+            <span class="step-num">Step 1</span>
+            <h4>Start the server (or try the demo)</h4>
+          </div>
+          <p class="step-note">Run via Docker Compose on your server, then open <code>http://&lt;server&gt;:8950/app/</code> to create the owner account.</p>
+          <div class="code-block">
+            <pre><code>git clone https://github.com/OpenVibes/texloft.git
+cd texloft
+docker compose -f server/docker-compose.yml up -d</code></pre>
+            <button type="button" class="copy-btn" data-copy="git clone https://github.com/OpenVibes/texloft.git&#10;cd texloft&#10;docker compose -f server/docker-compose.yml up -d">Copy</button>
+          </div>
+          <p class="step-alt">Want to look around first with invented papers? Run <code>uv venv &amp;&amp; uv pip install -e . &amp;&amp; .venv/bin/texloft demo --port 8951</code>.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <span class="step-num">Step 2</span>
+            <h4>Add a computer with the one-line press command</h4>
+          </div>
+          <p class="step-note">In the web app, open <strong>Computers → Add a computer</strong>. It gives you this exact one-liner with a computer-bound key, installing a user service (<code>systemd</code> or <code>launchd</code>, no <code>sudo</code>):</p>
+          <div class="code-block">
+            <pre><code>mkdir -p ~/.local/bin &amp;&amp; curl -fsS http://100.64.0.1:8950/press.py -o ~/.local/bin/texloft-press &amp;&amp; chmod +x ~/.local/bin/texloft-press &amp;&amp; ~/.local/bin/texloft-press login http://100.64.0.1:8950 --key txk_YOUR_PRESS_KEY &amp;&amp; ~/.local/bin/texloft-press install-service</code></pre>
+            <button type="button" class="copy-btn" data-copy="mkdir -p ~/.local/bin && curl -fsS http://100.64.0.1:8950/press.py -o ~/.local/bin/texloft-press && chmod +x ~/.local/bin/texloft-press && ~/.local/bin/texloft-press login http://100.64.0.1:8950 --key txk_YOUR_PRESS_KEY && ~/.local/bin/texloft-press install-service">Copy</button>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <span class="step-num">Step 3</span>
+            <h4>Connect AI agents over MCP</h4>
+          </div>
+          <p class="step-note">Create a scoped API key in <strong>Account → AI access</strong> or on the server CLI, then point Claude Code, Codex, or Gemini at <code>/mcp</code>:</p>
+          <div class="code-block">
+            <pre><code>docker compose -f server/docker-compose.yml exec api texloft create-key --email you@example.com --name "Claude" --scope full</code></pre>
+            <button type="button" class="copy-btn" data-copy='docker compose -f server/docker-compose.yml exec api texloft create-key --email you@example.com --name "Claude" --scope full'>Copy</button>
+          </div>
+          <div class="code-block">
+            <pre><code>claude mcp add --transport http texloft http://100.64.0.1:8950/mcp --header "Authorization: Bearer txk_YOUR_KEY"</code></pre>
+            <button type="button" class="copy-btn" data-copy='claude mcp add --transport http texloft http://100.64.0.1:8950/mcp --header "Authorization: Bearer txk_YOUR_KEY"'>Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="faq-block" id="faq">
+        <div class="faq-head">
+          <p class="kicker">FAQ</p>
+          <h3>Honest answers before you install.</h3>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Does the Texloft server image include TeX Live?</summary>
+            <p>No. A full TeX Live install is gigabytes and usually already sits on the workstation or laptop where you write. Texloft compiles on that computer through <code>texloft-press</code>, using your own engines, fonts, and packages.</p>
+          </details>
+          <details>
+            <summary>Will Texloft move, rename, or clutter my LaTeX folders?</summary>
+            <p>Never. Your files stay at their existing paths. Builds run inside the press's own <code>-outdir</code> cache so <code>.aux</code>, <code>.log</code>, and <code>.fls</code> files never land beside your <code>.tex</code>. Only the PDF is copied back on a clean build (optional per computer), and any prior PDF Texloft did not write goes to 30-day trash first.</p>
+          </details>
+          <details>
+            <summary>How are builds sandboxed?</summary>
+            <p>On Linux with Bubblewrap (<code>bwrap</code>), builds run with no network, read-only system and project directories, and only the build cache writable. On macOS, builds run unsandboxed (with <code>-no-shell-escape</code> and a 5-minute timeout), and guest "Lend this computer" space is disabled unless a sandbox is present.</p>
+          </details>
+          <details>
+            <summary>Do I need Ollama or a GPU to use Texloft?</summary>
+            <p>No. Discovery, version stacking, side-by-side editing, SyncTeX, word-level diffs, <code>latexdiff</code> PDFs, leftover clean-up, pre-submission checks, and MCP all work with <code>TEXLOFT_AI=off</code>. Turn Ollama on only if you want semantic draft matching, summaries, error explanations, or Q&amp;A.</p>
+          </details>
+          <details>
+            <summary>Should I expose port 8950 to the public internet?</summary>
+            <p>No. Texloft speaks plain HTTP and expects to live on a private network such as Tailscale or WireGuard (or behind <code>tailscale serve</code> for tailnet HTTPS). Firewall port 8950 from the internet and LAN.</p>
+          </details>
+          <details>
+            <summary><span>What if I have a non-TeX file named <code>results.log</code> beside <code>results.tex</code>?</span></summary>
+            <p>Texloft inspects ambiguous extensions before flagging them. A <code>.log</code> must begin like a TeX log, a <code>.out</code> or <code>.toc</code> must contain TeX commands, git-tracked files are skipped, and anything cleaned goes to local trash for 30 days with one-click restore.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= FINAL CTA -->
+  <section class="closing-cta" aria-label="Get started">
+    <div class="grid-wrap closing-inner">
+      <p class="kicker">OpenVibes · MIT</p>
+      <h2>Every draft finds its shelf.</h2>
+      <div class="closing-actions">
+        <a class="pill-cta" href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk">Download Android APK</a>
+        <a class="pill-ghost" href="https://github.com/OpenVibes/texloft">Read the source on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="grid-wrap footer-row">
+    <div class="footer-brand">
+      <img src="assets/icon.svg" alt="" width="24" height="24">
+      <span><strong>Texloft</strong> · MIT licensed. Part of <a href="https://github.com/OpenVibes">OpenVibes</a>.</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/OpenVibes/texloft">GitHub</a>
+      <a href="https://github.com/OpenVibes/texloft/blob/main/docs/PRODUCT.md">Product spec</a>
+      <a href="https://github.com/OpenVibes/texloft/blob/main/CONTRACT.md">API contract</a>
+      <a href="https://github.com/OpenVibes/texloft/releases/latest">Releases</a>
+    </div>
+  </div>
+  <div class="grid-wrap footer-colophon">
+    <p>Set in Source Serif 4, Source Sans 3, and Source Code Pro. Static HTML, zero third-party scripts, zero telemetry. TeX, LaTeX, Tailscale, Ollama, and Android belong to their respective owners; Texloft is not affiliated with them.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

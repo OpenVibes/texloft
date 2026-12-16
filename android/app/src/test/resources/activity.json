@@ -1,0 +1,91 @@
+{
+  "activity": [
+    {
+      "id": 8,
+      "at": "2026-12-15T16:44:40Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "project.share",
+      "target": "Reading the Tides of Small Harbours: Compact Harmonic Models From Low-Cost Pressure Arrays with ines@example.com",
+      "project_id": 9,
+      "detail": {
+        "role": "editor"
+      },
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 7,
+      "at": "2026-12-15T16:44:40Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "shelf.create",
+      "target": "Archive",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 6,
+      "at": "2026-12-15T16:44:40Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "shelf.create",
+      "target": "Teaching",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 5,
+      "at": "2026-12-15T16:44:40Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "shelf.create",
+      "target": "Thesis",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 4,
+      "at": "2026-12-15T16:44:40Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "shelf.create",
+      "target": "Active papers",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 2,
+      "at": "2026-12-15T16:44:38Z",
+      "who": "Demo",
+      "via": "cli",
+      "action": "computer.add",
+      "target": "Old laptop",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    },
+    {
+      "id": 1,
+      "at": "2026-12-15T16:44:38Z",
+      "who": "Maren Solberg",
+      "via": "cli",
+      "action": "computer.add",
+      "target": "Studio desk",
+      "project_id": null,
+      "detail": {},
+      "can_undo": false,
+      "undone": false
+    }
+  ],
+  "next_before": null
+}

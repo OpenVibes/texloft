@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+
+% Typography and margins
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[round]{natbib}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{5E6C77}
+\usepackage[
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent
+]{hyperref}
+
+% Theorem-like environments numbered by section
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}{{title}}}
+\fancyhead[R]{\small\color{muted}{{author}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+% --- Lecture header block ---
+\thispagestyle{plain}
+\noindent
+{\color{accent}\rule{\textwidth}{1.2pt}}\\[8pt]
+{\LARGE\bfseries {{title}}}\\[4pt]
+{\normalsize\color{muted} Lecturer: {{author}} \hfill \today}\\[6pt]
+{\color{accent!40}\rule{\textwidth}{0.5pt}}
+\vspace{0.6cm}
+
+\section{Harmonic Decomposition}
+
+\begin{definition}[Discrete Fourier Transform]
+For a finite sequence $x_0, x_1, \dots, x_{N-1} \in \mathbb{C}$, the discrete Fourier transform is defined by
+\[
+  X_k = \sum_{n=0}^{N-1} x_n \, e^{-2\pi i k n / N}, \qquad k = 0, 1, \dots, N-1.
+\]
+\end{definition}
+
+\begin{theorem}[Parseval's Identity]
+\label{thm:parseval}
+For any sequence $x \in \mathbb{C}^N$ with transform $X$, total energy is preserved up to the factor $N$:
+\[
+  \sum_{n=0}^{N-1} |x_n|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X_k|^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Expanding the right-hand side and exchanging the order of summation yields
+\[
+  \frac{1}{N}\sum_{k=0}^{N-1} \sum_{n=0}^{N-1} \sum_{m=0}^{N-1}
+  x_n \overline{x_m} \, e^{-2\pi i k(n-m)/N}
+  = \sum_{n=0}^{N-1}\sum_{m=0}^{N-1} x_n \overline{x_m}\,\delta_{nm}
+  = \sum_{n=0}^{N-1} |x_n|^2,
+\]
+using orthogonality of the roots of unity.
+\end{proof}
+
+\begin{example}
+If $x_n = \cos(2\pi m n / N)$ for an integer $0 < m < N/2$, then $X_m = X_{N-m} = N/2$ and all other coefficients vanish. Both sides of Theorem~\ref{thm:parseval} equal $N/2$.
+\end{example}
+
+\begin{remark}
+In field data where constituent frequencies are not integer multiples of $1/N$, spectral leakage motivates the regularized least-squares methods discussed in~\citet{solberg2024notes}.
+\end{remark}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

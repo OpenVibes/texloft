@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+
+% Typography and balanced margins
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.8cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{5E6C77}
+
+\begin{document}
+
+% --- Letterhead ---
+\noindent
+{\Large\bfseries {{author}}}\\[2pt]
+{\small\color{muted}
+  14 Breakwater Lane, Northport \textbullet\
+  \href{mailto:you@example.com}{you@example.com} \textbullet\
+  \href{https://example.com}{example.com}
+}\\[6pt]
+{\color{accent!60}\rule{\textwidth}{0.7pt}}
+
+\vspace{1.2cm}
+
+\noindent
+{\color{muted}\today}
+
+\vspace{0.8cm}
+
+\noindent
+Hiring Committee\\
+Coastal Research Observatory\\
+88 Lighthouse Road, Bergvik
+
+\vspace{0.8cm}
+
+\noindent
+\textbf{Subject: {{title}}}
+
+\vspace{0.4cm}
+
+\noindent
+Dear Committee Members,
+
+I am writing to express my interest in joining the Coastal Research Observatory. Over the past four years I have designed field instrumentation, analysed long-running coastal sea-level records, and built reproducible processing pipelines that turn noisy pressure logs into clean engineering guidance.
+
+My work combines practical hardware experience with careful quantitative modelling. Recently I led a twelve-station measurement campaign across sheltered harbours, developing regularized harmonic models that halved prediction error during winter storm surges while running comfortably on low-power microcontrollers.
+
+I would welcome the opportunity to discuss how this background can support your upcoming measurement network. Thank you for your time and consideration.
+
+\vspace{0.6cm}
+
+\noindent
+Sincerely,
+
+\vspace{1.1cm}
+
+\noindent
+\textbf{{{author}}}
+
+\end{document}

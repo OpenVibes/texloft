@@ -1,0 +1,7 @@
+{
+  "name": "Article",
+  "description": "Clean single-column article with microtype, booktabs, quiet links, and a BibTeX bibliography.",
+  "kind": "paper",
+  "engine": "pdflatex",
+  "order": 1
+}
