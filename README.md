@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://openvibes.github.io/texloft/"><strong>Website</strong></a> ·
+  <a href="https://texloft.servewell.site/"><strong>Website</strong></a> ·
   <a href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk">Android APK</a> ·
   <a href="https://github.com/OpenVibes/texloft/releases/latest/download/Texloft_demo.mp4">Demo film</a> ·
   <a href="#quick-start">Quick start</a> ·
