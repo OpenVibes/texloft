@@ -27,7 +27,7 @@ export const prefs = {
 };
 
 export const state = {
-  authState: { needs_owner: false, registration: "invite", password_min: 10, version: "0.1.0" },
+  authState: { needs_owner: false, registration: "invite", password_min: 10, version: "0.2.0" },
   user: null,
   settings: {
     theme: "dark",

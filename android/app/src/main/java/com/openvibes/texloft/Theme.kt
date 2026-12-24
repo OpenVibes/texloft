@@ -51,8 +51,12 @@ data class TexPalette(
     val success: Color,
     val warning: Color,
     val error: Color,
-    val sheetBack1: Color,
-    val sheetBack2: Color,
+    /** The boards documents stand on: face, lit top edge, the shade under them; and the line where sheets overlap. */
+    val board: Color,
+    val boardTop: Color,
+    val boardShade: Color,
+    val shadow: Color,
+    val boardLine: Color,
     val syntax: LatexHighlightColors,
 )
 
@@ -72,8 +76,11 @@ val DarkPalette = TexPalette(
     success = Color(0xFF7FD69A),
     warning = Color(0xFFE9C46A),
     error = Color(0xFFF0776C),
-    sheetBack1 = Color(0xFF4E8CA3),
-    sheetBack2 = Color(0xFF9ADCF0),
+    board = Color(0xFF1B2126),
+    boardTop = Color(0xFF3A454E),
+    boardShade = Color(0x6B000000),
+    shadow = Color(0x590B0E11),
+    boardLine = Color(0xFF262D33),
     syntax = LatexHighlightColors(
         text = Color(0xFFE8EDF0),
         comment = Color(0xFF7D8A94),
@@ -100,8 +107,11 @@ val PaperPalette = TexPalette(
     success = Color(0xFF1D7440),
     warning = Color(0xFF96630E),
     error = Color(0xFFB5362D),
-    sheetBack1 = Color(0xFF9CC8D8),
-    sheetBack2 = Color(0xFF5A9DB5),
+    board = Color(0xFFDDD5C5),
+    boardTop = Color(0xFFFFFDF8),
+    boardShade = Color(0x33463A22),
+    shadow = Color(0x400B0E11),
+    boardLine = Color(0xFFC9C0AE),
     syntax = LatexHighlightColors(
         text = Color(0xFF171D22),
         comment = Color(0xFF6B7780),

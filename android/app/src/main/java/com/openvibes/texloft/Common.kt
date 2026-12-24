@@ -14,15 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import androidx.compose.ui.platform.LocalContext
 
 val CardRadius = 8.dp
 val CardShape = RoundedCornerShape(CardRadius)
@@ -196,108 +192,6 @@ fun EmptyBox(title: String, detail: String, actionLabel: String? = null, onActio
             Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = onAction, border = BorderStroke(1.dp, p.line), shape = CardShape) {
                 Text(actionLabel, color = p.accent)
-            }
-        }
-    }
-}
-
-/**
- * Texloft's signature **Stack**: real first page in warm paper with older versions
- * peeking out as sheets behind it. Flat, 8 dp radii, hairlines, no gradients/glows.
- */
-@Composable
-fun DocumentStackCover(
-    title: String,
-    coverUrl: String?,
-    versionsCount: Int,
-    modifier: Modifier = Modifier,
-    aspectRatio: Float = 0.77f,
-) {
-    val p = LocalPalette.current
-    val env = LocalEnv.current
-    val context = LocalContext.current
-    val sheets = (versionsCount - 1).coerceIn(0, 2)
-    val sheetStep = 5.dp
-
-    Box(modifier = modifier.aspectRatio(aspectRatio)) {
-        // Back-most sheet (3rd layer)
-        if (sheets >= 2) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = sheetStep * 2, bottom = sheetStep * 2)
-                    .clip(CardShape)
-                    .background(p.sheetBack1)
-                    .border(1.dp, p.ground, CardShape)
-            )
-        }
-        // Middle sheet (2nd layer)
-        if (sheets >= 1) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = sheetStep,
-                        top = if (sheets >= 2) sheetStep else 0.dp,
-                        end = if (sheets >= 2) sheetStep else 0.dp,
-                        bottom = sheetStep,
-                    )
-                    .clip(CardShape)
-                    .background(p.sheetBack2)
-                    .border(1.dp, p.ground, CardShape)
-            )
-        }
-        // Front sheet: paper page with real rendered cover or typographic placeholder
-        val frontPadTop = sheetStep * sheets
-        val frontPadEnd = sheetStep * sheets
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = frontPadTop, end = frontPadEnd)
-                .clip(CardShape)
-                .background(p.paper)
-                .border(1.dp, p.line, CardShape),
-        ) {
-            val resolved = env.api.resolveUrl(coverUrl)
-            if (resolved != null) {
-                AsyncImage(
-                    model = picture(context, resolved)
-                        .crossfade(true)
-                        .build(),
-                    imageLoader = env.images,
-                    contentDescription = title,
-                    // A slide is wider than the sheet: show all of it, at the top, like a page.
-                    contentScale = ContentScale.FillWidth,
-                    alignment = Alignment.TopCenter,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                // Clean typographic paper cover fallback
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.width(24.dp).height(2.dp).background(p.accent))
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontFamily = SerifFont,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = p.paperInk,
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Box(Modifier.fillMaxWidth(0.85f).height(2.dp).background(p.paperInk.copy(alpha = 0.16f)))
-                        Box(Modifier.fillMaxWidth(0.70f).height(2.dp).background(p.paperInk.copy(alpha = 0.16f)))
-                        Box(Modifier.fillMaxWidth(0.55f).height(2.dp).background(p.paperInk.copy(alpha = 0.16f)))
-                    }
-                }
             }
         }
     }

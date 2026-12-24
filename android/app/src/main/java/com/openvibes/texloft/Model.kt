@@ -1487,6 +1487,23 @@ fun describeDeadline(deadline: String?, today: LocalDate = LocalDate.now()): Dea
     }
 }
 
+/** "Due in 5 days", but only for a deadline that is close and still ahead: the library doesn't nag about the rest. */
+fun dueSoon(deadline: String?, today: LocalDate = LocalDate.now()): String? =
+    describeDeadline(deadline, today)?.takeIf { it.daysLeft in 0..14 }?.text
+
+fun statusWord(status: String): String = when (status) {
+    "review" -> "In review"
+    else -> status.replaceFirstChar { it.uppercase() }
+}
+
+/** A document on a board. [plate] is the conference it is for, on the first of that conference's papers only. */
+data class ShelvedDoc(val project: Project, val plate: String?)
+
+/** On a shelf, papers for the same conference or journal stand together; otherwise the order stays as it was. */
+fun standTogether(projects: List<Project>): List<ShelvedDoc> =
+    projects.groupBy { it.venue?.trim()?.lowercase()?.ifEmpty { null } ?: "#${it.id}" }.values
+        .flatMap { group -> group.mapIndexed { i, p -> ShelvedDoc(p, p.venue?.trim()?.ifEmpty { null }.takeIf { i == 0 }) } }
+
 fun isDeadlineReminderWindow(daysLeft: Long): Boolean = daysLeft == 7L || daysLeft == 1L || daysLeft == 0L
 
 fun formatBytes(bytes: Long): String {

@@ -1,8 +1,9 @@
-// Clean-up screen (#/clean): leftover sizes by computer and extension, folder checklist,
-// clean with Undo, trash with restore/delete, and per-computer auto-clean setting.
+// Clean-up screen (#/clean): documents worth a look (missing files, failed builds, possible duplicates), leftover sizes
+// by computer and extension, folder checklist, clean with Undo, trash with restore/delete, per-computer auto-clean.
 
 import { get, post, patch, del, live } from "../api.js";
 import { state, refreshShellData } from "../state.js";
+import { openSuggestionsDialog } from "./library.js";
 import { h, fill, btn, icon, select, ask, toast, fail, bytes, ago, plural } from "../ui.js";
 
 const AUTO_CLEAN_OPTS = [
@@ -11,7 +12,7 @@ const AUTO_CLEAN_OPTS = [
   { value: "daily", label: "Daily" },
 ];
 
-export function renderClean(mount) {
+export function renderClean(mount, { navigate }) {
   let destroyed = false;
   let loData = null;
   let trashData = null;
@@ -68,6 +69,24 @@ export function renderClean(mount) {
     } catch (e) {
       fail(e);
     }
+  }
+
+  // What a scan noticed about documents. It waits here instead of standing on top of the library.
+  function openNoticed(item) {
+    if (item.kind === "suggestion") return openSuggestionsDialog(() => refreshShellData().then(draw));
+    if (item.kind === "stale") return navigate("/?pdf=stale");
+    if (item.kind === "offline") return navigate("/computers");
+    if (!item.project_id) return navigate("/");
+    navigate(`/p/${item.project_id}` + ({ failed: "?tab=write", missing: "?tab=figures" }[item.kind] || ""));
+  }
+
+  function noticed() {
+    const list = (state.home?.attention || []).filter((i) => i.kind !== "leftovers");
+    if (!list.length) return null;
+    return h("section.panel", { style: { marginBottom: "18px" } },
+      h("div.panel-head", h("h2", "Worth a look")),
+      h("div.noticed", list.map((item) => h("button.noticed-row", { type: "button", onclick: () => openNoticed(item) },
+        h("span", { class: `needs-dot ${item.kind}` }), h("span.grow.truncate", item.text), icon("right", 14)))));
   }
 
   function draw() {
@@ -140,6 +159,8 @@ export function renderClean(mount) {
                 } catch (e) { fail(e); }
               }, { class: "sm", "aria-label": `Automatic cleaning for ${c.name}` })));
           }))))) : null,
+
+      noticed(),
 
       // Folder-grouped checklist
       h("section.panel", { style: { marginBottom: "18px" } },
@@ -220,7 +241,10 @@ export function renderClean(mount) {
                   }, "xs danger")))))))));
   }
 
-  const unsub = live.on("trash.changed", () => load());
+  const unsubs = [
+    live.on("trash.changed", () => load()),
+    live.on("library.changed", () => refreshShellData().then(() => { if (!destroyed && loData) draw(); })),
+  ];
   load();
-  return () => { destroyed = true; unsub(); };
+  return () => { destroyed = true; unsubs.forEach((u) => u()); };
 }

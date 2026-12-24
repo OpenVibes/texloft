@@ -177,6 +177,17 @@ class Library:
     def visible_files(self, v: dict[str, Any]) -> list[dict[str, Any]]:
         return visible_files(v)
 
+    def stack(self, p: dict[str, Any]) -> list[dict[str, Any]]:
+        """A project's versions as they lie on its shelf: the main one on top, then newest to oldest. The grouping's own
+        order decides, because files that came through git or an unzip all carry one date. Variants (the same thing in
+        another design) have no such order, so there the dates do."""
+        rows = self.db.q("SELECT * FROM versions WHERE project_id=? AND copy_of IS NULL "
+                         "ORDER BY id=? DESC, CASE relation WHEN 'variant' THEN 0 ELSE ordinal END DESC, "
+                         "COALESCE(edited, mtime) DESC, ordinal DESC, id DESC", (p["id"], p["main_version_id"] or 0))
+        for v in rows:
+            v["role"] = p["role"]
+        return rows
+
     def versions_out(self, rows: list[dict[str, Any]], detail: bool = False) -> list[dict[str, Any]]:
         if not rows:
             return []

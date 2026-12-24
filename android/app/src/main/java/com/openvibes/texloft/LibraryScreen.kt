@@ -5,13 +5,11 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,11 +21,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,7 +44,7 @@ fun LibraryScreen() {
 
     var kindFilter by rememberSaveable { mutableStateOf("") }
     var statusFilter by rememberSaveable { mutableStateOf("") }
-    var shelfFilter by rememberSaveable { mutableStateOf<Int?>(null) }
+    var shelfFilter by rememberSaveable { mutableStateOf(env.store.lastShelf) }
     var computerFilter by rememberSaveable { mutableStateOf<Int?>(null) }
     var starredOnly by rememberSaveable { mutableStateOf(false) }
     var sortBy by rememberSaveable { mutableStateOf("updated") }
@@ -57,11 +54,20 @@ fun LibraryScreen() {
     var refreshing by remember { mutableStateOf(false) }
     var offlineNotice by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var showSortMenu by remember { mutableStateOf(false) }
-    var showKindMenu by remember { mutableStateOf(false) }
-    var showStatusMenu by remember { mutableStateOf(false) }
-    var showShelfMenu by remember { mutableStateOf(false) }
-    var showCompMenu by remember { mutableStateOf(false) }
+    var showFilters by remember { mutableStateOf(false) }
+    var namingShelf by remember { mutableStateOf(false) }
+
+    // The project whose revisions are laid out, and those revisions once they are here
+    var openStack by rememberSaveable { mutableStateOf<Int?>(null) }
+    var revisions by remember { mutableStateOf<List<Version>?>(null) }
+
+    val filtersOn = listOf(kindFilter.isNotEmpty(), statusFilter.isNotEmpty(), computerFilter != null, starredOnly).count { it }
+
+    fun pickShelf(id: Int?) {
+        shelfFilter = id
+        env.store.lastShelf = id
+        openStack = null
+    }
 
     fun applyLocalFilter(all: List<Project>): List<Project> {
         var list = all.filter { !it.hidden }
@@ -81,33 +87,39 @@ fun LibraryScreen() {
     suspend fun load(isPull: Boolean = false) {
         if (isPull) refreshing = true else if (projects.isEmpty()) loading = true
         error = ""
+        val shelf = shelfFilter
+        val shelfKey = shelf?.let { "projects_shelf_$it" }
         try {
             val params = buildMap {
                 if (kindFilter.isNotEmpty()) put("kind", kindFilter)
                 if (statusFilter.isNotEmpty()) put("status", statusFilter)
-                if (shelfFilter != null) put("shelf", shelfFilter.toString())
+                if (shelf != null) put("shelf", shelf.toString())
                 if (computerFilter != null) put("computer", computerFilter.toString())
                 if (starredOnly) put("starred", "1")
                 put("sort", sortBy)
                 put("limit", "100")
             }
             val homeJson = env.api.get("home")
-            val projJson = env.api.get("projects", params)
             val shelfJson = runCatching { env.api.get("shelves") }.getOrNull()
+            if (shelfJson != null) {
+                shelves = shelfJson.rows("shelves").map(Shelf::from)
+                env.store.offline.putJson("shelves", shelfJson)
+                if (shelf != null && shelves.none { it.id == shelf }) {     // deleted somewhere else
+                    pickShelf(null)
+                    return
+                }
+            }
+            val projJson = env.api.get("projects", params)
             val compJson = runCatching { env.api.get("computers") }.getOrNull()
 
             env.store.offline.putJson("home", homeJson)
-            if (kindFilter.isEmpty() && statusFilter.isEmpty() && shelfFilter == null && computerFilter == null && !starredOnly) {
-                env.store.offline.putJson("projects_all", projJson)
-            }
-            if (shelfJson != null) env.store.offline.putJson("shelves", shelfJson)
+            if (filtersOn == 0) env.store.offline.putJson(shelfKey ?: "projects_all", projJson)
             if (compJson != null) env.store.offline.putJson("computers", compJson)
 
             home = HomeResponse.from(homeJson)
             val resp = ProjectListResponse.from(projJson)
             projects = resp.projects
             facets = resp.facets
-            if (shelfJson != null) shelves = shelfJson.rows("shelves").map(Shelf::from)
             if (compJson != null) computers = compJson.rows("computers").map(Computer::from)
             offlineNotice = false
         } catch (e: ApiError) {
@@ -116,10 +128,12 @@ fun LibraryScreen() {
                 return
             }
             error = e.localizedMessage ?: "Couldn't load library"
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Fall back quietly to cached library when offline
             val cachedHome = env.store.offline.getJson("home")
-            val cachedProjs = env.store.offline.getJson("projects_all")
+            val cachedProjs = env.store.offline.getJson("projects_all") ?: shelfKey?.let { env.store.offline.getJson(it) }
             val cachedShelves = env.store.offline.getJson("shelves")
             val cachedComps = env.store.offline.getJson("computers")
             if (cachedProjs != null) {
@@ -143,525 +157,280 @@ fun LibraryScreen() {
         load()
     }
 
+    LaunchedEffect(openStack, env.refreshTick) {
+        val id = openStack
+        if (id == null) { revisions = null; return@LaunchedEffect }
+        if (revisions?.firstOrNull()?.projectId != id) revisions = null
+        val json = try {
+            env.api.get("projects/$id").also { env.store.offline.putJson("project:$id", it) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            env.store.offline.getJson("project:$id")
+        }
+        if (json != null) revisions = ProjectDetail.from(json).versions
+        else {
+            openStack = null
+            env.showSnack("Couldn't open the stack")
+        }
+    }
+
     val isScanning = env.scanningComputers.isNotEmpty() || computers.any { it.scanning }
+    val onShelf = shelfFilter != null
+    val docs = remember(projects, onShelf) {
+        if (onShelf) standTogether(projects) else projects.map { ShelvedDoc(it, null) }
+    }
+    val plates = docs.any { it.plate != null }
+
+    @Composable
+    fun Tray(proj: Project) = RevisionTray(
+        project = proj,
+        versions = revisions,
+        onOpen = { v -> env.navigate(Route.ProjectView(proj.id, "read", v.id.takeIf { it != proj.mainVersionId })) },
+        onCompare = { env.openCompare(proj.id, null, null) },
+        onClose = { openStack = null },
+    )
 
     PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = { scope.launch { load(isPull = true) } },
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (offlineNotice || env.offlineMode) {
-                item(key = "offline") { OfflineQuietBanner() }
-            }
-
-            // Live scan progress banner if any computer is scanning
-            if (isScanning) {
-                item(key = "scanning") {
-                    Panel(modifier = Modifier.padding(horizontal = 16.dp), alt = true) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = p.accent,
-                            )
-                            val activeScan = env.scanningComputers.values.firstOrNull()
-                            Text(
-                                text = if (activeScan != null)
-                                    "Scanning… ${activeScan.counts.texFiles} .tex files, ${activeScan.counts.versions} versions"
-                                else "Scanning computers…",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = p.ink,
-                            )
-                        }
-                        LinearProgressIndicator(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = p.accent,
-                            trackColor = p.line,
-                        )
-                    }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val columns = (maxWidth / 190.dp).toInt().coerceIn(2, 6)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 28.dp),
+            ) {
+                if (offlineNotice || env.offlineMode) {
+                    item(key = "offline") { OfflineQuietBanner() }
                 }
-            }
 
-            // Needs you line
-            val attention = home?.attention.orEmpty()
-            if (attention.isNotEmpty()) {
-                item(key = "needs-you") {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        SectionLabel("Needs you")
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            attention.take(6).forEach { item ->
-                                val col = when (item.kind) {
-                                    "failed", "missing" -> p.error
-                                    "stale", "offline" -> p.warning
-                                    else -> p.accent
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .clip(CardShape)
-                                        .background(p.panel)
-                                        .border(1.dp, p.line, CardShape)
-                                        .clickable {
-                                            when {
-                                                item.projectId != null -> env.openProject(
-                                                    item.projectId,
-                                                    if (item.kind == "missing") "figures" else "read",
-                                                )
-                                                item.kind == "suggestion" -> env.navigate(Route.Suggestions)
-                                                item.kind == "leftovers" -> env.navigate(Route.CleanUp)
-                                                item.kind == "offline" -> env.navigate(Route.Computers)
-                                            }
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Box(Modifier.size(7.dp).clip(CardShape).background(col))
-                                    Text(
-                                        item.text,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = p.ink,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Deadlines strip
-            val deadlines = home?.deadlines.orEmpty()
-            if (deadlines.isNotEmpty()) {
-                item(key = "deadlines") {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SectionLabel("Deadlines", modifier = Modifier.padding(horizontal = 16.dp))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            items(deadlines, key = { "dl-${it.id}" }) { proj ->
-                                val dl = describeDeadline(proj.deadline)
-                                val col = when (dl?.urgency) {
-                                    DeadlineUrgency.OVERDUE -> p.error
-                                    DeadlineUrgency.SOON -> p.warning
-                                    else -> p.accent
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .widthIn(min = 170.dp, max = 230.dp)
-                                        .clip(CardShape)
-                                        .background(p.panel)
-                                        .border(1.dp, p.line, CardShape)
-                                        .clickable { env.openProject(proj.id, "read") }
-                                        .padding(11.dp),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                                ) {
-                                    Text(
-                                        dl?.text ?: proj.deadline.orEmpty(),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = col,
-                                        maxLines = 1,
-                                    )
-                                    Text(
-                                        proj.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = p.ink,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    proj.venue?.let {
-                                        MutedText(it, maxLines = 1)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Filter chips + Sort + Grid/List toggle
-            item(key = "controls") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Starred toggle chip
-                        FilterChip(
-                            selected = starredOnly,
-                            onClick = { starredOnly = !starredOnly },
-                            label = { Text("Starred") },
-                            leadingIcon = {
-                                Icon(
-                                    if (starredOnly) Icons.Outlined.Star else Icons.Outlined.StarOutline,
-                                    null,
-                                    Modifier.size(16.dp),
-                                )
-                            },
-                            shape = CardShape,
-                        )
-
-                        // Kind dropdown chip
-                        Box {
-                            FilterChip(
-                                selected = kindFilter.isNotEmpty(),
-                                onClick = { showKindMenu = true },
-                                label = { Text(if (kindFilter.isEmpty()) "Kind" else kindFilter.replaceFirstChar { it.uppercase() }) },
-                                trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(16.dp)) },
-                                shape = CardShape,
-                            )
-                            DropdownMenu(showKindMenu, { showKindMenu = false }) {
-                                DropdownMenuItem(text = { Text("All kinds") }, onClick = { kindFilter = ""; showKindMenu = false })
-                                val kinds = (facets?.kinds?.keys?.toList().orEmpty() + listOf("paper", "thesis", "slides", "report", "notes", "resume", "letter", "proposal", "figure", "template")).distinct()
-                                kinds.forEach { k ->
-                                    val count = facets?.kinds?.get(k)
-                                    DropdownMenuItem(
-                                        text = { Text(if (count != null) "${k.replaceFirstChar { it.uppercase() }} ($count)" else k.replaceFirstChar { it.uppercase() }) },
-                                        onClick = { kindFilter = k; showKindMenu = false },
-                                    )
-                                }
-                            }
-                        }
-
-                        // Status dropdown chip
-                        Box {
-                            FilterChip(
-                                selected = statusFilter.isNotEmpty(),
-                                onClick = { showStatusMenu = true },
-                                label = { Text(if (statusFilter.isEmpty()) "Status" else statusFilter.replaceFirstChar { it.uppercase() }) },
-                                trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(16.dp)) },
-                                shape = CardShape,
-                            )
-                            DropdownMenu(showStatusMenu, { showStatusMenu = false }) {
-                                DropdownMenuItem(text = { Text("Any status") }, onClick = { statusFilter = ""; showStatusMenu = false })
-                                listOf("drafting", "review", "submitted", "accepted", "published", "rejected", "archived").forEach { st ->
-                                    DropdownMenuItem(
-                                        text = { Text(st.replaceFirstChar { it.uppercase() }) },
-                                        onClick = { statusFilter = st; showStatusMenu = false },
-                                    )
-                                }
-                            }
-                        }
-
-                        // Shelf dropdown chip
-                        if (shelves.isNotEmpty()) {
-                            Box {
-                                val shelfName = shelves.find { it.id == shelfFilter }?.name
-                                FilterChip(
-                                    selected = shelfFilter != null,
-                                    onClick = { showShelfMenu = true },
-                                    label = { Text(shelfName ?: "Shelf") },
-                                    trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(16.dp)) },
-                                    shape = CardShape,
-                                )
-                                DropdownMenu(showShelfMenu, { showShelfMenu = false }) {
-                                    DropdownMenuItem(text = { Text("All shelves") }, onClick = { shelfFilter = null; showShelfMenu = false })
-                                    shelves.forEach { sh ->
-                                        DropdownMenuItem(
-                                            text = { Text("${sh.name} (${sh.projects})") },
-                                            onClick = { shelfFilter = sh.id; showShelfMenu = false },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Computer dropdown chip
-                        if (computers.isNotEmpty()) {
-                            Box {
-                                val compName = computers.find { it.id == computerFilter }?.name
-                                FilterChip(
-                                    selected = computerFilter != null,
-                                    onClick = { showCompMenu = true },
-                                    label = { Text(compName ?: "Computer") },
-                                    trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(16.dp)) },
-                                    shape = CardShape,
-                                )
-                                DropdownMenu(showCompMenu, { showCompMenu = false }) {
-                                    DropdownMenuItem(text = { Text("All computers") }, onClick = { computerFilter = null; showCompMenu = false })
-                                    computers.forEach { c ->
-                                        DropdownMenuItem(
-                                            text = { Text(c.name) },
-                                            onClick = { computerFilter = c.id; showCompMenu = false },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Sort + view toggle bar
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val hasFilters = kindFilter.isNotEmpty() || statusFilter.isNotEmpty() || shelfFilter != null || computerFilter != null || starredOnly
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                "${projects.size} document${if (projects.size == 1) "" else "s"}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = p.muted,
-                            )
-                            if (hasFilters) {
-                                Text(
-                                    "Clear",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = p.accent,
-                                    modifier = Modifier.clickable {
-                                        kindFilter = ""; statusFilter = ""; shelfFilter = null; computerFilter = null; starredOnly = false
-                                    },
-                                )
-                            }
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Box {
-                                TextButton(
-                                    onClick = { showSortMenu = true },
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                ) {
-                                    Icon(Icons.Outlined.Sort, null, Modifier.size(16.dp), tint = p.muted)
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(sortBy.replaceFirstChar { it.uppercase() }, color = p.ink)
-                                }
-                                DropdownMenu(showSortMenu, { showSortMenu = false }) {
-                                    listOf("updated" to "Updated", "title" to "Title", "deadline" to "Deadline", "size" to "Size", "created" to "Created").forEach { (k, label) ->
-                                        DropdownMenuItem(
-                                            text = { Text(label) },
-                                            onClick = { sortBy = k; showSortMenu = false },
-                                        )
-                                    }
-                                }
-                            }
-                            IconButton(
-                                onClick = {
-                                    listMode = !listMode
-                                    env.store.listMode = listMode
-                                },
-                                modifier = Modifier.size(36.dp),
-                            ) {
-                                Icon(
-                                    if (listMode) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
-                                    contentDescription = if (listMode) "Grid view" else "List view",
-                                    tint = p.ink,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (error.isNotEmpty()) {
-                item(key = "error") {
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        ErrorBanner(error, onRetry = { scope.launch { load() } })
-                    }
-                }
-            }
-
-            if (loading) {
-                item(key = "loading") {
-                    Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = p.accent)
-                    }
-                }
-            } else if (projects.isEmpty()) {
-                item(key = "empty") {
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        EmptyBox(
-                            title = "No documents here",
-                            detail = "Scan a computer, adjust filters, or create a new document.",
-                            actionLabel = "New document",
-                            onAction = { env.navigate(Route.NewDocument()) },
-                        )
-                    }
-                }
-            } else if (listMode) {
-                items(projects, key = { "list-${it.id}" }) { proj ->
-                    ProjectListCard(
-                        project = proj,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        onClick = { env.openProject(proj.id, "read") },
+                item(key = "shelves") {
+                    ShelfBar(
+                        shelves = shelves,
+                        selected = shelfFilter,
+                        allCovers = home?.recent.orEmpty().mapNotNull { it.coverUrl },
+                        allCount = home?.counts?.projects ?: 0,
+                        onPick = ::pickShelf,
+                        onNew = { namingShelf = true },
                     )
                 }
-            } else {
-                val rows = projects.chunked(2)
-                items(rows, key = { "grid-${it.first().id}" }) { pair ->
+
+                item(key = "controls") {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ProjectGridCard(
-                            project = pair[0],
+                        Text(
+                            when {
+                                isScanning -> env.scanningComputers.values.firstOrNull()
+                                    ?.let { "Scanning, ${it.counts.texFiles} files so far" } ?: "Scanning"
+                                loading -> ""
+                                else -> count(projects.size, "document")
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isScanning) p.accent else p.muted,
                             modifier = Modifier.weight(1f),
-                            onClick = { env.openProject(pair[0].id, "read") },
                         )
-                        if (pair.size > 1) {
-                            ProjectGridCard(
-                                project = pair[1],
-                                modifier = Modifier.weight(1f),
-                                onClick = { env.openProject(pair[1].id, "read") },
+                        TextButton(onClick = { showFilters = true }) {
+                            Icon(Icons.Outlined.Tune, null, Modifier.size(18.dp), tint = if (filtersOn > 0) p.accent else p.muted)
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (filtersOn > 0) "Filter ($filtersOn)" else "Filter", color = if (filtersOn > 0) p.accent else p.ink)
+                        }
+                        IconButton(onClick = { listMode = !listMode; env.store.listMode = listMode }) {
+                            Icon(
+                                if (listMode) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
+                                contentDescription = if (listMode) "Show on boards" else "Show as a list",
+                                tint = p.muted,
+                                modifier = Modifier.size(20.dp),
                             )
-                        } else {
-                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                if (error.isNotEmpty()) {
+                    item(key = "error") {
+                        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            ErrorBanner(error, onRetry = { scope.launch { load() } })
+                        }
+                    }
+                }
+
+                if (loading) {
+                    item(key = "loading") {
+                        Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = p.accent)
+                        }
+                    }
+                } else if (projects.isEmpty() && error.isEmpty()) {
+                    item(key = "empty") {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            val bare = onShelf && filtersOn == 0
+                            Text(if (bare) "Nothing on this shelf yet" else "No documents here", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                            Text(
+                                if (bare) "Open a document and choose Edit details to put it here." else "Clear the filter, or scan a computer.",
+                                style = MaterialTheme.typography.bodyMedium, color = p.muted,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            )
+                        }
+                    }
+                } else if (listMode) {
+                    items(docs, key = { "list-${it.project.id}" }) { doc ->
+                        Column(Modifier.animateItem()) {
+                            DocumentLine(
+                                doc.project,
+                                showVenue = onShelf,
+                                open = openStack == doc.project.id,
+                                onClick = { env.openProject(doc.project.id, "read") },
+                                onToggle = { openStack = if (openStack == doc.project.id) null else doc.project.id },
+                            )
+                            if (openStack == doc.project.id) Tray(doc.project)
+                        }
+                    }
+                } else {
+                    items(docs.chunked(columns), key = { "row-${it.first().project.id}" }) { row ->
+                        Column(Modifier.animateItem().padding(top = 6.dp, bottom = 18.dp)) {
+                            BoardRow(
+                                row = row,
+                                columns = columns,
+                                plates = plates,
+                                openId = openStack,
+                                onOpen = { env.openProject(it.id, "read") },
+                                onToggle = { openStack = if (openStack == it.id) null else it.id },
+                            )
+                            row.find { it.project.id == openStack }?.let {
+                                Spacer(Modifier.height(12.dp))
+                                Tray(it.project)
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+
+    if (showFilters) {
+        FilterSheet(
+            facets = facets,
+            computers = computers,
+            sortBy = sortBy, onSort = { sortBy = it },
+            kind = kindFilter, onKind = { kindFilter = it },
+            status = statusFilter, onStatus = { statusFilter = it },
+            computer = computerFilter, onComputer = { computerFilter = it },
+            starred = starredOnly, onStarred = { starredOnly = it },
+            anyOn = filtersOn > 0,
+            onClear = { kindFilter = ""; statusFilter = ""; computerFilter = null; starredOnly = false },
+            onDismiss = { showFilters = false },
+        )
+    }
+
+    if (namingShelf) {
+        var name by remember { mutableStateOf("") }
+        var busy by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { namingShelf = false },
+            containerColor = p.panel,
+            title = { Text("New shelf") },
+            text = {
+                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = name.isNotBlank() && !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            try {
+                                val made = Shelf.from(env.api.post("shelves", json("name" to name.trim())).obj("shelf"))
+                                shelves = (shelves + made).sortedBy { it.name.lowercase() }
+                                namingShelf = false
+                                pickShelf(made.id)
+                            } catch (e: Exception) {
+                                env.showSnack(e.localizedMessage ?: "Couldn't make the shelf")
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                ) { Text("Create") }
+            },
+            dismissButton = { TextButton(onClick = { namingShelf = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FilterSheet(
+    facets: ProjectFacets?,
+    computers: List<Computer>,
+    sortBy: String, onSort: (String) -> Unit,
+    kind: String, onKind: (String) -> Unit,
+    status: String, onStatus: (String) -> Unit,
+    computer: Int?, onComputer: (Int?) -> Unit,
+    starred: Boolean, onStarred: (Boolean) -> Unit,
+    anyOn: Boolean,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val p = LocalPalette.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = p.panel,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Sort and filter", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = p.ink)
+                if (anyOn) TextButton(onClick = onClear) { Text("Clear", color = p.accent) }
+            }
+            Choices("Sort by", listOf("updated" to "Recently changed", "title" to "Title", "deadline" to "Deadline", "created" to "Newest added"), sortBy, onSort)
+            Choices("Show", listOf("" to "All", "1" to "Starred"), if (starred) "1" else "") { onStarred(it == "1") }
+            val kinds = facets?.kinds?.keys?.sorted().orEmpty().let { if (kind.isEmpty() || kind in it) it else it + kind }
+            if (kinds.isNotEmpty()) Choices("Kind", listOf("" to "All") + kinds.map { it to it.replaceFirstChar(Char::uppercase) }, kind, onKind)
+            val statuses = facets?.statuses?.keys?.sorted().orEmpty().let { if (status.isEmpty() || status in it) it else it + status }
+            if (statuses.isNotEmpty()) Choices("Status", listOf("" to "Any") + statuses.map { it to statusWord(it) }, status, onStatus)
+            if (computers.size > 1) Choices("Computer", listOf("" to "All") + computers.map { it.id.toString() to it.name }, computer?.toString().orEmpty()) { onComputer(it.toIntOrNull()) }
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProjectGridCard(project: Project, modifier: Modifier, onClick: () -> Unit) {
+private fun Choices(label: String, options: List<Pair<String, String>>, value: String, onPick: (String) -> Unit) {
     val p = LocalPalette.current
-    Column(
-        modifier = modifier
-            .clip(CardShape)
-            .background(p.panel)
-            .border(1.dp, p.line, CardShape)
-            .clickable(onClick = onClick)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        DocumentStackCover(
-            title = project.title,
-            coverUrl = project.coverUrl,
-            versionsCount = project.versionsCount,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = project.title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = SerifFont),
-                    color = p.ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (project.starred) {
-                    Icon(Icons.Outlined.Star, null, tint = p.accent, modifier = Modifier.size(15.dp))
-                }
-            }
-            val meta = buildList {
-                if (project.versionsCount > 1) add("${project.versionsCount} versions")
-                project.pages?.let { add("${it}p") }
-                if (project.status != "none") add(project.status)
-            }.joinToString(" · ")
-            if (meta.isNotEmpty()) MutedText(meta, maxLines = 1)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                PdfBadge(project.pdf)
-                if (project.missing > 0) {
-                    StatusPill("${project.missing} missing", p.error)
-                }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = p.muted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (k, name) ->
+                FilterChip(selected = value == k, onClick = { onPick(k) }, label = { Text(name) }, shape = CardShape)
             }
         }
     }
 }
 
 @Composable
-private fun ProjectListCard(project: Project, modifier: Modifier, onClick: () -> Unit) {
+private fun DocumentLine(project: Project, showVenue: Boolean, open: Boolean, onClick: () -> Unit, onToggle: () -> Unit) {
     val p = LocalPalette.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(p.panel)
-            .border(1.dp, p.line, CardShape)
-            .clickable(onClick = onClick)
-            .padding(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        DocumentStackCover(
-            title = project.title,
-            coverUrl = project.coverUrl,
-            versionsCount = project.versionsCount,
-            modifier = Modifier.width(62.dp),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    project.title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = SerifFont),
-                    color = p.ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (project.starred) {
-                    Icon(Icons.Outlined.Star, null, tint = p.accent, modifier = Modifier.size(16.dp))
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.Bottom) {
+            DocumentStack(project.title, project.coverUrl, project.versionsCount, Modifier.width(58.dp), laidOut = open, step = 2.dp)
+            Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                if (showVenue && project.venue != null) {
+                    Text(project.venue, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = p.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            }
-            MutedText(
-                listOfNotNull(
-                    project.kind.replaceFirstChar { it.uppercase() },
-                    project.venue,
-                    if (project.versionsCount > 1) "${project.versionsCount} versions" else null,
-                    relativeTime(project.updatedAt).takeIf { it.isNotEmpty() },
-                ).joinToString(" · "),
-                maxLines = 2,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PdfBadge(project.pdf)
-                if (project.status != "none") StatusPill(project.status, p.muted)
-                describeDeadline(project.deadline)?.let { dl ->
-                    StatusPill(
-                        dl.text,
-                        when (dl.urgency) {
-                            DeadlineUrgency.OVERDUE -> p.error
-                            DeadlineUrgency.SOON -> p.warning
-                            else -> p.accent
-                        },
-                    )
-                }
+                DocumentCaption(project, open, onToggle)
             }
         }
+        HorizontalDivider(color = p.line, thickness = 1.dp)
     }
 }
 

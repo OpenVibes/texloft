@@ -58,6 +58,16 @@ class Store(context: Context) {
         get() = prefs.getBoolean("library_list_mode", false)
         set(v) { prefs.edit().putBoolean("library_list_mode", v).apply() }
 
+    /** The bottom tab open last: "library", "search", "clean" or "you". The app opens there again. */
+    var lastTab: String
+        get() = prefs.getString("last_tab", "library").orEmpty()
+        set(v) { prefs.edit().putString("last_tab", v).apply() }
+
+    /** The shelf open last in the library, or null for all documents. */
+    var lastShelf: Int?
+        get() = prefs.getInt("last_shelf", 0).takeIf { it > 0 }
+        set(v) { prefs.edit().putInt("last_shelf", v ?: 0).apply() }
+
     val offline: OfflineRepo by lazy {
         OfflineRepo(File(appContext.filesDir, "offline"), offlineLimitMb.toLong() * 1024L * 1024L)
     }

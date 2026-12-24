@@ -282,4 +282,23 @@ class TexloftUnitTest {
         assertEquals(emptyList<Difference>(), differences(mine, mine))
         assertEquals(1, differences("", "new").size)
     }
+
+    @Test
+    fun onAShelfPapersForOneConferenceStandTogether() {
+        val base = ProjectListResponse.from(sample("projects.json")).projects.first()
+        fun paper(id: Int, venue: String?) = base.copy(id = id, venue = venue)
+        val docs = standTogether(listOf(paper(1, "PerCom 2027"), paper(2, null), paper(3, "WONS 2027"), paper(4, "percom 2027 "), paper(5, "")))
+        assertEquals(listOf(1, 4, 2, 3, 5), docs.map { it.project.id })
+        assertEquals(listOf("PerCom 2027", null, null, "WONS 2027", null), docs.map { it.plate })
+    }
+
+    @Test
+    fun onlyACloseDeadlineAheadIsWorthAWord() {
+        val today = LocalDate.of(2026, 12, 25)
+        assertEquals("Due in 11 days", dueSoon("2027-01-05", today))
+        assertEquals("Due today", dueSoon("2026-12-25", today))
+        assertEquals(null, dueSoon("2026-12-19", today))
+        assertEquals(null, dueSoon("2027-02-05", today))
+        assertEquals(null, dueSoon(null, today))
+    }
 }

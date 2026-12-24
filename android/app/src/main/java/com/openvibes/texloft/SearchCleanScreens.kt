@@ -230,6 +230,7 @@ fun CleanUpScreen() {
     var confirmComputer by remember { mutableStateOf<ComputerLeftovers?>(null) }
     var confirmAll by remember { mutableStateOf(false) }
     var confirmPurge by remember { mutableStateOf<TrashEntry?>(null) }
+    var noticed by remember { mutableStateOf<List<AttentionItem>>(emptyList()) }
 
     suspend fun load() {
         loading = leftovers == null
@@ -239,6 +240,7 @@ fun CleanUpScreen() {
             val tr = env.api.get("trash")
             trash = tr.rows("entries").map(TrashEntry::from)
             trashBytes = tr.optLong("bytes")
+            noticed = runCatching { HomeResponse.from(env.api.get("home")).attention.filter { it.kind != "leftovers" } }.getOrDefault(noticed)
         } catch (e: Exception) {
             error = e.localizedMessage ?: "Couldn't load leftovers"
         } finally {
@@ -344,6 +346,42 @@ fun CleanUpScreen() {
                         }
                     }
                     MutedText("Never removes .pdf, git-tracked files, or files touched in the last 10 minutes. Everything goes to trash for 30 days.")
+                }
+            }
+
+            // What a scan noticed about documents: it waits here instead of standing on top of the library.
+            if (noticed.isNotEmpty()) {
+                item(key = "noticed") {
+                    Panel {
+                        SectionLabel("Worth a look")
+                        noticed.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(CardShape)
+                                    .clickable {
+                                        when {
+                                            item.projectId != null -> env.openProject(item.projectId, if (item.kind == "missing") "figures" else "read")
+                                            item.kind == "suggestion" -> env.navigate(Route.Suggestions)
+                                            item.kind == "offline" -> env.navigate(Route.Computers)
+                                            else -> env.navigate(Route.Library)
+                                        }
+                                    }
+                                    .heightIn(min = 44.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                val col = when (item.kind) {
+                                    "failed", "missing" -> p.error
+                                    "stale", "offline" -> p.warning
+                                    else -> p.accent
+                                }
+                                Box(Modifier.size(7.dp).clip(CardShape).background(col))
+                                Text(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Outlined.ChevronRight, null, Modifier.size(18.dp), tint = p.muted)
+                            }
+                        }
+                    }
                 }
             }
 

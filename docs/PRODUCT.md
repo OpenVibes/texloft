@@ -109,6 +109,11 @@ a word-level text diff, or a marked-up PDF (`latexdiff`).
 - Cleaning **moves to the press's trash** (on the same computer), keeps it 30 days, and can be undone. You see every file and its size first.
 - Automatic cleaning per computer: off (default), after each build, or daily.
 
+## Order of versions
+
+The main version lies on top, then newest to oldest. File names decide first (`draft9` before `draft10`, `v4` before `v5`), dates where names say nothing, because files that came through git or a zip all carry one date.
+A version you rename to "v1" or "Draft 3" takes that place.
+
 ## Checks ("Ready to send?")
 
 Missing figures and inputs; undefined references and citations; cited keys not in the `.bib`; entries nobody cites; duplicate entries;
@@ -141,5 +146,8 @@ An MCP server at `/mcp` lets an agent list, read, search, edit, build, check and
 
 Calm, dark, typographic. Ground `#0B0E11`, panels `#12161A` and `#191E23`, lines `#262D33`, text `#E8EDF0`, muted `#8C979F`. **One accent: non-photo blue `#9ADCF0`**, the pencil typesetters marked proofs with because the camera
 couldn't see it. Pages are the only bright thing on screen: paper `#F6F3EC`. Success `#7FD69A`, warning `#E9C46A`, error `#F0776C`.
-Flat panels, 8 px radii, hairlines. No gradients, glows, glass, pulses or coloured category bars. The signature is the **stack**: a project's cover is its real first page, with its older versions as sheets peeking out behind it; hover fans them out.
+Flat panels, 8 px radii, hairlines. No gradients, glows, glass, pulses or coloured category bars. The signature is the **stack**: a project's cover is its real first page, with its older versions as sheets behind it. Documents **stand on boards**, and the shelves are a board too: a few of each shelf's papers stand above its name plate.
+A stack opens on "17 revisions": every version side by side, the main one first, then newest to oldest. On a shelf, papers for the same conference or journal stand together behind one name plate.
+The library carries no warnings: missing files, failed builds and possible duplicates wait under **Clean-up → Worth a look**, and only a deadline within two weeks is written under its document.
+The web app and the phone app open where you left them: the same section, the same shelf.
 The icon is three sheets rising like steps to a loft, the top one paper-white, the two below non-photo blue.

@@ -306,6 +306,31 @@ def test_drafts_keep_their_own_dates_when_they_share_a_bibliography(env: dict[st
     assert [m["version_id"] for m in moments] == [by["waves.tex"]["id"], by["waves_old.tex"]["id"]]
 
 
+def test_a_stack_has_the_main_version_on_top_then_newest_to_oldest(env: dict[str, Any]) -> None:
+    """Drafts that came through git all carry one date, so their numbers have to say which is newer."""
+    client = env["client"]
+    tok, _ = env["make_user"]("stack@example.com")
+    h = {"Authorization": f"Bearer {tok}"}
+    fp = env["add_press"](tok, "Desk")
+    now = time.time()
+    body = ("\\documentclass{article}\n\\title{Coastal Wave Dynamics}\n\\author{A. Researcher}\n\\begin{document}\n"
+            "\\maketitle\n\\section{Introduction}\nWe measure tidal waves in coastal harbours with acoustic gauges.\n"
+            "\\section{Methods}\nOur network samples pressure across %s stations.\n\\end{document}\n")
+    names = ["waves_draft1.tex", "waves_draft2.tex", "waves_draft10.tex", "waves.tex"]
+    for i, n in enumerate(names):
+        fp.put_file(f"~/Papers/w/{n}", body % ("six", "seven", "eight", "nine")[i], mtime=now - 3600)
+    fp.scan([f"~/Papers/w/{n}" for n in names])
+    pid = client.get("/api/v1/projects", headers=h).json()["projects"][0]["id"]
+
+    def stack() -> list[str]:
+        return [v["root"] for v in client.get(f"/api/v1/projects/{pid}", headers=h).json()["versions"]]
+
+    assert stack() == ["waves.tex", "waves_draft10.tex", "waves_draft2.tex", "waves_draft1.tex"]
+    second = next(v["id"] for v in client.get(f"/api/v1/projects/{pid}", headers=h).json()["versions"] if v["root"] == "waves_draft2.tex")
+    client.post(f"/api/v1/projects/{pid}/main", headers=h, json={"version_id": second})
+    assert stack()[0] == "waves_draft2.tex"
+
+
 def test_import_zip_safety_and_new_from_template(env: dict[str, Any]) -> None:
     client = env["client"]
     tok, _ = env["make_user"]("importer@example.com")
@@ -404,7 +429,7 @@ def test_landing_press_bundle_adopt_and_sse_isolation(env: dict[str, Any], tmp_p
     bundled.write_text(r_press.text, encoding="utf-8")
     proc = subprocess.run([sys.executable, str(bundled), "--version"], capture_output=True, text=True, timeout=15)
     assert proc.returncode == 0, proc.stderr
-    assert "0.1.0" in proc.stdout
+    assert "0.2.0" in proc.stdout
 
     # Adopt missing file from `found` + undo
     t1, u1 = env["make_user"]("adopt@example.com")

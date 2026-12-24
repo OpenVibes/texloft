@@ -223,10 +223,7 @@ def get_project(pid: int, request: Request, ctx: Ctx = Depends(current)) -> dict
     core = _core(request)
     lib = core.lib(ctx.uid)
     p = lib.project(pid)
-    vrows = core.db.q("SELECT * FROM versions WHERE project_id=? AND copy_of IS NULL ORDER BY COALESCE(edited, mtime) DESC, ordinal DESC, id DESC",
-                      (p["id"],))
-    for v in vrows:
-        v["role"] = p["role"]
+    vrows = lib.stack(p)
     proj_out = lib.project_out(p)
     all_shelves = core.projects.shelves(lib)
     my_shelves = [s for s in all_shelves if s["id"] in proj_out["shelf_ids"]]

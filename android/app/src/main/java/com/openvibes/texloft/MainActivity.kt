@@ -124,6 +124,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun topTab(name: String): Route = when (name) {
+    "search" -> Route.Search("")
+    "clean" -> Route.CleanUp
+    "you" -> Route.You
+    else -> Route.Library
+}
+
+private fun tabName(route: Route): String = when (route) {
+    is Route.Search -> "search"
+    Route.CleanUp -> "clean"
+    Route.You -> "you"
+    else -> "library"
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TexloftShell(
@@ -155,7 +169,8 @@ private fun TexloftShell(
         onLogout()
     }
 
-    val backStack = remember { mutableStateListOf<Route>(Route.Library) }
+    // The tab open last opens again.
+    val backStack = remember { mutableStateListOf(topTab(store.lastTab)) }
     val currentRoute = backStack.lastOrNull() ?: Route.Library
 
     var offlineMode by remember { mutableStateOf(false) }
@@ -180,6 +195,7 @@ private fun TexloftShell(
             Route.Library, is Route.Search, Route.CleanUp, Route.You -> {
                 backStack.clear()
                 backStack.add(route)
+                store.lastTab = tabName(route)
             }
             else -> {
                 if (backStack.lastOrNull() != route) backStack.add(route)
@@ -191,8 +207,7 @@ private fun TexloftShell(
         if (backStack.size > 1) {
             backStack.removeAt(backStack.lastIndex)
         } else if (currentRoute != Route.Library) {
-            backStack.clear()
-            backStack.add(Route.Library)
+            navigate(Route.Library)
         }
     }
 
@@ -533,7 +548,7 @@ private fun TexloftShell(
                 if (!isFullCanvas) {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = p.panel,
+                            containerColor = if (currentRoute == Route.Library) p.ground else p.panel,
                             titleContentColor = p.ink,
                         ),
                         navigationIcon = {

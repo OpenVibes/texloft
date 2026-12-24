@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/shots/library-paper.png" alt="Texloft library in paper theme showing LaTeX projects grouped as stacked first pages with version counts, shelves, and upcoming deadlines" width="100%">
+  <img src="docs/shots/library-paper.png" alt="Texloft library in paper theme showing LaTeX projects standing on shelves as stacked first pages, with a revision count under each" width="100%">
 </p>
 
 LaTeX projects tend to scatter: fifteen drafts of one paper in one folder, an old copy in another repository, a `v4backup/` nobody dares delete, `.aux` and `.log` files beside every source, and a PDF that may or may not match what is on disk. Texloft scans the folders you choose on your own machines, groups the drafts and byte-identical copies of each paper into one card, builds into an isolated cache with your own TeX Live, checks a manuscript before submission, and exposes the whole library to coding agents over MCP. Your files stay in their original folders.
@@ -31,7 +31,7 @@ LaTeX projects tend to scatter: fifteen drafts of one paper in one folder, an ol
 - **Finds drafts where they live.** Walks the folders you choose on each computer, follows `\input`, `\include`, `\includegraphics`, `\addbibresource` and `.fls` recorder files, and never moves or renames your files.
 - **Groups versions automatically.** Folds byte-identical copies into one entry ("also at…"), clusters renamed drafts (`tides_final2.tex`, `v3backup/tides.tex`) by name, body text and optional local embeddings, and remembers every merge, split or pinned main version forever.
 - **Timeline and word-level compare.** Combines disk drafts, saved states from the app and git commits into one timeline. Compare any two points with a LaTeX-aware word diff or generate a marked-up PDF with `latexdiff`.
-- **Shelves, deadlines and full-text search.** Organize documents onto shelves, track venues and page limits, and search across `.tex` and `.bib` files even when a laptop is offline.
+- **Shelves, deadlines and full-text search.** Stand documents on shelves, with papers for one conference side by side and every revision one tap away, track venues and page limits, and search across `.tex` and `.bib` files even when a laptop is offline.
 
 **Writing and building**
 - **PDF and source side by side.** Edit `.tex` and `.bib` files in the browser (dark and paper themes) next to a live PDF viewer with two-way SyncTeX: double-click the PDF to jump to the line, or jump from the editor into the page.

@@ -21,6 +21,13 @@ let navLinks = {};
 let scanBtnEl = null;
 let acctBtnEl = null;
 
+// The section open last opens again when the app is started without an address of its own.
+const SECTIONS = ["/", "/search", "/clean", "/computers"];
+const lastSection = () => {
+  const last = prefs.get("last.section", "/");
+  return SECTIONS.includes(last) ? last : "/";
+};
+
 // Apply cached theme immediately before fetch to avoid flash
 applyTheme(prefs.get("theme", "dark"));
 
@@ -85,19 +92,20 @@ function updateTopBar() {
     if (sc && sc.status === "running") {
       scanBtnEl.classList.add("running");
       const filesN = sc.counts?.tex_files || sc.counts?.files || 0;
-      fill(scanBtnEl, icon("scan", 14), h("span", filesN ? `Scanning (${filesN})…` : "Scanning…"));
+      fill(scanBtnEl, icon("scan", 15), h("span", filesN ? `Scanning (${filesN})…` : "Scanning…"));
     } else {
       scanBtnEl.classList.remove("running");
-      const when = last?.finished_at ? `Scanned ${ago(last.finished_at)}` : "Scan";
-      fill(scanBtnEl, icon("scan", 14), h("span", "Scan"), last?.finished_at ? h("span.scan-sub", ago(last.finished_at)) : null);
-      scanBtnEl.title = when;
+      fill(scanBtnEl, icon("scan", 15));
+      scanBtnEl.title = last?.finished_at ? `Scan now (last scan ${ago(last.finished_at)})` : "Scan now";
     }
   }
 
   if (acctBtnEl && state.user) {
     const label = state.user.name || state.user.email.split("@")[0];
     const initials = label.slice(0, 2).toUpperCase();
-    fill(acctBtnEl, h("span.avatar", initials), h("span.acct-name", label), icon("down", 13));
+    fill(acctBtnEl, h("span.avatar", initials));
+    acctBtnEl.title = label;
+    acctBtnEl.setAttribute("aria-label", `Account: ${label}`);
   }
 }
 
@@ -114,16 +122,17 @@ function mountShell() {
     return a;
   };
 
-  scanBtnEl = h("button.scan-btn", { type: "button", onclick: triggerScanAll }, icon("scan", 14), h("span", "Scan"));
+  scanBtnEl = h("button.scan-btn", { type: "button", "aria-label": "Scan now", onclick: triggerScanAll }, icon("scan", 15));
   const cmdkBtn = h("button.cmdk-btn", {
     type: "button",
-    title: `Command palette (${MOD}K)`,
+    title: `Jump to anything (${MOD}K)`,
+    "aria-label": "Jump to anything",
     onclick: () => openPalette({
       navigate,
       onScan: triggerScanAll,
       onNewDoc: () => openNewDocumentDialog({ onCreated: (p) => navigate(`/p/${p.id}?tab=write`) }),
     }),
-  }, icon("search", 13), h("span.cmdk-txt", "Jump"), h("kbd", `${MOD}K`));
+  }, h("kbd", `${MOD}K`));
 
   acctBtnEl = h("button.acct-btn", {
     type: "button",
@@ -175,6 +184,8 @@ async function signOut() {
   state.shelves = [];
   state.openDoc = null;
   invalidatePaletteCache();
+  prefs.set("last.section", "/");
+  prefs.set("library.shelf", null);
   unmountShell();
   navigate("/login");
   route();
@@ -210,7 +221,7 @@ function route() {
         state.user = user;
         live.start();
         await refreshShellData();
-        navigate("/");
+        navigate(lastSection());
       },
     });
     return;
@@ -218,6 +229,7 @@ function route() {
 
   mountShell();
   updateTopBar();
+  if (SECTIONS.includes(path)) prefs.set("last.section", path);
 
   const docM = path.match(/^\/p\/(\d+)$/);
   if (docM) {
@@ -370,6 +382,9 @@ window.addEventListener("hashchange", route);
   try {
     state.authState = await get("/auth/state");
   } catch (e) { fail(e); }
+  if (["", "#", "#/"].includes(location.hash) && lastSection() !== "/") {
+    history.replaceState(null, "", "#" + lastSection());
+  }
   const { path: initPath } = parseHash();
   if (!/^\/(join|reset)\//.test(initPath)) {
     try {

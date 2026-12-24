@@ -214,7 +214,8 @@ class Updater:
                 text=info.get("body") or "", words=info.get("words") or 0,
                 git_repo=(jload(r["git"]) or {}).get("repo"),
                 project_id=None if r["project_id"] in parts else r["project_id"],
-                used_as_figure=r["id"] in included))
+                used_as_figure=r["id"] in included,
+                label=(r["label"] or "") if r["label_by"] == "you" else ""))
         return out
 
     def rules(self, uid: int, rows: list[dict[str, Any]]) -> grouping.Rules:

@@ -31,6 +31,7 @@ class Doc:
     git_repo: str | None = None
     project_id: int | None = None
     used_as_figure: bool = False
+    label: str = ""                 # the name the person gave this version, if they did
 
 
 @dataclass
@@ -1522,6 +1523,22 @@ def _is_variant_cluster(
     return distinct >= max(3, int(math.ceil(0.75 * len(doc_ids))))
 
 
+_OWN_VERSION_RE = re.compile(r"^\s*(?:v|ver\.?|version|rev\.?|revision)\s*(\d+(?:\.\d+)?)\b", re.I)
+_OWN_DRAFT_RE = re.compile(r"^\s*draft\s*(\d+)\b", re.I)
+
+
+def _heed_own_label(f: _DocFeatures) -> None:
+    """A version the person named "v1" or "Draft 3" takes that place, whatever its file is called."""
+    label = f.doc.label
+    if not label:
+        return
+    draft, version = _OWN_DRAFT_RE.match(label), _OWN_VERSION_RE.match(label)
+    if draft:
+        f.meta.update(draft=int(draft.group(1)), version=None, has_version_tag=True)
+    elif version:
+        f.meta.update(version=_parse_num(version.group(1)), draft=None, has_version_tag=True)
+
+
 def _order_cluster(
     doc_ids: list[int],
     feats: dict[int, _DocFeatures],
@@ -2176,6 +2193,9 @@ def group(
         pid = assigned_pid[idx]
         is_fig_grp = len(c_ids) >= 2 and all(did in figure_group_docs or feats[did].kind == "figure" for did in c_ids)
         is_var = _is_variant_cluster(c_ids, feats, variant_docs) or is_fig_grp
+        if not is_var:
+            for did in c_ids:
+                _heed_own_label(feats[did])
         ordered = _order_cluster(c_ids, feats, is_variant=is_var, is_figure_group=is_fig_grp)
 
         pinned_canon: int | None = None

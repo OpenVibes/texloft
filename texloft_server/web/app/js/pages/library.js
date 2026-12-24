@@ -1,12 +1,12 @@
-// Library screen (#/): quiet needs-you line, deadlines, drag-drop shelves, filters,
-// grid of signature stacks or dense list, multi-select, suggestions, templates & zip import.
+// Library screen (#/): shelves to pick from and drop onto, one slim toolbar, documents standing on boards as stacks of
+// their revisions (or a plain list), multi-select, suggestions, templates & zip import.
 
 import { get, post, patch, del, uploadForm, qs, live } from "../api.js";
 import { state, prefs, refreshShellData } from "../state.js";
 import { invalidatePaletteCache } from "../palette.js";
 import {
   h, fill, btn, ibtn, icon, input, select, field, segmented, dialog, ask, toast, fail,
-  popover, closePopover, toggled, coverStack, blankSheet, pickFolderDialog, ago, deadlinePhrase, plural, debounce, copyText,
+  popover, closePopover, toggled, menu, coverStack, sheetFace, blankSheet, pickFolderDialog, ago, deadlinePhrase, plural, debounce,
   KINDS, STATUSES, STATUS_LABEL,
 } from "../ui.js";
 import { openAddComputerDialog, renderInlineAddComputer } from "./computers.js";
@@ -20,11 +20,15 @@ export function renderLibrary(mount, { navigate, query }) {
   let nextCursor = null;
   let loading = false;
 
+  // The shelf that was open last opens again, unless the address asks for something else.
+  const known = (id) => (state.shelves || []).some((s) => s.id === id);
+  const lastShelf = Object.keys(query).length ? null : prefs.get("library.shelf", null);
+
   const filters = {
     q: query.q || "",
     kind: query.kind || "",
     status: query.status || "",
-    shelf: query.shelf ? Number(query.shelf) : null,
+    shelf: query.shelf ? Number(query.shelf) : known(lastShelf) ? lastShelf : null,
     computer: query.computer ? Number(query.computer) : null,
     tag: query.tag || "",
     pdf: query.pdf || "",
@@ -34,18 +38,15 @@ export function renderLibrary(mount, { navigate, query }) {
 
   const selectedIds = new Set();
   let lastClickedIdx = -1;
+  let openStack = null; // the project whose revisions are laid out: { id, versions | null }
 
-  const needsSlot = h("div");
-  const deadlinesSlot = h("div");
   const shelvesSlot = h("div");
   const filterSlot = h("div");
   const bulkSlot = h("div");
   const listSlot = h("div");
   const moreSlot = h("div.row", { style: { justifyContent: "center", marginTop: "20px" } });
 
-  const page = h("div.page",
-    needsSlot,
-    deadlinesSlot,
+  const page = h("div.page.library",
     shelvesSlot,
     filterSlot,
     bulkSlot,
@@ -53,118 +54,80 @@ export function renderLibrary(mount, { navigate, query }) {
     moreSlot);
   fill(mount, page);
 
-  let allNeeds = false;
-  function renderNeedsAndDeadlines() {
-    const home = state.home;
-    const attn = home?.attention || [];
-    if (!attn.length) {
-      fill(needsSlot);
-    } else {
-      fill(needsSlot, h("div.needs-strip",
-        h("span.needs-label", "Needs you"),
-        ...(allNeeds ? attn : attn.slice(0, 4)).map((item) => h("button.needs-item", {
-          type: "button",
-          onclick: () => handleAttention(item),
-        }, h("span", { class: `needs-dot ${item.kind}` }), item.text)),
-        attn.length > 4 ? h("button.needs-item.needs-more", {
-          type: "button",
-          onclick: () => { allNeeds = !allNeeds; renderNeedsAndDeadlines(); },
-        }, allNeeds ? "Show fewer" : `${attn.length - 4} more`) : null));
-    }
-
-    const dls = home?.deadlines || [];
-    if (!dls.length) {
-      fill(deadlinesSlot);
-    } else {
-      fill(deadlinesSlot, h("div.deadlines-strip",
-        h("span.needs-label", "Deadlines"),
-        ...dls.slice(0, 3).map((p) => {
-          const phrase = deadlinePhrase(p.deadline);
-          const overdue = phrase?.includes("overdue") || phrase === "yesterday";
-          const soon = phrase === "today" || phrase === "tomorrow" || /^in [1-7] days$/.test(phrase || "");
-          return h("button", {
-            type: "button",
-            class: `deadline-chip${overdue ? " overdue" : soon ? " soon" : ""}`,
-            title: p.title,
-            onclick: () => navigate(`/p/${p.id}`),
-          }, h("span.d-title", p.title), h("span.d-when", phrase));
-        })));
-    }
+  function pickShelf(id) {
+    filters.shelf = id;
+    prefs.set("library.shelf", id);
+    history.replaceState(null, "", id === null ? "#/" : `#/?shelf=${id}`);
+    openStack = null;
+    selectedIds.clear();
+    renderShelves();
+    renderFilters();
+    loadProjects();
   }
 
-  function handleAttention(item) {
-    if (item.kind === "failed" && item.project_id) return navigate(`/p/${item.project_id}?tab=write`);
-    if (item.kind === "missing" && item.project_id) return navigate(`/p/${item.project_id}?tab=figures`);
-    if (item.kind === "suggestion") return openSuggestionsDialog(() => { loadProjects(); refreshShellData(); });
-    if (item.kind === "stale") { filters.pdf = "stale"; renderFilters(); loadProjects(); return; }
-    if (item.kind === "leftovers") return navigate("/clean");
-    if (item.kind === "offline") return navigate("/computers");
-    if (item.project_id) navigate(`/p/${item.project_id}`);
+  // Up to three first pages standing on the shelf, so a shelf shows at a glance what is on it.
+  function shelfSheets(covers, count) {
+    const n = Math.min(3, count);
+    return h("span.shelf-sheets", { "aria-hidden": "true" },
+      Array.from({ length: n }, (_, i) => h("span.mini-sheet",
+        covers[i] ? h("img", { src: covers[i], alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null)));
+  }
+
+  function shelfTab({ id, name, count, covers }) {
+    const on = filters.shelf === id;
+    const tab = h("button.shelf-tab" + (on ? ".active" : ""), {
+      type: "button",
+      role: "tab",
+      title: `${name} · ${plural(count, "document")}`,
+      "aria-selected": String(on),
+      onclick: () => pickShelf(id),
+    }, shelfSheets(covers, count), h("span.shelf-plate", h("span.truncate", name)));
+    if (id === null) return tab;
+    const carries = (e) => e.dataTransfer.types.includes("application/x-texloft-projects");
+    tab.addEventListener("dragover", (e) => { if (carries(e)) { e.preventDefault(); tab.classList.add("drop-over"); } });
+    tab.addEventListener("dragleave", () => tab.classList.remove("drop-over"));
+    tab.addEventListener("drop", async (e) => {
+      tab.classList.remove("drop-over");
+      const raw = e.dataTransfer.getData("application/x-texloft-projects");
+      if (!raw) return;
+      e.preventDefault();
+      const ids = JSON.parse(raw);
+      try {
+        await post(`/shelves/${id}/projects`, { add: ids });
+        toast(`Added ${plural(ids.length, "document")} to ${name}.`);
+        await refreshShellData();
+        renderShelves();
+        loadProjects();
+      } catch (err) { fail(err); }
+    });
+    return tab;
   }
 
   function renderShelves() {
-    const shelves = state.shelves || [];
-    const pills = [
-      h("button.shelf-pill" + (filters.shelf === null ? ".active" : ""), {
-        type: "button",
-        onclick: () => { filters.shelf = null; renderShelves(); loadProjects(); },
-      }, "All documents"),
-    ];
-
-    for (const s of shelves) {
-      const pill = h("button.shelf-pill" + (filters.shelf === s.id ? ".active" : ""), {
-        type: "button",
-        onclick: () => {
-          filters.shelf = filters.shelf === s.id ? null : s.id;
-          renderShelves();
-          loadProjects();
-        },
-        ondragover: (e) => {
-          if (e.dataTransfer.types.includes("application/x-texloft-projects")) {
-            e.preventDefault();
-            pill.classList.add("drop-over");
-          }
-        },
-        ondragleave: () => pill.classList.remove("drop-over"),
-        ondrop: async (e) => {
-          pill.classList.remove("drop-over");
-          const raw = e.dataTransfer.getData("application/x-texloft-projects");
-          if (!raw) return;
-          e.preventDefault();
-          const ids = JSON.parse(raw);
-          try {
-            await post(`/shelves/${s.id}/projects`, { add: ids });
-            toast(`Added ${plural(ids.length, "document")} to ${s.name}.`);
-            await refreshShellData();
-            loadProjects();
-          } catch (err) { fail(err); }
-        },
-      }, s.name, h("span.cnt", String(s.projects || 0)));
-      pills.push(pill);
+    if (filters.shelf !== null && !known(filters.shelf)) return pickShelf(null);
+    const scrolled = shelvesSlot.firstElementChild?.scrollLeft || 0;
+    const recent = (state.home?.recent || []).map((p) => p.cover_url).filter(Boolean);
+    fill(shelvesSlot, h("div.shelf-bar", { role: "tablist", "aria-label": "Shelves" },
+      shelfTab({ id: null, name: "All documents", count: state.home?.counts?.projects || 0, covers: recent }),
+      (state.shelves || []).map((s) => shelfTab({ id: s.id, name: s.name, count: s.projects || 0, covers: s.covers || [] })),
+      h("button.shelf-tab.add", { type: "button", title: "New shelf", "aria-label": "New shelf", onclick: () => openShelfDialog(null) },
+        h("span.shelf-sheets", h("span.mini-sheet", icon("plus", 14))),
+        h("span.shelf-plate", "New shelf"))));
+    const now = shelvesSlot.firstElementChild;
+    now.scrollLeft = scrolled;
+    const active = now.querySelector(".shelf-tab.active");
+    if (active && (active.offsetLeft < now.scrollLeft || active.offsetLeft + active.offsetWidth > now.scrollLeft + now.clientWidth)) {
+      now.scrollLeft = active.offsetLeft - 16;
     }
+  }
 
-    if (filters.shelf !== null) {
-      const cur = shelves.find((x) => x.id === filters.shelf);
-      if (cur) {
-        pills.push(ibtn("edit", "Rename shelf", () => openShelfDialog(cur), "sm"));
-        pills.push(ibtn("trash", "Delete shelf", async () => {
-          if (!await ask("Delete shelf?", `Remove shelf "${cur.name}"? Documents inside will stay in your library.`, "Delete")) return;
-          await del(`/shelves/${cur.id}`);
-          filters.shelf = null;
-          await refreshShellData();
-          renderShelves();
-          loadProjects();
-        }, "sm"));
-      }
-    }
-
-    pills.push(h("button.shelf-pill", {
-      type: "button",
-      style: { borderStyle: "dashed" },
-      onclick: () => openShelfDialog(null),
-    }, icon("plus", 13), "New shelf"));
-
-    fill(shelvesSlot, h("div.shelves-row", pills));
+  async function deleteShelf(shelf) {
+    if (!await ask("Delete shelf?", `Remove shelf "${shelf.name}"? Documents on it stay in your library.`, "Delete")) return;
+    try {
+      await del(`/shelves/${shelf.id}`);
+      await refreshShellData();
+      pickShelf(null);
+    } catch (e) { fail(e); }
   }
 
   function openShelfDialog(existing) {
@@ -182,10 +145,10 @@ export function renderLibrary(mount, { navigate, query }) {
           fn: async () => {
             const name = nameIn.value.trim();
             if (!name) return false;
-            if (existing) await patch(`/shelves/${existing.id}`, { name });
-            else await post("/shelves", { name });
+            const r = existing ? await patch(`/shelves/${existing.id}`, { name }) : await post("/shelves", { name });
             await refreshShellData();
-            renderShelves();
+            if (existing) renderShelves();
+            else pickShelf(r.shelf.id);
           },
         },
       ],
@@ -244,9 +207,8 @@ export function renderLibrary(mount, { navigate, query }) {
     const caret = typing ? [searchInputEl.selectionStart, searchInputEl.selectionEnd] : null;
     if (searchInputEl && !typing) searchInputEl.value = filters.q;
     searchInputEl ||= input({
-      class: "sm",
       value: filters.q,
-      placeholder: "Filter library…",
+      placeholder: "Find a document…",
       "aria-label": "Filter library",
       oninput: debounce((e) => {
         filters.q = e.target.value;
@@ -254,51 +216,53 @@ export function renderLibrary(mount, { navigate, query }) {
       }, 180),
     });
 
-    const hasActive = filters.q || filters.kind || filters.status || filters.shelf !== null ||
-      filters.computer !== null || filters.tag || filters.pdf || filters.scope;
-
-    // Already listed under "Needs you" when there are any; the button is for when that strip is full.
-    const suggCount = (state.home?.attention || []).some((i) => i.kind === "suggestion") ? 0 : state.home?.counts?.suggestions || 0;
-
-    // The less used filters sit behind one button, which says how many of them are on.
+    // Everything but the search sits behind one button, which says how many filters are on.
     const set = (key, v) => { filters[key] = v; loadProjects(); renderFilters(); };
-    const more = [filters.computer !== null, filters.tag, filters.pdf, filters.scope].filter(Boolean).length;
-    const moreBtn = h("button.btn.filter-btn" + (more ? ".active" : ""), {
+    const on = [filters.kind, filters.status, filters.computer !== null, filters.tag, filters.pdf, filters.scope].filter(Boolean).length;
+    const filterBtn = h("button.btn.filter-btn" + (on ? ".active" : ""), {
       type: "button",
       "aria-haspopup": "dialog",
+      "aria-label": "Sort and filter",
       onclick: () => {
-        if (toggled(moreBtn)) return;
+        if (toggled(filterBtn)) return;
         const pick = (opts, value, fn) => select(opts, value, (v) => { closePopover(); fn(v); });
-        popover(moreBtn, h("div.stack-v.sm.pad-sm.filter-pop",
+        popover(filterBtn, h("div.stack-v.sm.pad-sm.filter-pop",
+          field("Sort by", pick(sortOpts, filters.sort, (v) => { prefs.set("library.sort", v); set("sort", v); })),
+          field("Kind", pick(kindOpts, filters.kind, (v) => set("kind", v))),
+          field("Status", pick(statusOpts, filters.status, (v) => set("status", v))),
           field("Show", pick(scopeOpts, filters.scope, (v) => set("scope", v))),
           field("PDF", pick(pdfOpts, filters.pdf, (v) => set("pdf", v))),
           Object.keys(facets.tags || {}).length || filters.tag ? field("Tag", pick(tagOpts, filters.tag, (v) => set("tag", v))) : null,
           state.computers.length > 1 ? field("Computer", pick(compOpts, filters.computer ? String(filters.computer) : "",
-            (v) => set("computer", v ? Number(v) : null))) : null));
+            (v) => set("computer", v ? Number(v) : null))) : null), { align: "right" });
       },
-    }, icon("sliders", 14), "Filters", more ? h("span.cnt", String(more)) : null);
+    }, icon("sliders", 14), h("span.wide", "Filter"), on ? h("span.cnt", String(on)) : null);
+
+    const shelf = (state.shelves || []).find((x) => x.id === filters.shelf);
+    const newBtn = btn("New document", () => openNewDocumentDialog({
+      onCreated: (p) => { invalidatePaletteCache(); refreshShellData(); navigate(`/p/${p.id}?tab=write`); },
+    }), "primary", "plus");
+    newBtn.setAttribute("aria-label", "New document");
 
     fill(filterSlot, h("div.lib-bar",
       h("div.search-box", icon("search", 14), searchInputEl),
-      select(kindOpts, filters.kind, (v) => { filters.kind = v; loadProjects(); }, { class: "filter-select", "aria-label": "Kind" }),
-      select(statusOpts, filters.status, (v) => { filters.status = v; loadProjects(); }, { class: "filter-select", "aria-label": "Status" }),
-      moreBtn,
-      hasActive ? btn("Clear", () => {
-        Object.assign(filters, { q: "", kind: "", status: "", shelf: null, computer: null, tag: "", pdf: "", scope: "" });
-        renderShelves();
-        renderFilters();
-        loadProjects();
-      }, "sm ghost") : null,
       h("div.lib-bar-right",
-        select(sortOpts, filters.sort, (v) => { filters.sort = v; prefs.set("library.sort", v); loadProjects(); }, { class: "filter-select", "aria-label": "Sort" }),
+        on || filters.q ? btn("Clear", () => {
+          Object.assign(filters, { q: "", kind: "", status: "", computer: null, tag: "", pdf: "", scope: "" });
+          searchInputEl.value = "";
+          renderFilters();
+          loadProjects();
+        }, "ghost") : null,
+        filterBtn,
         segmented([
           { value: "grid", label: "", icon: "grid" },
           { value: "list", label: "", icon: "list" },
         ], viewMode, (v) => { viewMode = v; prefs.set("library.view", v); renderProjects(); }, "View mode"),
-        suggCount > 0 ? btn(`Suggestions (${suggCount})`, () => openSuggestionsDialog(() => { loadProjects(); refreshShellData(); }), "sm") : null,
-        btn("New document", () => openNewDocumentDialog({
-          onCreated: (p) => { invalidatePaletteCache(); refreshShellData(); navigate(`/p/${p.id}?tab=write`); },
-        }), "primary sm", "plus"))));
+        shelf ? ibtn("more", `Options for ${shelf.name}`, (e) => menu(e.currentTarget, [
+          { label: "Rename shelf", icon: "edit", fn: () => openShelfDialog(shelf) },
+          { label: "Delete shelf", icon: "trash", cls: "danger", fn: () => deleteShelf(shelf) },
+        ], { align: "right" })) : null,
+        newBtn)));
     if (typing) { searchInputEl.focus(); searchInputEl.setSelectionRange(...caret); }
   }
 
@@ -309,6 +273,15 @@ export function renderLibrary(mount, { navigate, query }) {
       h("span.mono", plural(ids.length, "selected")),
       ids.length >= 2 ? btn("Merge…", () => openMergeDialog(ids), "sm", "merge") : null,
       btn("Add to shelf…", () => openAddToShelfDialog(ids), "sm", "shelf"),
+      filters.shelf !== null ? btn("Take off this shelf", async () => {
+        try {
+          await post(`/shelves/${filters.shelf}/projects`, { remove: ids });
+          selectedIds.clear();
+          await refreshShellData();
+          renderShelves();
+          loadProjects();
+        } catch (e) { fail(e); }
+      }, "sm") : null,
       btn(filters.scope === "hidden" ? "Unhide" : "Hide", async () => {
         const hide = filters.scope !== "hidden";
         for (const id of ids) await patch(`/projects/${id}`, { hidden: hide });
@@ -430,6 +403,162 @@ export function renderLibrary(mount, { navigate, query }) {
     e.dataTransfer.effectAllowed = "copy";
   }
 
+  function toggleSelected(p, idx) {
+    if (selectedIds.has(p.id)) selectedIds.delete(p.id); else selectedIds.add(p.id);
+    lastClickedIdx = idx;
+    renderBulkBar();
+    renderProjects();
+  }
+
+  // On a shelf, papers for the same conference or journal stand together.
+  function byVenue(list) {
+    if (filters.shelf === null) return list;
+    const groups = new Map();
+    list.forEach((p) => {
+      const k = p.venue ? p.venue.trim().toLowerCase() : `#${p.id}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(p);
+    });
+    return [...groups.values()].flat();
+  }
+
+  const statusWord = (p) => p.status && p.status !== "none"
+    ? h("span", { class: `status-word s-${p.status}` }, STATUS_LABEL[p.status] || p.status) : null;
+
+  // Only a deadline that is close and still ahead is worth a word.
+  function dueSoon(p) {
+    const phrase = deadlinePhrase(p.deadline);
+    return phrase === "today" || phrase === "tomorrow" || /^in ([1-9]|1[0-4]) days$/.test(phrase || "")
+      ? h("span.warn-text", `Due ${phrase}`) : null;
+  }
+
+  const revisions = (n) => plural(n, "revision");
+
+  function renderList() {
+    const venues = filters.shelf !== null && projects.some((p) => p.venue);
+    fill(listSlot, h("table.doc-table",
+      h("thead", h("tr",
+        h("th", { style: { width: "28px" } }),
+        h("th", "Document"),
+        venues ? h("th.hide-sm", "Conference") : null,
+        h("th.hide-sm", "Revisions"),
+        h("th", "Changed"))),
+      h("tbody", projects.map((p, idx) => {
+        const sel = selectedIds.has(p.id);
+        return h("tr", {
+          class: sel ? "selected" : "",
+          draggable: true,
+          ondragstart: (e) => startDrag(e, p),
+          onclick: (e) => handleCardClick(e, p, idx),
+        },
+          h("td", h("input", {
+            type: "checkbox",
+            checked: sel,
+            "aria-label": `Select ${p.title}`,
+            onclick: (e) => { e.stopPropagation(); toggleSelected(p, idx); },
+          })),
+          h("td", h("div.t-line", { title: p.path || "" },
+            p.starred ? h("span.accent-text", icon("starFill", 12)) : null,
+            h("span.t-title", p.title),
+            statusWord(p),
+            p.role !== "owner" ? h("span.faint", `from ${p.owner_name || "someone"}`) : null)),
+          venues ? h("td.hide-sm.mut", p.venue || "") : null,
+          h("td.hide-sm.mut.num", String(p.versions_count || 1)),
+          h("td.mut.nowrap", ago(p.updated_at)));
+      }))));
+  }
+
+  function renderBoards() {
+    const plates = filters.shelf !== null && projects.some((p) => p.venue);
+    const venueOf = (p) => (p?.venue || "").trim().toLowerCase();
+    const grid = h("div.doc-grid" + (plates ? ".plates" : ""));
+    projects.forEach((p, idx) => {
+      const sel = selectedIds.has(p.id);
+      const open = openStack?.id === p.id;
+      const first = plates && p.venue && venueOf(projects[idx - 1]) !== venueOf(p);
+      const facts = [
+        dueSoon(p) || statusWord(p),
+        p.versions_count > 1 ? h("button.rev-btn" + (open ? ".open" : ""), {
+          type: "button",
+          "aria-expanded": String(open),
+          title: open ? "Put the revisions back" : "Lay out the revisions",
+          onclick: (e) => { e.stopPropagation(); toggleStack(p); },
+          onkeydown: (e) => e.stopPropagation(),
+        }, revisions(p.versions_count), icon("down", 12)) : h("span", ago(p.updated_at)),
+        p.role !== "owner" ? h("span.faint", `from ${p.owner_name || "someone"}`) : null,
+      ].filter(Boolean);
+
+      grid.append(h("article.doc-card" + (sel ? ".selected" : "") + (open ? ".open" : ""), {
+        tabindex: "0",
+        draggable: true,
+        dataset: { id: String(p.id) },
+        ondragstart: (e) => startDrag(e, p),
+        onclick: (e) => handleCardClick(e, p, idx),
+        onkeydown: (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleCardClick(e, p, idx); }
+        },
+      },
+        h("button.sel-check", {
+          type: "button",
+          "aria-label": sel ? `Deselect ${p.title}` : `Select ${p.title}`,
+          onclick: (e) => { e.stopPropagation(); toggleSelected(p, idx); },
+        }, sel ? icon("check", 13) : null),
+        h("div.doc-stand", coverStack(p)),
+        h("div.doc-board", first ? h("span.venue-plate", { title: p.venue }, p.venue) : null),
+        h("div.doc-meta",
+          h("div.doc-title", { title: p.title }, p.starred ? h("span.accent-text", { title: "Starred" }, icon("starFill", 12), " ") : null, p.title),
+          h("div.doc-sub", facts))));
+
+      if (open) grid.append(revisionTray(p));
+    });
+    fill(listSlot, grid);
+  }
+
+  // The stack taken apart: every revision side by side, the latest first.
+  function revisionTray(p) {
+    const vs = openStack.versions;
+    return h("section.rev-tray", { "aria-label": `Revisions of ${p.title}` },
+      h("div.rev-head",
+        h("span.serif.truncate", p.title),
+        h("span.grow"),
+        btn("Compare", () => navigate(`/p/${p.id}?tab=versions`), "sm ghost", "columns"),
+        ibtn("x", "Put the revisions back", () => toggleStack(p), "sm")),
+      h("div.rev-row", { tabindex: "-1" }, !vs ? h("div.mut", "Opening the stack…") : vs.map((v, i) => {
+        const main = v.id === p.main_version_id;
+        return h("button.rev-sheet" + (main ? ".top" : ""), {
+          type: "button",
+          title: [v.title, v.change_note].filter(Boolean).join("\n"),
+          style: { "--i": Math.min(i, 12) },
+          onclick: () => navigate(main ? `/p/${p.id}` : `/p/${p.id}?tab=read&version=${v.id}`),
+        },
+          h("span.rev-face", sheetFace({ title: v.title, cover_url: v.cover_url, foot: v.words ? `${v.words.toLocaleString()} words` : null })),
+          h("span.rev-label.truncate", main && v.label === "Current" ? "Latest" : v.label),
+          h("span.rev-sub", [v.pages ? `${v.pages} pp` : null, ago(v.modified_at)].filter(Boolean).join(" · ")));
+      })));
+  }
+
+  async function toggleStack(p) {
+    if (openStack?.id === p.id) {
+      openStack = null;
+      renderProjects();
+      listSlot.querySelector(`.doc-card[data-id="${p.id}"] .rev-btn`)?.focus({ preventScroll: true });
+      return;
+    }
+    const mine = openStack = { id: p.id, versions: null };
+    try {
+      const r = await get(`/projects/${p.id}`);
+      if (destroyed || openStack !== mine) return;
+      mine.versions = r.versions || [];
+      renderProjects();
+      const tray = listSlot.querySelector(".rev-tray");
+      tray?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      listSlot.querySelector(`.doc-card[data-id="${p.id}"] .rev-btn`)?.focus({ preventScroll: true });
+    } catch (e) {
+      if (openStack === mine) openStack = null;
+      fail(e);
+    }
+  }
+
   function renderProjects() {
     // First-run empty state: no computers and no documents
     const firstRun = !loading && !projects.length && !state.computers.length && !filters.q && !filters.kind && !filters.status && !filters.shelf;
@@ -450,107 +579,17 @@ export function renderLibrary(mount, { navigate, query }) {
     }
 
     if (!loading && !projects.length) {
-      fill(listSlot, h("div.panel", { style: { textAlign: "center", padding: "40px 20px" } },
-        h("h2", "No documents match"),
-        h("p.mut.mt-sm", "Try clearing a filter, scanning your computers, or creating a new document."),
-        h("div.row", { style: { justifyContent: "center", marginTop: "14px" } },
-          btn("New document", () => openNewDocumentDialog({ onCreated: (p) => navigate(`/p/${p.id}?tab=write`) }), "primary sm", "plus"))));
+      const filtered = filters.q || filters.kind || filters.status || filters.computer !== null || filters.tag || filters.pdf || filters.scope;
+      const bare = filters.shelf !== null && !filtered;
+      fill(listSlot, h("div.lib-empty",
+        h("h2", bare ? "Nothing on this shelf yet" : "No documents match"),
+        h("p.mut", bare ? "Drag documents onto its name above, or select some and choose Add to shelf." : "Try another word or clear the filter.")));
       fill(moreSlot);
       return;
     }
 
-    if (viewMode === "list") {
-      fill(listSlot, h("table.doc-table",
-        h("thead", h("tr",
-          h("th", { style: { width: "28px" } }),
-          h("th", "Document"),
-          h("th.hide-sm", "Kind"),
-          h("th.hide-sm", "Drafts"),
-          h("th.hide-sm", "Pages"),
-          h("th", "Status"),
-          h("th.hide-sm", "PDF"),
-          h("th", "Changed"))),
-        h("tbody", projects.map((p, idx) => {
-          const sel = selectedIds.has(p.id);
-          return h("tr", {
-            class: sel ? "selected" : "",
-            draggable: true,
-            ondragstart: (e) => startDrag(e, p),
-            onclick: (e) => handleCardClick(e, p, idx),
-          },
-            h("td", h("input", {
-              type: "checkbox",
-              checked: sel,
-              "aria-label": `Select ${p.title}`,
-              onclick: (e) => {
-                e.stopPropagation();
-                if (sel) selectedIds.delete(p.id); else selectedIds.add(p.id);
-                lastClickedIdx = idx;
-                renderBulkBar();
-                renderProjects();
-              },
-            })),
-            h("td",
-              h("div.row", { style: { gap: "6px" } },
-                p.starred ? icon("starFill", 13) : null,
-                h("span.t-title", p.title),
-                p.role !== "owner" ? h("span.badge", `Shared by ${p.owner_name || "someone"}`) : null),
-              p.path ? h("div.t-path.truncate", { style: { maxWidth: "460px" } }, p.path) : null),
-            h("td.hide-sm.mut", p.kind),
-            h("td.hide-sm.mono.mut", String(p.versions_count || 1)),
-            h("td.hide-sm.mono.mut", p.pages ? String(p.pages) : "—"),
-            h("td", p.status && p.status !== "none" ? h("span", { class: `status-word s-${p.status}` }, STATUS_LABEL[p.status] || p.status) : h("span.faint", "—")),
-            h("td.hide-sm", p.pdf !== "fresh" ? h("span", { class: `badge ${p.pdf === "failed" ? "err" : p.pdf === "stale" ? "warn" : ""}` }, p.pdf) : h("span.ok-text.mono", { style: { fontSize: "11.5px" } }, "fresh")),
-            h("td.mut.mono", { style: { fontSize: "12px", whiteSpace: "nowrap" } }, ago(p.updated_at)));
-        }))));
-    } else {
-      fill(listSlot, h("div.doc-grid", projects.map((p, idx) => {
-        const sel = selectedIds.has(p.id);
-        const checkBtn = h("button.sel-check", {
-          type: "button",
-          "aria-label": sel ? `Deselect ${p.title}` : `Select ${p.title}`,
-          onclick: (e) => {
-            e.stopPropagation();
-            if (sel) selectedIds.delete(p.id); else selectedIds.add(p.id);
-            lastClickedIdx = idx;
-            renderBulkBar();
-            renderProjects();
-          },
-        }, sel ? icon("check", 13) : null);
-
-        const bits = [
-          p.kind,
-          p.versions_count > 1 ? `${p.versions_count}v` : null,
-          p.pages ? `${p.pages} pp` : null,
-          ago(p.updated_at),
-        ].filter(Boolean);
-
-        const card = h("article.doc-card" + (sel ? ".selected" : ""), {
-          tabindex: "0",
-          draggable: true,
-          ondragstart: (e) => startDrag(e, p),
-          onclick: (e) => handleCardClick(e, p, idx),
-          onkeydown: (e) => {
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleCardClick(e, p, idx); }
-          },
-        },
-          checkBtn,
-          coverStack(p),
-          h("div.doc-meta",
-            h("div.doc-title-row",
-              h("div.doc-title", p.title),
-              p.starred ? h("span.accent-text", { title: "Starred" }, icon("starFill", 13)) : null),
-            h("div.doc-sub",
-              bits.flatMap((b, i) => i ? [h("span.sep", "·"), h("span", b)] : [h("span", b)])),
-            (p.status && p.status !== "none") || p.missing > 0 || p.role !== "owner"
-              ? h("div.doc-sub",
-                  p.status && p.status !== "none" ? h("span", { class: `status-word s-${p.status}` }, STATUS_LABEL[p.status] || p.status) : null,
-                  p.missing > 0 ? h("span.err-text.mono", { style: { fontSize: "11px" } }, `${p.missing} missing`) : null,
-                  p.role !== "owner" ? h("span.faint", `shared by ${p.owner_name || "someone"}`) : null)
-              : null));
-        return card;
-      })));
-    }
+    if (viewMode === "list") renderList();
+    else renderBoards();
 
     if (nextCursor) {
       fill(moreSlot, btn(`Load more (${total - projects.length} remaining)`, () => loadProjects(true), "sm"));
@@ -580,7 +619,7 @@ export function renderLibrary(mount, { navigate, query }) {
     try {
       const r = await get("/projects" + qs(params));
       if (destroyed) return;
-      projects = append ? [...projects, ...(r.projects || [])] : (r.projects || []);
+      projects = byVenue(append ? [...projects, ...(r.projects || [])] : (r.projects || []));
       nextCursor = r.next_cursor || null;
       total = r.total || 0;
       facets = r.facets || facets;
@@ -605,14 +644,13 @@ export function renderLibrary(mount, { navigate, query }) {
 
   // Live SSE updates
   const unsubs = [
-    live.on("library.changed", () => { invalidatePaletteCache(); refreshShellData().then(() => { renderNeedsAndDeadlines(); renderShelves(); loadProjects(); }); }),
+    live.on("library.changed", () => { invalidatePaletteCache(); refreshShellData().then(() => { renderShelves(); loadProjects(); }); }),
     live.on("project.changed", () => { invalidatePaletteCache(); loadProjects(); }),
-    live.on("build.finished", () => { refreshShellData().then(() => { renderNeedsAndDeadlines(); loadProjects(); }); }),
-    live.on("suggestion.new", () => { refreshShellData().then(() => { renderNeedsAndDeadlines(); renderFilters(); }); }),
-    live.on("computer.changed", () => { refreshShellData().then(() => { renderNeedsAndDeadlines(); renderFilters(); }); }),
+    live.on("build.finished", () => { refreshShellData().then(() => { renderShelves(); loadProjects(); }); }),
+    live.on("computer.changed", () => { refreshShellData().then(() => { renderFilters(); }); }),
   ];
 
-  renderNeedsAndDeadlines();
+  if (query.shelf) prefs.set("library.shelf", filters.shelf);
   renderShelves();
   renderFilters();
   loadProjects();

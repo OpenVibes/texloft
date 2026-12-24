@@ -69,7 +69,7 @@ def test_demo_setup_with_real_press_no_tex(tmp_path: Path) -> None:
 
         # Shelves populated
         shelves = client.get("/api/v1/shelves", headers=ho).json()["shelves"]
-        assert {s["name"] for s in shelves} >= {"Active papers", "Thesis", "Teaching", "Archive"}
+        assert {s["name"] for s in shelves} >= {"Papers", "Thesis", "Teaching", "Archive"}
 
         # Member (Ines) sees ONLY her own library + the 1 shared project, never Maren's private ones
         rm = client.post("/api/v1/auth/login", json={"email": DEMO_MEMBER_EMAIL, "password": DEMO_PASSWORD})

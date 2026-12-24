@@ -393,43 +393,25 @@ export function pickFolderDialog(computerId, initialPath = "~", onPick) {
   });
 }
 
-// ---- Signature Stack cover component
+// ---- A document as the stack of its revisions: the main one in front, the edges of older ones behind it
+export function sheetFace(project) {
+  if (!project.cover_url) return blankSheet(project);
+  return h("img.cover-img", {
+    src: project.cover_url,
+    alt: "",
+    loading: "lazy",
+    onerror: (e) => e.target.replaceWith(blankSheet(project)),
+  });
+}
+
 export function coverStack(project, { compact = false } = {}) {
-  const drafts = Math.max(1, project.versions_count || 1);
-  const behind = Math.min(3, drafts - 1);
-  const sheets = [];
-  for (let i = behind; i >= 1; i--) {
-    sheets.push(h("div", { class: `sheet sheet-back sheet-back-${i}`, "aria-hidden": "true" }));
-  }
-
-  let face;
-  if (project.cover_url) {
-    face = h("div.sheet.sheet-top",
-      h("img.cover-img", {
-        src: project.cover_url,
-        alt: "",
-        loading: "lazy",
-        onerror: (e) => {
-          const fallback = blankSheet(project);
-          e.target.replaceWith(fallback);
-        },
-      }));
-  } else {
-    face = h("div.sheet.sheet-top", blankSheet(project));
-  }
-
-  const badge = drafts > 1 ? h("span.stack-count.mono", `${drafts} drafts`) : null;
-  const pdfPill = (project.pdf && project.pdf !== "fresh")
-    ? h("span", { class: `pdf-pill pdf-${project.pdf}` },
-        project.pdf === "building" ? "Building" :
-        project.pdf === "failed" ? "Build failed" :
-        project.pdf === "stale" ? "Stale PDF" : "No PDF")
-    : null;
-
-  return h("div", {
-    class: `cover-stack${compact ? " compact" : ""}`,
-    dataset: { depth: String(behind) },
-  }, ...sheets, face, badge, pdfPill);
+  const n = Math.max(1, project.versions_count || 1);
+  const behind = n < 5 ? n - 1 : n < 10 ? 4 : 5;
+  const pill = { building: "Building", failed: "Build failed" }[project.pdf];
+  return h("div", { class: `cover-stack${compact ? " compact" : ""}`, style: { "--behind": behind } },
+    Array.from({ length: behind }, (_, i) => h("div.sheet.sheet-back", { "aria-hidden": "true", style: { "--n": behind - i } })),
+    h("div.sheet.sheet-top", sheetFace(project)),
+    pill ? h("span", { class: `pdf-pill pdf-${project.pdf}` }, pill) : null);
 }
 
 export function blankSheet(project) {
@@ -437,7 +419,7 @@ export function blankSheet(project) {
     h("div.blank-rule"),
     h("div.blank-title", project.title || "Untitled"),
     project.authors?.length ? h("div.blank-authors", project.authors.slice(0, 2).join(", ")) : null,
-    h("div.blank-foot", project.kind || "document"));
+    project.foot ? h("div.blank-foot", project.foot) : null);
 }
 
 // ---- Formatting helpers

@@ -173,10 +173,7 @@ class Tools:
     async def get_project(self, c: Caller, project: int | str) -> dict[str, Any]:
         lib = self._lib(c)
         p = self._find_project(lib, project)
-        vrows = self.core.db.q("SELECT * FROM versions WHERE project_id=? AND copy_of IS NULL ORDER BY COALESCE(edited, mtime) DESC, ordinal DESC, id DESC",
-                               (p["id"],))
-        for v in vrows:
-            v["role"] = p["role"]
+        vrows = lib.stack(p)
         main = next((v for v in vrows if v["id"] == p["main_version_id"]), vrows[0] if vrows else None)
         files_summary = lib.files_out(main)["totals"] if main else None
         lb = lib.last_builds([main["id"]]).get(main["id"]) if main else None

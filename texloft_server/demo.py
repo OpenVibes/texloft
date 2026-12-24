@@ -150,7 +150,7 @@ def _decorate_owner_library(core: Core, owner_id: int, member_email: str) -> Non
 
     shelves = {}
     for name, color in (
-        ("Active papers", "#9ADCF0"),
+        ("Papers", "#9ADCF0"),
         ("Thesis", "#7FD69A"),
         ("Teaching", "#E9C46A"),
         ("Archive", "#8C979F"),
@@ -172,7 +172,7 @@ def _decorate_owner_library(core: Core, owner_id: int, member_email: str) -> Non
                 "page_limit": 12,
                 "tags": ["kaldvik", "tides", "harbour"],
                 "starred": True,
-                "shelf_ids": [shelves["Active papers"]],
+                "shelf_ids": [shelves["Papers"]],
                 "note": "Reviewer 2 asked for a clearer explanation of the entrance-channel drag coefficient before camera-ready.",
             }
             if not shared_done:
@@ -194,7 +194,7 @@ def _decorate_owner_library(core: Core, owner_id: int, member_email: str) -> Non
                 "deadline": (today + dt.timedelta(days=18)).isoformat(),
                 "venue": "Nordic Oceanography Workshop",
                 "tags": ["talk", "kaldvik"],
-                "shelf_ids": [shelves["Active papers"]],
+                "shelf_ids": [shelves["Papers"]],
             }
         elif "proposal" in path:
             updates = {
@@ -203,14 +203,14 @@ def _decorate_owner_library(core: Core, owner_id: int, member_email: str) -> Non
                 "venue": "North Sea Research Council",
                 "page_limit": 8,
                 "tags": ["grant", "sensors"],
-                "shelf_ids": [shelves["Active papers"]],
+                "shelf_ids": [shelves["Papers"]],
             }
         elif "buoy_telemetry" in path:
             updates = {
                 "status": "drafting",
                 "deadline": (today + dt.timedelta(days=21)).isoformat(),
                 "tags": ["telemetry", "buoys"],
-                "shelf_ids": [shelves["Active papers"]],
+                "shelf_ids": [shelves["Papers"]],
             }
         elif "lecture04" in path or "flume_lab" in path:
             updates = {

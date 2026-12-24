@@ -1025,3 +1025,17 @@ def test_an_older_numbering_comes_before_the_drafts():
     docs += [_make_doc(1 + i, f"p/tides_draft{i}.tex", body + f"\nDraft {i}.", title="Tides", modified_at=t + 200) for i in (1, 2, 3)]
     docs += [_make_doc(9, "p/tides.tex", body + "\nEnd.", title="Tides", modified_at=t + 200)]
     assert group(docs, Rules()).clusters[0]["order"] == [1, 2, 3, 4, 9]
+
+
+def test_a_name_the_person_gave_a_version_decides_its_place():
+    body = "\n".join(_paragraphs("harbour tide gauge basin wave pressure sensor datum".split(), 14))
+    t = 1_700_000_000.0                                 # a git checkout: every file carries one date
+    docs = [_make_doc(1, "p/main.tex", body, title="Tides", modified_at=t)]
+    docs += [_make_doc(i, f"p/main_v{i}.tex", body + f"\nVersion {i}.", title="Tides", modified_at=t) for i in (2, 3)]
+    docs += [_make_doc(10 + i, f"p/tides_draft{i}.tex", body + f"\nDraft {i}.", title="Tides", modified_at=t + 200) for i in (1, 2)]
+    docs += [_make_doc(20, "p/tides.tex", body + "\nEnd.", title="Tides", modified_at=t + 200)]
+    together = Rules(together=[(20, d.id) for d in docs if d.id != 20])
+    docs[0].label = "v1"
+    c = group(docs, together).clusters[0]
+    assert c["order"] == [1, 2, 3, 11, 12, 20]
+    assert c["main"] == 20

@@ -151,7 +151,7 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 ## Library
 
 - `GET /projects?q=&kind=&status=&shelf=&computer=&tag=&pdf=&starred=&hidden=&shared=&parts=0|1&sort=updated|title|deadline|size|created&limit=60&cursor=` → `{projects:[Project], next_cursor, total, facets {kinds{}, statuses{}, tags{}, pdf{}, shared int, hidden int}}`. Without `kind`, templates are left out (the facet still counts them); drawings with `part_of` are left out unless `parts=1` or `kind=figure`.
-- `GET /projects/{id}` → `{project, versions:[Version] (newest first), suggestions:[Suggestion], shelves:[…], shares:[{user_id, name, email, role}] (owner only)}`.
+- `GET /projects/{id}` → `{project, versions:[Version] (the main one first, then newest to oldest), suggestions:[Suggestion], shelves:[…], shares:[{user_id, name, email, role}] (owner only)}`.
 - `PATCH /projects/{id}` any of `title, kind, status, deadline, venue, page_limit, blind, engine, shell_escape, auto_build, note, tags, starred, hidden, shelf_ids` → `{project}`.
 - `POST /projects/{id}/main {version_id|null}` pins the main version (null = automatic again).
 - `POST /projects/merge {project_ids:[≥2], into}` → `{project}`. `POST /projects/{id}/split {version_ids:[…], title?}` → `{project (the new one)}`. Both undoable and remembered.
