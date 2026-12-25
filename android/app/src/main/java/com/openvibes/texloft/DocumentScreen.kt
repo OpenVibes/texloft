@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,12 +23,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -42,7 +54,7 @@ private val DocTabs = listOf(
     "notes" to "Notes",
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DocumentScreen(
     projectId: Int,
@@ -150,251 +162,35 @@ fun DocumentScreen(
         context.startActivity(Intent.createChooser(intent, "Share $fileName"))
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(p.ground)) {
-        if (offlineNotice || env.offlineMode) {
-            OfflineQuietBanner("Offline — reading cached copy of this document")
+    val header = remember { SlidingHeader() }
+    var details by remember { mutableStateOf(false) }
+    var darkPages by remember { mutableStateOf(env.store.darkPages) }
+    var showVersionMenu by remember { mutableStateOf(false) }
+    val reading = tab == "read"
+    LaunchedEffect(tab) { header.slide(true) }
+    LaunchedEffect(header.gone) { if (header.gone) details = false }
+
+    // "Built in 4.0 s" stays for a moment, then makes room again.
+    var justBuilt by remember { mutableStateOf(false) }
+    LaunchedEffect(liveBuild?.id, liveBuild?.status) {
+        justBuilt = liveBuild?.status == "ok" && liveBuild.seconds != null
+        if (justBuilt) {
+            delay(5000)
+            justBuilt = false
         }
+    }
 
-        // Document Cover Header
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(p.panel)
-                .border(1.dp, p.line)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                IconButton(onClick = env.goBack, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink, modifier = Modifier.size(20.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        text = project?.title ?: "Loading…",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = p.ink,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(p.ground)
+            .clipToBounds()
+            .then(if (reading) Modifier.nestedScroll(header) else Modifier),
+    ) {
+        val headerHeight = with(LocalDensity.current) { header.height.toDp() }
 
-                if (project != null) {
-                    if (project.isOwner) IconButton(
-                        onClick = {
-                            scope.launch {
-                                try {
-                                    env.api.patch("projects/${project.id}", json("starred" to !project.starred))
-                                    env.triggerRefresh()
-                                    load()
-                                } catch (e: Exception) {
-                                    env.showSnack(e.localizedMessage ?: "Couldn't update star")
-                                }
-                            }
-                        },
-                        modifier = Modifier.size(34.dp),
-                    ) {
-                        Icon(
-                            if (project.starred) Icons.Outlined.Star else Icons.Outlined.StarOutline,
-                            "Star",
-                            tint = if (project.starred) p.accent else p.muted,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-
-                    Box {
-                        IconButton(onClick = { showMoreMenu = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Outlined.MoreVert, "More actions", tint = p.ink, modifier = Modifier.size(20.dp))
-                        }
-                        DropdownMenu(showMoreMenu, { showMoreMenu = false }) {
-                            if (project.canEdit) DropdownMenuItem(
-                                text = { Text("Edit details") },
-                                leadingIcon = { Icon(Icons.Outlined.Edit, null) },
-                                onClick = { showMoreMenu = false; showEditDetails = true },
-                            )
-                            if (activeVersion != null) {
-                                DropdownMenuItem(
-                                    text = { Text("Share PDF") },
-                                    leadingIcon = { Icon(Icons.Outlined.Share, null) },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        scope.launch {
-                                            try {
-                                                val cached = env.store.offline.getPdf(activeVersion.id, activeVersion.pdfSha)
-                                                val bytes = cached?.readBytes() ?: env.api.getBytes("versions/${activeVersion.id}/pdf")
-                                                val safeName = project.title.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40) + ".pdf"
-                                                shareFileBytes(safeName, "application/pdf", bytes)
-                                            } catch (e: Exception) {
-                                                env.showSnack(e.localizedMessage ?: "No PDF available to share")
-                                            }
-                                        }
-                                    },
-                                )
-                                if (project.isOwner) DropdownMenuItem(
-                                    text = { Text("Share PDF link") },
-                                    leadingIcon = { Icon(Icons.Outlined.Link, null) },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        shareLinkUrl = null
-                                        showShareDialog = true
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Export sources (.zip)") },
-                                    leadingIcon = { Icon(Icons.Outlined.Archive, null) },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        scope.launch {
-                                            try {
-                                                val bytes = env.api.getBytes("versions/${activeVersion.id}/export", mapOf("what" to "sources"))
-                                                val safeName = project.title.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40) + "-sources.zip"
-                                                shareFileBytes(safeName, "application/zip", bytes)
-                                            } catch (e: Exception) {
-                                                env.showSnack(e.localizedMessage ?: "Export failed")
-                                            }
-                                        }
-                                    },
-                                )
-                                if (project.canEdit) DropdownMenuItem(
-                                    text = { Text("Clean rebuild") },
-                                    leadingIcon = { Icon(Icons.Outlined.Refresh, null) },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        env.startBuild(activeVersion.id, project.id, project.title, null, true)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Live Build Bar
-            if (project != null && activeVersion != null) {
-                val build = liveBuild ?: latestBuildWithProblems ?: activeVersion.lastBuild
-                val logText = build?.let { env.buildLogs[it.id] }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        when {
-                            build?.status == "queued" -> {
-                                Text("Build queued…", style = MaterialTheme.typography.labelMedium, color = p.accent)
-                            }
-                            build?.status == "running" -> {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp, color = p.accent)
-                                    Text("Building (${build.engine})…", style = MaterialTheme.typography.labelMedium, color = p.accent)
-                                }
-                                Text(
-                                    buildStep(logText),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = p.muted,
-                                )
-                            }
-                            else -> Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            ) {
-                                when {
-                                    build?.status == "failed" || build?.status == "timeout" -> Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.clickable { showProblemsSheet = true },
-                                    ) {
-                                        StatusPill(
-                                            if (build.status == "timeout") "Timed out" else "Failed · ${count(build.errors, "error")}",
-                                            p.error,
-                                        )
-                                        Text("See problems", style = MaterialTheme.typography.labelSmall, color = p.accent)
-                                    }
-                                    liveBuild?.status == "ok" && liveBuild.seconds != null ->
-                                        StatusPill("Built in ${String.format("%.1f s", liveBuild.seconds)}", p.success)
-                                    else -> PdfBadge(activeVersion.pdf)
-                                }
-                                if (build?.status == "ok" && build.warnings > 0) {
-                                    Text(
-                                        count(build.warnings, "warning"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = p.warning,
-                                        modifier = Modifier.clickable { showProblemsSheet = true },
-                                    )
-                                }
-                                if (project.status != "none") {
-                                    StatusPill(project.status.replaceFirstChar { it.uppercase() }, p.accent)
-                                }
-                                describeDeadline(project.deadline)?.let { dl ->
-                                    StatusPill(
-                                        dl.text,
-                                        when (dl.urgency) {
-                                            DeadlineUrgency.OVERDUE -> p.error
-                                            DeadlineUrgency.SOON -> p.warning
-                                            else -> p.muted
-                                        },
-                                    )
-                                }
-                                project.venue?.let { StatusPill(it, p.muted) }
-                            }
-                        }
-                    }
-
-                    if (build?.isActive == true && project.canEdit) {
-                        OutlinedButton(
-                            onClick = { env.cancelBuild(build.id) },
-                            border = BorderStroke(1.dp, p.error.copy(alpha = 0.5f)),
-                            shape = CardShape,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        ) { Text("Cancel", color = p.error) }
-                    } else if (project.canEdit) {
-                        Button(
-                            onClick = { env.startBuild(activeVersion.id, project.id, project.title, null, false) },
-                            modifier = Modifier.padding(start = 10.dp).height(36.dp),
-                            shape = CardShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                        ) {
-                            Icon(Icons.Outlined.PlayArrow, null, Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Build")
-                        }
-                    }
-                }
-            }
-        }
-
-        // Scrollable 7-tab strip
-        val selectedIdx = DocTabs.indexOfFirst { it.first == tab }.coerceAtLeast(0)
-        ScrollableTabRow(
-            selectedTabIndex = selectedIdx,
-            containerColor = p.panel,
-            contentColor = p.accent,
-            edgePadding = 8.dp,
-            divider = { HorizontalDivider(color = p.line) },
-        ) {
-            DocTabs.forEach { (key, label) ->
-                Tab(
-                    selected = tab == key,
-                    onClick = { tab = key },
-                    text = {
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (tab == key) p.accent else p.muted,
-                        )
-                    },
-                )
-            }
-        }
-
-        // Tab content
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        // The open tab. A PDF runs on under the header; the other tabs start below it.
+        Box(Modifier.fillMaxSize().padding(top = if (reading) 0.dp else headerHeight)) {
             when {
                 loading && project == null -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -411,7 +207,8 @@ fun DocumentScreen(
                             versions = versions,
                             activeVersion = activeVersion,
                             initialPage = initialPage,
-                            onSelectVersion = { activeVersionId = it.id },
+                            header = header,
+                            darkPages = darkPages,
                             onJumpToSource = { path, line ->
                                 env.openEditor(project.id, activeVersion.id, path, line)
                             },
@@ -447,6 +244,221 @@ fun DocumentScreen(
                     }
                 }
             }
+        }
+
+        // One slim bar: the title, what needs attention, build and the rest in a menu. A tap on the title shows more.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { header.height = it.height }
+                .offset { IntOffset(0, header.offset.roundToInt()) }
+                .background(p.ground),
+        ) {
+            val build = if (activeVersion == null) null else liveBuild ?: latestBuildWithProblems ?: activeVersion.lastBuild
+            val failed = build?.status == "failed" || build?.status == "timeout"
+            val deadline = describeDeadline(project?.deadline)
+            val news = when {
+                project == null || activeVersion == null -> emptyList()
+                build?.status == "queued" -> listOf("Waiting to build" to p.accent)
+                build?.status == "running" -> listOf("Building" to p.accent, buildStep(env.buildLogs[build.id]) to p.muted)
+                else -> listOfNotNull(
+                    ("Offline" to p.muted).takeIf { offlineNotice || env.offlineMode },
+                    when {
+                        build?.status == "timeout" -> "Build timed out" to p.error
+                        failed -> "Build failed, ${count(build!!.errors, "error")}" to p.error
+                        justBuilt -> "Built in ${String.format("%.1f s", liveBuild?.seconds ?: 0.0)}" to p.success
+                        activeVersion.pdf == "stale" -> "PDF is out of date" to p.warning
+                        activeVersion.pdf != "fresh" -> "No PDF yet" to p.muted
+                        else -> null
+                    },
+                    (activeVersion.label to p.muted).takeIf { activeVersion.id != project.mainVersionId },
+                    deadline?.takeIf { it.urgency != DeadlineUrgency.UPCOMING }?.let {
+                        it.text to if (it.urgency == DeadlineUrgency.OVERDUE) p.error else p.warning
+                    },
+                ).ifEmpty { listOfNotNull(project.venue?.let { it to p.muted }) }.take(2)
+            }
+
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = env.goBack, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink, modifier = Modifier.size(20.dp))
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(CardShape)
+                        .clickable(enabled = project != null, onClickLabel = if (failed) "See problems" else "Show details") {
+                            if (failed && latestBuildWithProblems != null) showProblemsSheet = true else details = !details
+                        }
+                        .padding(horizontal = 2.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = project?.title ?: "Loading…",
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 16.sp, lineHeight = 21.sp),
+                        color = p.ink,
+                        maxLines = if (details) 5 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (news.isNotEmpty() && !(details && build?.isActive != true)) Text(
+                        buildAnnotatedString {
+                            news.forEachIndexed { i, (words, color) ->
+                                if (i > 0) withStyle(SpanStyle(color = p.muted)) { append("  ·  ") }
+                                withStyle(SpanStyle(color = color)) { append(words) }
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (project != null && activeVersion != null) {
+                    if (project.canEdit) {
+                        if (build?.isActive == true) IconButton(onClick = { env.cancelBuild(build.id) }, modifier = Modifier.size(44.dp)) {
+                            CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = p.accent)
+                            Icon(Icons.Outlined.Close, "Cancel the build", tint = p.ink, modifier = Modifier.size(14.dp))
+                        } else IconButton(
+                            onClick = { env.startBuild(activeVersion.id, project.id, project.title, null, false) },
+                            modifier = Modifier.size(44.dp),
+                        ) { Icon(Icons.Outlined.PlayArrow, "Build", tint = p.accent, modifier = Modifier.size(26.dp)) }
+                    }
+                }
+                if (project != null) Box {
+                    IconButton(onClick = { showMoreMenu = true }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Outlined.MoreVert, "More actions", tint = p.ink, modifier = Modifier.size(20.dp))
+                    }
+                    DropdownMenu(showMoreMenu, { showMoreMenu = false }) {
+                        if (reading) DropdownMenuItem(
+                            text = { Text(if (darkPages) "White pages" else "Dark pages") },
+                            leadingIcon = { Icon(if (darkPages) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, null) },
+                            onClick = {
+                                showMoreMenu = false
+                                darkPages = !darkPages
+                                env.store.darkPages = darkPages
+                            },
+                        )
+                        if (reading && versions.size > 1) DropdownMenuItem(
+                            text = { Text("Read another version") },
+                            leadingIcon = { Icon(Icons.Outlined.SwapVert, null) },
+                            onClick = { showMoreMenu = false; showVersionMenu = true },
+                        )
+                        if (project.isOwner) DropdownMenuItem(
+                            text = { Text(if (project.starred) "Remove star" else "Star") },
+                            leadingIcon = { Icon(if (project.starred) Icons.Outlined.Star else Icons.Outlined.StarOutline, null) },
+                            onClick = {
+                                showMoreMenu = false
+                                scope.launch {
+                                    try {
+                                        env.api.patch("projects/${project.id}", json("starred" to !project.starred))
+                                        env.triggerRefresh()
+                                        load()
+                                    } catch (e: Exception) {
+                                        env.showSnack(e.localizedMessage ?: "Couldn't update star")
+                                    }
+                                }
+                            },
+                        )
+                        if (project.canEdit) DropdownMenuItem(
+                            text = { Text("Edit details") },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                            onClick = { showMoreMenu = false; showEditDetails = true },
+                        )
+                        if (activeVersion != null) {
+                            DropdownMenuItem(
+                                text = { Text("Share PDF") },
+                                leadingIcon = { Icon(Icons.Outlined.Share, null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    scope.launch {
+                                        try {
+                                            val cached = env.store.offline.getPdf(activeVersion.id, activeVersion.pdfSha)
+                                            val bytes = cached?.readBytes() ?: env.api.getBytes("versions/${activeVersion.id}/pdf")
+                                            val safeName = project.title.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40) + ".pdf"
+                                            shareFileBytes(safeName, "application/pdf", bytes)
+                                        } catch (e: Exception) {
+                                            env.showSnack(e.localizedMessage ?: "No PDF available to share")
+                                        }
+                                    }
+                                },
+                            )
+                            if (project.isOwner) DropdownMenuItem(
+                                text = { Text("Share PDF link") },
+                                leadingIcon = { Icon(Icons.Outlined.Link, null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    shareLinkUrl = null
+                                    showShareDialog = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Export sources (.zip)") },
+                                leadingIcon = { Icon(Icons.Outlined.Archive, null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    scope.launch {
+                                        try {
+                                            val bytes = env.api.getBytes("versions/${activeVersion.id}/export", mapOf("what" to "sources"))
+                                            val safeName = project.title.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40) + "-sources.zip"
+                                            shareFileBytes(safeName, "application/zip", bytes)
+                                        } catch (e: Exception) {
+                                            env.showSnack(e.localizedMessage ?: "Export failed")
+                                        }
+                                    }
+                                },
+                            )
+                            if (project.canEdit) DropdownMenuItem(
+                                text = { Text("Clean rebuild") },
+                                leadingIcon = { Icon(Icons.Outlined.Refresh, null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    env.startBuild(activeVersion.id, project.id, project.title, null, true)
+                                },
+                            )
+                        }
+                    }
+                    DropdownMenu(showVersionMenu, { showVersionMenu = false }) {
+                        versions.forEach { v ->
+                            DropdownMenuItem(
+                                text = { Text(if (v.pdf in listOf("fresh", "stale")) v.label else "${v.label} (no PDF)", color = if (v.id == activeVersion?.id) p.accent else p.ink) },
+                                onClick = {
+                                    showVersionMenu = false
+                                    // The other version opens at the page you are on.
+                                    activeVersion?.let { env.store.setLastReadPage(v.id, env.store.lastReadPage(it.id)) }
+                                    activeVersionId = v.id
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            AnimatedVisibility(details && project != null && activeVersion != null) {
+                if (project != null && activeVersion != null) FlowRow(
+                    Modifier.fillMaxWidth().padding(start = 46.dp, end = 12.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    PdfBadge(activeVersion.pdf)
+                    if (build != null && build.warnings > 0) StatusPill(
+                        count(build.warnings, "warning"), p.warning,
+                        Modifier.clickable { showProblemsSheet = true },
+                    )
+                    if (project.status != "none") StatusPill(project.status.replaceFirstChar { it.uppercase() }, p.accent)
+                    deadline?.let {
+                        StatusPill(
+                            it.text,
+                            when (it.urgency) {
+                                DeadlineUrgency.OVERDUE -> p.error
+                                DeadlineUrgency.SOON -> p.warning
+                                else -> p.muted
+                            },
+                        )
+                    }
+                    project.venue?.let { StatusPill(it, p.muted) }
+                    if (versions.size > 1) StatusPill(activeVersion.label, p.muted)
+                }
+            }
+
+            SlimTabs(DocTabs, tab) { tab = it }
+            HorizontalDivider(color = p.line)
         }
     }
 

@@ -4,6 +4,9 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,6 +57,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
+/** The gap beside a page. */
+private val PageSide = 4.dp
+
 /** Dark-page inversion matrix with warm ink reduction for comfortable night reading. */
 private val DarkPageMatrix = ColorMatrix(
     floatArrayOf(
@@ -70,7 +76,8 @@ fun PdfReaderPane(
     versions: List<Version>,
     activeVersion: Version,
     initialPage: Int? = null,
-    onSelectVersion: (Version) -> Unit,
+    header: SlidingHeader,
+    darkPages: Boolean,
     onJumpToSource: (path: String, line: Int) -> Unit,
 ) {
     val env = LocalEnv.current
@@ -95,11 +102,9 @@ fun PdfReaderPane(
     var noPdf by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
 
-    var darkPages by remember { mutableStateOf(env.store.darkPages) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var showJumpDialog by remember { mutableStateOf(false) }
-    var showVersionMenu by remember { mutableStateOf(false) }
     var synctexMenu by remember { mutableStateOf<Triple<Int, Float, Float>?>(null) }
     var synctexBusy by remember { mutableStateOf(false) }
 
@@ -187,6 +192,7 @@ fun PdfReaderPane(
         onDispose { holder?.close() }
     }
 
+    val headerHeight = with(LocalDensity.current) { header.height.toDp() }
     Box(modifier = Modifier.fillMaxSize().background(p.ground)) {
         when {
             loading -> {
@@ -265,11 +271,11 @@ fun PdfReaderPane(
                             }
                         },
                 ) {
-                    val baseWidthPx = with(density) { (maxWidth - 20.dp).toPx().toInt().coerceAtLeast(320) }
+                    val baseWidthPx = with(density) { (maxWidth - PageSide * 2).toPx().toInt().coerceAtLeast(320) }
                     val targetWidthPx = (baseWidthPx * renderScale).toInt()
                     val paneW = constraints.maxWidth.toFloat()
                     val paneH = constraints.maxHeight.toFloat()
-                    val side = with(density) { 10.dp.toPx() }
+                    val side = with(density) { PageSide.toPx() }
 
                     /** Where the pages are on the screen right now. */
                     fun map(): ReaderMap {
@@ -291,8 +297,8 @@ fun PdfReaderPane(
                                 translationX = pan.x,
                                 translationY = pan.y,
                             ),
-                        contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 50.dp, bottom = 76.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(start = PageSide, end = PageSide, top = headerHeight + 6.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(doc.pageCount, key = { idx -> "${activeVersion.id}-$idx" }) { idx ->
                             val (pw, ph) = doc.pageSizes[idx]
@@ -313,7 +319,11 @@ fun PdfReaderPane(
                                     .border(1.dp, p.line, CardShape)
                                     .pointerInput(doc, idx) {
                                         detectTapGestures(
-                                            onTap = { selection = null },
+                                            // A tap puts a selection away; without one it hides the header or brings it back.
+                                            onTap = {
+                                                if (selection != null) selection = null
+                                                else scope.launch { header.slide(!header.shown) }
+                                            },
                                             onDoubleTap = {
                                                 if (zoom > 1.2f) {
                                                     zoom = 1f
@@ -395,7 +405,7 @@ fun PdfReaderPane(
                         val edge = with(density) { 56.dp.toPx() }
                         while (true) {
                             withFrameNanos { }
-                            val past = (finger.y - edge).coerceAtMost(0f) + (finger.y - paneH + edge).coerceAtLeast(0f)
+                            val past = (finger.y - header.covers - edge).coerceAtMost(0f) + (finger.y - paneH + edge).coerceAtLeast(0f)
                             if (moved && past != 0f) listState.scrollBy((past * .3f).coerceIn(-36f, 36f) / zoom)
                         }
                     }
@@ -419,12 +429,12 @@ fun PdfReaderPane(
                             val lineHeight = (first.bottom - first.top) * (paneW - 2 * side) / doc.pageSizes[sel.start.page].first * zoom
                             val top = (from?.y?.minus(lineHeight) ?: 0f)
                             val bottom = (to?.y?.plus(room) ?: paneH)
-                            if (bottom < 0 || top > paneH) return@LaunchedEffect
+                            if (bottom < header.covers || top > paneH) return@LaunchedEffect
                             val oneLine = sel.pieces.size == 1 && sel.pieces[0].boxes.size == 1 && from != null && to != null
                             menu.show(
                                 area = android.graphics.Rect(
                                     (paneAt.x + if (oneLine) from!!.x.coerceIn(0f, paneW) else 0f).roundToInt(),
-                                    (paneAt.y + top.coerceAtLeast(0f)).roundToInt(),
+                                    (paneAt.y + top.coerceAtLeast(header.covers)).roundToInt(),
                                     (paneAt.x + if (oneLine) to!!.x.coerceIn(0f, paneW) else paneW).roundToInt(),
                                     (paneAt.y + bottom.coerceAtMost(paneH)).roundToInt(),
                                 ),
@@ -457,111 +467,28 @@ fun PdfReaderPane(
                     }
                 }
 
-                // Top floating reader bar: version flip + dark pages + zoom reset
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box {
-                        Row(
-                            modifier = Modifier
-                                .clip(CardShape)
-                                .background(p.panel.copy(alpha = 0.94f))
-                                .border(1.dp, p.line, CardShape)
-                                .clickable(enabled = versions.size > 1) { showVersionMenu = true }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                activeVersion.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = p.ink,
-                            )
-                            if (fromCache) {
-                                Icon(Icons.Outlined.OfflinePin, "Offline copy", tint = p.success, modifier = Modifier.size(14.dp))
-                            }
-                            if (versions.size > 1) {
-                                Icon(Icons.Outlined.SwapVert, "Switch version", tint = p.accent, modifier = Modifier.size(15.dp))
-                            }
-                        }
-                        DropdownMenu(showVersionMenu, { showVersionMenu = false }) {
-                            versions.forEach { v ->
-                                DropdownMenuItem(
-                                    text = { Text("${v.label} (${v.pdf})") },
-                                    onClick = {
-                                        showVersionMenu = false
-                                        // Preserve current page when flipping to another version
-                                        env.store.setLastReadPage(v.id, currentPage)
-                                        onSelectVersion(v)
-                                    },
-                                )
-                            }
-                        }
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (zoom > 1.05f) {
-                            SmallFloatingActionButton(
-                                onClick = { zoom = 1f; pan = Offset.Zero },
-                                containerColor = p.panel,
-                                contentColor = p.accent,
-                                shape = CardShape,
-                            ) {
-                                Text("${String.format("%.1f", zoom)}×", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                        Row(
-                            modifier = Modifier
-                                .clip(CardShape)
-                                .background(p.panel.copy(alpha = 0.94f))
-                                .border(1.dp, p.line, CardShape)
-                                .clickable {
-                                    darkPages = !darkPages
-                                    env.store.darkPages = darkPages
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                if (darkPages) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = "Toggle dark pages",
-                                tint = p.accent,
-                                modifier = Modifier.size(15.dp),
-                            )
-                            Text(
-                                if (darkPages) "White page" else "Dark page",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = p.ink,
-                            )
-                        }
+                // The page number comes up while you scroll, and leaves the page alone when you read. A tap on it jumps.
+                val scrolling = listState.isScrollInProgress
+                var pill by remember { mutableStateOf(true) }
+                LaunchedEffect(scrolling, header.shown) {
+                    pill = true
+                    if (!scrolling) {
+                        delay(1800)
+                        pill = false
                     }
                 }
-
-                // Bottom floating page pill (tap to jump to page)
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 14.dp)
-                        .clip(CardShape)
-                        .background(p.panel.copy(alpha = 0.95f))
-                        .border(1.dp, p.line, CardShape)
-                        .clickable { showJumpDialog = true }
-                        .padding(horizontal = 14.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                AnimatedVisibility(pill, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), enter = fadeIn(), exit = fadeOut()) {
                     Text(
-                        "Page ${currentPage + 1} / ${doc.pageCount}",
-                        style = MaterialTheme.typography.labelLarge,
+                        "${currentPage + 1} of ${doc.pageCount}",
+                        style = MaterialTheme.typography.labelMedium,
                         color = p.ink,
+                        modifier = Modifier
+                            .clip(CardShape)
+                            .background(p.panel.copy(alpha = 0.95f))
+                            .border(1.dp, p.line, CardShape)
+                            .clickable(onClickLabel = "Jump to a page") { showJumpDialog = true }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
-                    Text("· Jump", style = MaterialTheme.typography.labelMedium, color = p.accent)
                 }
             }
         }
