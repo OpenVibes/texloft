@@ -930,6 +930,7 @@ private fun FilesTab(project: Project, version: Version) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf("") }
     var showNewFile by remember { mutableStateOf(false) }
+    var viewerPath by rememberSaveable(version.id) { mutableStateOf<String?>(null) }
     var newFilePath by remember { mutableStateOf("") }
 
     suspend fun load() {
@@ -991,9 +992,12 @@ private fun FilesTab(project: Project, version: Version) {
                 val hasDraft = env.store.offline.drafts.get(version.id, f.path) != null
                 Panel(
                     padding = 11.dp,
-                    onClick = if (f.readable && f.state != "missing") {
-                        { env.openEditor(project.id, version.id, f.path, null) }
-                    } else null,
+                    onClick = when {
+                        f.state == "missing" -> null
+                        f.readable -> ({ env.openEditor(project.id, version.id, f.path, null) })
+                        f.viewable -> ({ viewerPath = f.path })
+                        else -> null
+                    },
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1047,6 +1051,10 @@ private fun FilesTab(project: Project, version: Version) {
                 }
             }
         }
+    }
+
+    resp?.files.orEmpty().find { it.path == viewerPath }?.let { f ->
+        FigureViewer(version.id, f, onJumpSource = null, onDismiss = { viewerPath = null })
     }
 
     if (showNewFile) {

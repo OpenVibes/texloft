@@ -2,10 +2,9 @@ package com.openvibes.texloft
 
 import android.app.Activity
 import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
-import android.graphics.pdf.PdfRenderer
-import android.os.ParcelFileDescriptor
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,15 +13,19 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,20 +36,23 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import java.io.File
-import kotlinx.coroutines.Dispatchers
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /** Dark-page inversion matrix with warm ink reduction for comfortable night reading. */
 private val DarkPageMatrix = ColorMatrix(
@@ -57,37 +63,6 @@ private val DarkPageMatrix = ColorMatrix(
         0f, 0f, 0f, 1f, 0f,
     )
 )
-
-private class PdfDocHolder(val file: File) {
-    private val pfd: ParcelFileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    private val renderer: PdfRenderer = PdfRenderer(pfd)
-    private val mutex = Mutex()
-
-    val pageCount: Int = renderer.pageCount
-    val pageSizes: List<Pair<Int, Int>> = (0 until pageCount).map { idx ->
-        renderer.openPage(idx).use { page -> page.width to page.height }
-    }
-
-    suspend fun renderPage(index: Int, targetWidthPx: Int): Bitmap? = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            if (index !in 0 until pageCount) return@withLock null
-            renderer.openPage(index).use { page ->
-                val aspect = page.height.toFloat() / page.width.coerceAtLeast(1).toFloat()
-                val w = targetWidthPx.coerceIn(240, 2600)
-                val h = (w * aspect).toInt().coerceIn(240, 3600)
-                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                bmp.eraseColor(AndroidColor.rgb(246, 243, 236)) // warm paper #F6F3EC
-                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                bmp
-            }
-        }
-    }
-
-    fun close() {
-        runCatching { renderer.close() }
-        runCatching { pfd.close() }
-    }
-}
 
 @Composable
 fun PdfReaderPane(
@@ -112,10 +87,13 @@ fun PdfReaderPane(
         }
     }
 
-    var holder by remember { mutableStateOf<PdfDocHolder?>(null) }
+    var holder by remember { mutableStateOf<PdfDoc?>(null) }
+    var holderOf by remember { mutableIntStateOf(0) }     // the version the open PDF belongs to
     var loading by remember { mutableStateOf(true) }
     var fromCache by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
+    var noPdf by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
 
     var darkPages by remember { mutableStateOf(env.store.darkPages) }
     var zoom by remember { mutableFloatStateOf(1f) }
@@ -125,59 +103,84 @@ fun PdfReaderPane(
     var synctexMenu by remember { mutableStateOf<Triple<Int, Float, Float>?>(null) }
     var synctexBusy by remember { mutableStateOf(false) }
 
-    val savedPage = remember(activeVersion.id, initialPage) {
-        (initialPage?.minus(1) ?: env.store.lastReadPage(activeVersion.id)).coerceAtLeast(0)
+    // Selected text, and the end of it a finger is moving
+    val pressOpensSource = remember { env.store.pressOpensSource }
+    var selection by remember { mutableStateOf<PdfSelection?>(null) }
+    var drag by remember { mutableStateOf<SelectionDrag?>(null) }
+    var finger by remember { mutableStateOf(Offset.Zero) }
+    var pressing by remember { mutableStateOf(false) }
+    var moved by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
+    val menu = remember(view) { SelectionMenu(view) }
+    DisposableEffect(menu) { onDispose { menu.hide() } }
+    BackHandler(selection != null) { selection = null }
+
+    // The list opens at the page read last. It is never told to scroll while the PDF is still loading:
+    // that would wait for a list that isn't on the screen yet, and the PDF would never open.
+    val firstVersion = remember { activeVersion.id }
+    val savedPage = remember(activeVersion.id) {
+        (initialPage?.minus(1)?.takeIf { activeVersion.id == firstVersion } ?: env.store.lastReadPage(activeVersion.id)).coerceAtLeast(0)
     }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = savedPage)
+    val listState = rememberSaveable(activeVersion.id, saver = LazyListState.Saver) { LazyListState(savedPage) }
 
     // Remember current page whenever user scrolls
-    val currentPage by remember {
+    val currentPage by remember(listState) {
         derivedStateOf { listState.firstVisibleItemIndex }
     }
     LaunchedEffect(currentPage, activeVersion.id) {
         env.store.setLastReadPage(activeVersion.id, currentPage)
     }
 
-    // Load PDF from offline cache or network
-    LaunchedEffect(activeVersion.id, activeVersion.pdfSha, activeVersion.pdfUrl) {
-        holder?.close()
-        holder = null
-        loading = true
-        error = ""
-        fromCache = false
-        try {
-            val cached = env.store.offline.getPdf(activeVersion.id, activeVersion.pdfSha)
-            val file = if (cached != null && activeVersion.pdfSha != null) {
-                fromCache = true
-                cached
-            } else {
-                try {
-                    val bytes = if (!activeVersion.pdfUrl.isNullOrBlank()) {
-                        env.api.getBytesAbsolute(activeVersion.pdfUrl)
-                    } else {
-                        env.api.getBytes("versions/${activeVersion.id}/pdf")
-                    }
-                    env.store.offline.putPdf(activeVersion.id, activeVersion.pdfSha, bytes, pinned = project.starred)
-                } catch (netErr: Exception) {
-                    if (cached != null) {
-                        fromCache = true
-                        cached
-                    } else {
-                        throw netErr
-                    }
-                }
-            }
-            val opened = withContext(Dispatchers.IO) { PdfDocHolder(file) }
-            holder = opened
-            val clamped = savedPage.coerceIn(0, (opened.pageCount - 1).coerceAtLeast(0))
-            if (clamped > 0) listState.scrollToItem(clamped)
-        } catch (e: ApiError) {
-            error = if (e.code == 404) "No PDF built for this version yet." else (e.localizedMessage ?: "Couldn't open PDF")
-        } catch (e: Exception) {
-            error = e.localizedMessage ?: "Couldn't open PDF"
-        } finally {
-            loading = false
+    // Open the PDF: the copy on this phone when it is the newest, else from the server. After a build the
+    // old one stays on the screen until the new one is here.
+    LaunchedEffect(activeVersion.id, activeVersion.pdfSha ?: activeVersion.pdfUrl, attempt) {
+        val id = activeVersion.id
+        val sha = activeVersion.pdfSha
+        val offline = env.store.offline
+        if (holderOf != id) {
+            holder?.close()
+            holder = null
+            selection = null
         }
+        loading = holder == null
+        error = ""
+        noPdf = false
+        suspend fun download() = PdfDoc.open(
+            offline.putPdf(
+                id, sha,
+                if (!activeVersion.pdfUrl.isNullOrBlank()) env.api.getBytesAbsolute(activeVersion.pdfUrl)
+                else env.api.getBytes("versions/$id/pdf"),
+                pinned = project.starred,
+            ),
+        )
+        try {
+            // A saved copy that can't be opened was cut short while saving: get it again.
+            val saved = offline.getPdf(id, sha)?.let { file -> attemptOrNull { PdfDoc.open(file) } }
+            var older = false
+            val opened = saved ?: try {
+                download()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val last = offline.latestPdf(id)?.takeIf { (e as? ApiError)?.code != 404 } ?: throw e
+                older = true
+                PdfDoc.open(last)
+            }
+            holder?.close()
+            holder = opened
+            holderOf = id
+            selection = null
+            fromCache = saved != null || older
+            if (older && sha != null) env.showSnack("Couldn't get the newest PDF. This is the copy saved on this phone.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            noPdf = (e as? ApiError)?.code == 404
+            val why = if (noPdf) "No PDF built for this version yet." else e.localizedMessage ?: "Couldn't open PDF"
+            if (holder == null) error = why else env.showSnack(why)
+        }
+        loading = false
     }
 
     DisposableEffect(Unit) {
@@ -199,8 +202,10 @@ fun PdfReaderPane(
                     EmptyBox(
                         title = "PDF unavailable",
                         detail = error,
-                        actionLabel = "Build now",
-                        onAction = { env.startBuild(activeVersion.id, project.id, project.title, null, false) },
+                        actionLabel = if (!noPdf) "Try again" else if (project.canEdit) "Build now" else null,
+                        onAction = {
+                            if (noPdf) env.startBuild(activeVersion.id, project.id, project.title, null, false) else attempt++
+                        },
                     )
                 }
             }
@@ -215,15 +220,25 @@ fun PdfReaderPane(
                     }
                 }
 
+                var paneAt by remember { mutableStateOf(Offset.Zero) }
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
                         .clipToBounds()
+                        .onGloballyPositioned { paneAt = it.positionInRoot() }
+                        .magnifier(
+                            sourceCenter = { if (drag != null && moved) finger else Offset.Unspecified },
+                            zoom = 1.5f,
+                            size = DpSize(150.dp, 54.dp),
+                            cornerRadius = 14.dp,
+                            elevation = 6.dp,
+                        )
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 awaitFirstDown(requireUnconsumed = false)
                                 do {
                                     val event = awaitPointerEvent()
+                                    if (drag != null) continue     // the finger is selecting, not moving the page
                                     val pointers = event.changes.count { it.pressed }
                                     if (pointers >= 2 || zoom > 1.05f) {
                                         val zoomChange = event.calculateZoom()
@@ -252,6 +267,19 @@ fun PdfReaderPane(
                 ) {
                     val baseWidthPx = with(density) { (maxWidth - 20.dp).toPx().toInt().coerceAtLeast(320) }
                     val targetWidthPx = (baseWidthPx * renderScale).toInt()
+                    val paneW = constraints.maxWidth.toFloat()
+                    val paneH = constraints.maxHeight.toFloat()
+                    val side = with(density) { 10.dp.toPx() }
+
+                    /** Where the pages are on the screen right now. */
+                    fun map(): ReaderMap {
+                        val info = listState.layoutInfo
+                        return ReaderMap(
+                            paneW, paneH, side, paneW - 2 * side, zoom, pan,
+                            info.visibleItemsInfo.map { PageSlot(it.index, (it.offset - info.viewportStartOffset).toFloat(), it.size.toFloat()) },
+                            doc.pageSizes,
+                        )
+                    }
 
                     LazyColumn(
                         state = listState,
@@ -269,11 +297,11 @@ fun PdfReaderPane(
                         items(doc.pageCount, key = { idx -> "${activeVersion.id}-$idx" }) { idx ->
                             val (pw, ph) = doc.pageSizes[idx]
                             val aspect = pw.toFloat() / ph.coerceAtLeast(1).toFloat()
-                            var bitmap by remember(activeVersion.id, idx, targetWidthPx) { mutableStateOf<Bitmap?>(null) }
-                            var boxSize by remember { mutableStateOf(IntSize.Zero) }
+                            // Zooming in keeps the page on the screen until the sharper one is drawn.
+                            var bitmap by remember(doc, idx) { mutableStateOf<Bitmap?>(null) }
 
-                            LaunchedEffect(activeVersion.id, idx, targetWidthPx) {
-                                bitmap = doc.renderPage(idx, targetWidthPx)
+                            LaunchedEffect(doc, idx, targetWidthPx) {
+                                doc.render(idx, targetWidthPx)?.let { bitmap = it }
                             }
 
                             Box(
@@ -281,11 +309,11 @@ fun PdfReaderPane(
                                     .fillMaxWidth()
                                     .aspectRatio(aspect)
                                     .clip(CardShape)
-                                    .background(if (darkPages) Color(0xFF161A1E) else p.paper)
+                                    .background(if (darkPages) Color(0xFF161A1E) else Color.White)
                                     .border(1.dp, p.line, CardShape)
-                                    .onSizeChanged { boxSize = it }
-                                    .pointerInput(idx, pw, ph, boxSize) {
+                                    .pointerInput(doc, idx) {
                                         detectTapGestures(
+                                            onTap = { selection = null },
                                             onDoubleTap = {
                                                 if (zoom > 1.2f) {
                                                     zoom = 1f
@@ -294,15 +322,40 @@ fun PdfReaderPane(
                                                     zoom = 2.2f
                                                 }
                                             },
-                                            onLongPress = { offset ->
-                                                if (boxSize.width > 0 && boxSize.height > 0) {
-                                                    val pdfX = (offset.x / boxSize.width.toFloat()) * pw.toFloat()
-                                                    val pdfY = (offset.y / boxSize.height.toFloat()) * ph.toFloat()
-                                                    synctexMenu = Triple(idx + 1, pdfX, pdfY)
-                                                }
-                                            },
+                                            onLongPress = if (pressOpensSource) { at ->
+                                                synctexMenu = Triple(idx + 1, at.x / size.width * pw, at.y / size.height * ph)
+                                            } else null,
                                         )
-                                    },
+                                    }
+                                    .then(
+                                        if (pressOpensSource) Modifier
+                                        else Modifier.pointerInput(doc, idx) {
+                                            fun place(at: Offset) = PagePoint(idx, at.x / size.width * pw, at.y / size.height * ph)
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = { at ->
+                                                    if (!doc.hasText) env.showSnack("This phone's Android can't read the text of a PDF")
+                                                    else scope.launch {
+                                                        val word = doc.word(place(at))
+                                                        selection = word
+                                                        if (word != null) {
+                                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                            if (pressing) drag = SelectionDrag(word.start, word.pieces.first())
+                                                        }
+                                                    }
+                                                    pressing = true
+                                                    moved = false
+                                                    map().toScreen(place(at))?.let { finger = it }
+                                                },
+                                                onDragEnd = { pressing = false; drag = null },
+                                                onDragCancel = { pressing = false; drag = null },
+                                                onDrag = { change, _ ->
+                                                    change.consume()
+                                                    moved = true
+                                                    map().toScreen(place(change.position))?.let { finger = it }
+                                                },
+                                            )
+                                        }
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 val bmp = bitmap
@@ -317,7 +370,89 @@ fun PdfReaderPane(
                                 } else {
                                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = p.accent)
                                 }
+                                Canvas(Modifier.fillMaxSize()) {
+                                    selection?.on(idx)?.let { drawSelection(it, pw, darkPages) }
+                                }
                             }
+                        }
+                    }
+
+                    // The selection reaches from the end that stays to the finger.
+                    val held = drag
+                    LaunchedEffect(held, doc) {
+                        held ?: return@LaunchedEffect
+                        snapshotFlow { map().toPage(finger) }.filterNotNull().collect { at ->
+                            val next = doc.stretch(held, at)
+                            if (next != null && next != selection) {
+                                selection = next
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                        }
+                    }
+                    // Near the top or the bottom of the screen the pages move along.
+                    LaunchedEffect(held) {
+                        held ?: return@LaunchedEffect
+                        val edge = with(density) { 56.dp.toPx() }
+                        while (true) {
+                            withFrameNanos { }
+                            val past = (finger.y - edge).coerceAtMost(0f) + (finger.y - paneH + edge).coerceAtLeast(0f)
+                            if (moved && past != 0f) listState.scrollBy((past * .3f).coerceIn(-36f, 36f) / zoom)
+                        }
+                    }
+
+                    selection?.let { sel ->
+                        fun corner(start: Boolean): Offset? {
+                            val piece = if (start) sel.pieces.first() else sel.pieces.last()
+                            val line = if (start) piece.boxes.first() else piece.boxes.last()
+                            return map().toScreen(PagePoint(piece.start.page, if (start) line.left else line.right, line.bottom))
+                        }
+
+                        val still = drag == null && !pressing && !listState.isScrollInProgress
+                        LaunchedEffect(sel, still, zoom, pan) {
+                            menu.hide()
+                            if (!still) return@LaunchedEffect
+                            delay(150)
+                            val room = with(density) { 30.dp.toPx() }      // the handles hang under the text
+                            val from = corner(true)
+                            val to = corner(false)
+                            val first = sel.pieces.first().boxes.first()
+                            val lineHeight = (first.bottom - first.top) * (paneW - 2 * side) / doc.pageSizes[sel.start.page].first * zoom
+                            val top = (from?.y?.minus(lineHeight) ?: 0f)
+                            val bottom = (to?.y?.plus(room) ?: paneH)
+                            if (bottom < 0 || top > paneH) return@LaunchedEffect
+                            val oneLine = sel.pieces.size == 1 && sel.pieces[0].boxes.size == 1 && from != null && to != null
+                            menu.show(
+                                area = android.graphics.Rect(
+                                    (paneAt.x + if (oneLine) from!!.x.coerceIn(0f, paneW) else 0f).roundToInt(),
+                                    (paneAt.y + top.coerceAtLeast(0f)).roundToInt(),
+                                    (paneAt.x + if (oneLine) to!!.x.coerceIn(0f, paneW) else paneW).roundToInt(),
+                                    (paneAt.y + bottom.coerceAtMost(paneH)).roundToInt(),
+                                ),
+                                text = { sel.text },
+                                onSelectAll = { scope.launch { doc.all()?.let { selection = it } } },
+                                onDone = { selection = null },
+                                onProblem = { env.showSnack(it) },
+                            )
+                        }
+                        DisposableEffect(Unit) { onDispose { menu.hide() } }
+
+                        listOf(true, false).forEach { start ->
+                            SelectionHandle(
+                                start = start,
+                                at = { corner(start) },
+                                onGrab = {
+                                    map().toScreen(if (start) sel.start else sel.stop)?.let {
+                                        finger = it
+                                        moved = false
+                                        drag = SelectionDrag(if (start) sel.stop else sel.start)
+                                    }
+                                },
+                                onMove = { by ->
+                                    moved = true
+                                    finger += by
+                                },
+                                onRelease = { drag = null },
+                            )
                         }
                     }
                 }
@@ -400,7 +535,7 @@ fun PdfReaderPane(
                                 modifier = Modifier.size(15.dp),
                             )
                             Text(
-                                if (darkPages) "Paper" else "Dark page",
+                                if (darkPages) "White page" else "Dark page",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = p.ink,
                             )
@@ -503,3 +638,13 @@ fun PdfReaderPane(
         )
     }
 }
+
+/** The result of [block], or null when it fails. Being cancelled is not a failure. */
+private suspend fun <T> attemptOrNull(block: suspend () -> T): T? =
+    try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }

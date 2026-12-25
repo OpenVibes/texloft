@@ -3,6 +3,7 @@ package com.openvibes.texloft
 import java.nio.file.Files
 import java.time.LocalDate
 import org.json.JSONObject
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -300,5 +301,69 @@ class TexloftUnitTest {
         assertEquals(null, dueSoon("2026-12-19", today))
         assertEquals(null, dueSoon("2027-02-05", today))
         assertEquals(null, dueSoon(null, today))
+    }
+
+    // ------------------------------------------------------------------ Selected PDF text
+
+    /** Lines 12 points apart, each from [left] to the given right edge. */
+    private fun lines(vararg rights: Int, left: Float = 48f) =
+        rights.mapIndexed { i, r -> TextBox(left, 100f + 12 * i, r.toFloat(), 110f + 12 * i) }
+
+    @Test
+    fun copiedLinesRunOnAndSplitWordsAreWhole() {
+        val raw = "crews\r\nworking inside harbours depend on hull inspec-\r\ntions. National tide tables"
+        assertEquals(
+            "crews working inside harbours depend on hull inspections. National tide tables",
+            flowText(raw, lines(300, 300, 190)),
+        )
+        assertEquals("one line", flowText("one line\r\n", lines(100)))
+    }
+
+    @Test
+    fun copiedTextKeepsTheBreaksThatMeanSomething() {
+        // The first paragraph ends half way across the column, so the next line starts a new one.
+        val raw = "We measure the tide\r\nin six harbours.\r\nThe second paragraph\r\ngoes on here"
+        assertEquals("We measure the tide in six harbours.\nThe second paragraph goes on here", flowText(raw, lines(300, 150, 300, 200)))
+    }
+
+    @Test
+    fun hyphenStaysWhenTheWordIsWrittenWithOneElsewhere() {
+        val boxes = lines(300, 300)
+        assertEquals("a low-cost sensor", flowText("a low-\r\ncost sensor", boxes, "Low-Cost Pressure Arrays"))
+        assertEquals("a lowcost sensor", flowText("a low-\r\ncost sensor", boxes))
+        assertEquals("pages 12-14", flowText("pages 12-\r\n14", boxes))
+    }
+
+    @Test
+    fun readerMapGoesToThePageAndBack() {
+        val sizes = listOf(612 to 792, 612 to 792)
+        val slots = listOf(PageSlot(0, -400f, 1320f), PageSlot(1, 930f, 1320f))
+        for ((zoom, pan) in listOf(1f to Offset.Zero, 2.2f to Offset(-150f, 90f))) {
+            val map = ReaderMap(1080f, 1600f, 30f, 1020f, zoom, pan, slots, sizes)
+            val at = PagePoint(1, 200f, 300f)
+            val back = map.toPage(map.toScreen(at)!!)!!
+            assertEquals(1, back.page)
+            assertEquals(at.x, back.x, .05f)
+            assertEquals(at.y, back.y, .05f)
+        }
+        val plain = ReaderMap(1080f, 1600f, 30f, 1020f, 1f, Offset.Zero, slots, sizes)
+        assertEquals(null, plain.toScreen(PagePoint(5, 0f, 0f)))
+        assertEquals(PagePoint(0, 0f, 791f), plain.toPage(Offset(0f, 921f)))      // the gap belongs to the nearer page
+    }
+
+    @Test
+    fun anOldPdfIsNeverTakenForTheNewestOne() {
+        val dir = Files.createTempDirectory("texloft-pdf").toFile()
+        try {
+            val repo = OfflineRepo(dir, 1_000_000L)
+            repo.putPdf(7, "old", byteArrayOf(1))
+            assertEquals(null, repo.getPdf(7, "new"))
+            assertEquals(1, repo.latestPdf(7)!!.readBytes()[0].toInt())
+            repo.putPdf(7, "new", byteArrayOf(2))
+            assertEquals(2, repo.getPdf(7, "new")!!.readBytes()[0].toInt())
+            assertEquals(2, repo.latestPdf(7)!!.readBytes()[0].toInt())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }

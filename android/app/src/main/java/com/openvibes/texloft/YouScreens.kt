@@ -977,6 +977,7 @@ fun SettingsScreen() {
     var theme by remember { mutableStateOf(env.themeMode) }
     var limitMb by remember { mutableStateOf(env.store.offlineLimitMb) }
     var darkPages by remember { mutableStateOf(env.store.darkPages) }
+    var pressOpensSource by remember { mutableStateOf(env.store.pressOpensSource) }
     var notifyBuilds by remember { mutableStateOf(env.store.notifyBuilds) }
     var notifyLibrary by remember { mutableStateOf(env.store.notifyLibrary) }
     var buildOnSave by remember { mutableStateOf(false) }
@@ -1015,10 +1016,27 @@ fun SettingsScreen() {
                         )
                     }
                 }
-                SettingSwitch("Dark-page mode in PDF reader", darkPages) {
+            }
+        }
+
+        item(key = "reader") {
+            Panel {
+                SectionLabel("Reading PDFs")
+                SettingSwitch("Dark pages", darkPages) {
                     darkPages = it
                     env.store.darkPages = it
                 }
+                SettingSwitch("Long press opens the LaTeX source", pressOpensSource) {
+                    pressOpensSource = it
+                    env.store.pressOpensSource = it
+                }
+                MutedText(
+                    when {
+                        pressOpensSource -> "A long press on a page goes to that line in the source. Turn this off to select text instead."
+                        PdfDoc.canReadText -> "A long press on a page selects text, to copy, share or look up."
+                        else -> "This phone's Android can't read the text of a PDF, so a long press does nothing."
+                    },
+                )
             }
         }
 

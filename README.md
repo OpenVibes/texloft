@@ -205,7 +205,7 @@ Set these in `server/.env` (see `server/.env.example`) or as environment variabl
 | Platform | How to get it | Notes |
 |---|---|---|
 | **Web app** | Served at `/app/` by your Texloft server | Vanilla ES modules, dark & paper themes, PDF + source split view, SyncTeX, offline reading of stored sources |
-| **Android** | [Texloft-android.apk](https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk) | Kotlin + Jetpack Compose (`com.openvibes.texloft`), Android 10+ (minSdk 29), dark & paper themes, PDF reader, quick source edits, builds, diffs and checks |
+| **Android** | [Texloft-android.apk](https://github.com/OpenVibes/texloft/releases/latest/download/Texloft-android.apk) | Kotlin + Jetpack Compose (`com.openvibes.texloft`), Android 10+ (minSdk 29), dark & paper themes, PDF reader with text selection, quick source edits, builds, diffs and checks |
 | **Press (Linux / macOS)** | `http://<server>:8950/press.py` | Single stdlib Python 3.9+ file; installs as a `systemd --user` unit or `launchd` LaunchAgent |
 
 ## Development

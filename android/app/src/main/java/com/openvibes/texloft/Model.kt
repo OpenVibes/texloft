@@ -638,6 +638,9 @@ data class VersionFile(
     /** Can be opened in the editor: to change it, or only to read it when it isn't yours to change. */
     val readable: Boolean get() = editable || stored && (mime.startsWith("text/") || kind in SOURCE_KINDS)
 
+    /** A picture or a PDF, which the figure viewer can show. */
+    val viewable: Boolean get() = kind == "figure" || mime.startsWith("image/") || mime == "application/pdf"
+
     companion object {
         private val SOURCE_KINDS = setOf("root", "tex", "bib", "class", "style", "bst", "listing")
 

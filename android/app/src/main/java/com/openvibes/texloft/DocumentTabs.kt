@@ -7,7 +7,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,18 +16,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,16 +45,19 @@ fun FiguresTab(project: Project, version: Version) {
     var loading by remember { mutableStateOf(true) }
     var uploading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var viewerFile by remember { mutableStateOf<VersionFile?>(null) }
+    // Kept by its path, so that turning the phone doesn't close the picture.
+    var viewerPath by rememberSaveable(version.id) { mutableStateOf<String?>(null) }
 
     suspend fun load() {
         loading = resp == null
         error = ""
         try {
             val res = env.api.get("versions/${version.id}/files")
+            env.store.offline.putJson("files:${version.id}", res, pinned = project.starred)
             resp = FilesResponse.from(res)
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "Couldn't load figures"
+            val kept = env.store.offline.getJson("files:${version.id}")
+            if (kept != null) resp = FilesResponse.from(kept) else error = e.localizedMessage ?: "Couldn't load figures"
         } finally {
             loading = false
         }
@@ -174,8 +173,8 @@ fun FiguresTab(project: Project, version: Version) {
             item(key = "uh") { SectionLabel("Used figures (${usedFigs.size})") }
             items(usedFigs.chunked(2), key = { "uf-${it.first().path}" }) { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FigureTile(pair[0], Modifier.weight(1f)) { viewerFile = pair[0] }
-                    if (pair.size > 1) FigureTile(pair[1], Modifier.weight(1f)) { viewerFile = pair[1] }
+                    FigureTile(pair[0], Modifier.weight(1f)) { viewerPath = pair[0].path }
+                    if (pair.size > 1) FigureTile(pair[1], Modifier.weight(1f)) { viewerPath = pair[1].path }
                     else Spacer(Modifier.weight(1f))
                 }
             }
@@ -186,8 +185,8 @@ fun FiguresTab(project: Project, version: Version) {
             item(key = "unh") { SectionLabel("Unused (${unusedFigs.size})") }
             items(unusedFigs.chunked(2), key = { "unf-${it.first().path}" }) { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FigureTile(pair[0], Modifier.weight(1f)) { viewerFile = pair[0] }
-                    if (pair.size > 1) FigureTile(pair[1], Modifier.weight(1f)) { viewerFile = pair[1] }
+                    FigureTile(pair[0], Modifier.weight(1f)) { viewerPath = pair[0].path }
+                    if (pair.size > 1) FigureTile(pair[1], Modifier.weight(1f)) { viewerPath = pair[1].path }
                     else Spacer(Modifier.weight(1f))
                 }
             }
@@ -240,7 +239,7 @@ fun FiguresTab(project: Project, version: Version) {
             }
         }
 
-        if (figures.isEmpty() && icons.isEmpty() && !loading) {
+        if (figures.isEmpty() && icons.isEmpty() && !loading && error.isEmpty()) {
             item(key = "empty") {
                 EmptyBox("No figures yet", if (project.canEdit) "Upload a photo from your phone or include graphics in your LaTeX source."
                     else "This document doesn't include any graphics.")
@@ -248,18 +247,17 @@ fun FiguresTab(project: Project, version: Version) {
         }
     }
 
-    // Full-screen zoomable figure viewer
-    viewerFile?.let { f ->
-        FullScreenFigureViewer(
+    figures.find { it.path == viewerPath }?.let { f ->
+        FigureViewer(
             versionId = version.id,
             file = f,
             onJumpSource = f.usedBy.firstOrNull()?.let { u ->
                 {
-                    viewerFile = null
+                    viewerPath = null
                     env.openEditor(project.id, version.id, u.path, u.line)
                 }
             },
-            onDismiss = { viewerFile = null },
+            onDismiss = { viewerPath = null },
         )
     }
 }
@@ -284,7 +282,7 @@ private fun FigureTile(file: VersionFile, modifier: Modifier, onClick: () -> Uni
                 .fillMaxWidth()
                 .aspectRatio(1.35f)
                 .clip(CardShape)
-                .background(p.paper)
+                .background(Color.White)
                 .border(1.dp, p.line, CardShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -310,75 +308,6 @@ private fun FigureTile(file: VersionFile, modifier: Modifier, onClick: () -> Uni
         )
         val dim = if (file.meta.width != null && file.meta.height != null) "${file.meta.width}×${file.meta.height}" else null
         MutedText(listOfNotNull(dim, file.size?.let(::formatBytes), file.state.takeIf { it != "used" }).joinToString(" · "), maxLines = 1)
-    }
-}
-
-@Composable
-private fun FullScreenFigureViewer(
-    versionId: Int,
-    file: VersionFile,
-    onJumpSource: (() -> Unit)?,
-    onDismiss: () -> Unit,
-) {
-    val env = LocalEnv.current
-    val p = LocalPalette.current
-    val context = LocalContext.current
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var pan by remember { mutableStateOf(Offset.Zero) }
-
-    val fullUrl = env.api.resolveUrl("/api/v1/versions/$versionId/raw?path=${android.net.Uri.encode(file.path)}")
-        ?: env.api.resolveUrl(file.thumbUrl)
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Box(modifier = Modifier.fillMaxSize().background(p.ground)) {
-            AsyncImage(
-                model = picture(context, fullUrl).build(),
-                imageLoader = env.images,
-                contentDescription = file.path,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, panChange, zoomChange, _ ->
-                            val next = (zoom * zoomChange).coerceIn(1f, 4f)
-                            zoom = next
-                            pan = if (next <= 1.02f) Offset.Zero else pan + panChange
-                        }
-                    }
-                    .graphicsLayer(
-                        scaleX = zoom,
-                        scaleY = zoom,
-                        translationX = pan.x,
-                        translationY = pan.y,
-                    ),
-            )
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .background(p.panel.copy(alpha = 0.92f))
-                    .statusBarsPadding()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "Close", tint = p.ink) }
-                Text(
-                    file.path,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = MonoFont),
-                    color = p.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (onJumpSource != null) {
-                    TextButton(onClick = onJumpSource) { Text("Source", color = p.accent) }
-                }
-            }
-        }
     }
 }
 

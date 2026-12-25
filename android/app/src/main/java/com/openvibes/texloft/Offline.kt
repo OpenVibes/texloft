@@ -293,10 +293,12 @@ class OfflineRepo(rootDir: File, maxBytes: Long) {
         return file
     }
 
-    fun getPdf(versionId: Int, sha: String?): File? {
-        if (!sha.isNullOrBlank()) {
-            cache.getFile("pdf:$versionId:$sha")?.let { return it }
-        }
+    /** The PDF with exactly this content, or null when this phone doesn't have it yet. */
+    fun getPdf(versionId: Int, sha: String?): File? =
+        if (sha.isNullOrBlank()) null else cache.getFile("pdf:$versionId:$sha")
+
+    /** The PDF saved last for this version, which can be older than the newest build. For when the server is out of reach. */
+    fun latestPdf(versionId: Int): File? {
         val latestKey = cache.getBytes("pdf_latest:$versionId")?.toString(Charsets.UTF_8) ?: return null
         return cache.getFile(latestKey)
     }

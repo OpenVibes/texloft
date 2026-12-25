@@ -42,6 +42,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean("dark_pages", false)
         set(v) { prefs.edit().putBoolean("dark_pages", v).apply() }
 
+    /** What a long press on a PDF page does: go to the LaTeX source, or (normally) select text. */
+    var pressOpensSource: Boolean
+        get() = prefs.getBoolean("press_opens_source", false)
+        set(v) { prefs.edit().putBoolean("press_opens_source", v).apply() }
+
     var notifyBuilds: Boolean
         get() = prefs.getBoolean("notify_builds", true)
         set(v) { prefs.edit().putBoolean("notify_builds", v).apply() }

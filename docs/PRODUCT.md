@@ -150,4 +150,8 @@ Flat panels, 8 px radii, hairlines. No gradients, glows, glass, pulses or colour
 A stack opens on "17 revisions": every version side by side, the main one first, then newest to oldest. On a shelf, papers for the same conference or journal stand together behind one name plate.
 The library carries no warnings: missing files, failed builds and possible duplicates wait under **Clean-up → Worth a look**, and only a deadline within two weeks is written under its document.
 The web app and the phone app open where you left them: the same section, the same shelf.
+
+On the phone, a long press on a PDF page selects text, with Android's own menu to copy, share or search it.
+Settings > Reading PDFs > "Long press opens the LaTeX source" makes it jump to the source line instead.
+Selecting needs Android 15, or 12 and newer with Google's system updates.
 The icon is three sheets rising like steps to a loft, the top one paper-white, the two below non-photo blue.
