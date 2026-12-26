@@ -27,6 +27,7 @@ from texloft_server.notify import Notifier
 
 DATA = Path(__file__).parent / "data"
 DAY = 86400
+SAVED = 1796169600                                     # 2 December 2026, just after the old libraries were saved
 NEW_FIELDS = {"created_at", "updated_at"}
 DOC = "\\documentclass{article}\n\\title{%s}\n\\begin{document}\n\\section{Start}\n%s\n\\end{document}\n"
 
@@ -54,7 +55,15 @@ class Old:
 
 
 @pytest.fixture
-def old(tmp_path: Path) -> Old:
+def back_then(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The day the old libraries were saved: what was thrown away then is still in the trash and in `changes`."""
+    ahead = time.time() - SAVED
+    real = time.time
+    monkeypatch.setattr(time, "time", lambda: real() - ahead)
+
+
+@pytest.fixture
+def old(tmp_path: Path, back_then: None) -> Old:
     return Old(tmp_path)
 
 
@@ -208,7 +217,7 @@ def test_filters_and_pages(old: Old) -> None:
     assert old.get("/changes?cursor=nope", ok=False).status_code == 422
 
 
-def test_today_follows_the_apps_zone(tmp_path: Path) -> None:
+def test_today_follows_the_apps_zone(tmp_path: Path, back_then: None) -> None:
     old = Old(tmp_path, tz="Asia/Kolkata")
     old.core.db.x("UPDATE activity SET at=1796151600 WHERE id=43")                      # 1 December, 19:00 UTC
     assert 43 not in [c["id"] for c in old.get("/changes?from=2026-12-01&to=2026-12-01")["changes"]]
