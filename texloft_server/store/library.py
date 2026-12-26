@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, Iterable
 from urllib.parse import quote
 
 from ..db import Forbidden, NotFound, iso, jload, marks
+from ..timewords import within
 from .paths import stem
 
 if TYPE_CHECKING:
@@ -118,9 +119,19 @@ class Library:
     def visible_project_ids(self) -> list[int]:
         return self.db.col("SELECT id FROM projects WHERE user_id=?", (self.uid,)) + self.shared_ids()
 
-    def computers(self) -> list[dict[str, Any]]:
-        mine = self.db.q("SELECT * FROM computers WHERE user_id=? ORDER BY id", (self.uid,))
-        lent = self.db.q("SELECT * FROM computers WHERE lent=1 AND user_id!=? ORDER BY id", (self.uid,))
+    def projects_within(self, pids: list[int], start: str | None, end: str | None, by: str = "") -> list[int]:
+        """Those of `pids` made or changed in a time range: `updated` is the newest change of a source, as the lists show it."""
+        where, args = within(start, end, by, self.core.changes.tz, "p.created_at",
+                             "COALESCE((SELECT MAX(mtime) FROM versions WHERE project_id=p.id), p.updated_at)")
+        if not where or not pids:
+            return pids
+        return self.db.col(f"SELECT p.id FROM projects p WHERE p.id IN ({marks(len(pids))}) AND {' AND '.join(where)}", [*pids, *args])
+
+    def computers(self, start: str | None = None, end: str | None = None, by: str = "") -> list[dict[str, Any]]:
+        where, args = within(start, end, by, self.core.changes.tz, updated="COALESCE(updated_at, created_at)")
+        only = " AND ".join(["", *where])
+        mine = self.db.q(f"SELECT * FROM computers WHERE user_id=?{only} ORDER BY id", (self.uid, *args))
+        lent = self.db.q(f"SELECT * FROM computers WHERE lent=1 AND user_id!=?{only} ORDER BY id", (self.uid, *args))
         return mine + lent
 
     # ------------------------------------------------------------------ links
@@ -155,7 +166,8 @@ class Library:
                "queued_at": iso(b["queued_at"]), "started_at": iso(b["started_at"]), "seconds": b["seconds"],
                "pages": b["pages"], "pdf_url": None, "pdf_sha": b["pdf_sha"], "sandboxed": bool(b["sandboxed"]),
                "errors": b["errors"], "warnings": b["warnings"], "badboxes": b["badboxes"],
-               "leftovers_removed": b["leftovers_removed"]}
+               "leftovers_removed": b["leftovers_removed"], "created_at": iso(b["queued_at"]),
+               "updated_at": iso(b["finished_at"] or b["started_at"] or b["queued_at"])}
         if b["pdf_sha"] and self.core.blobs.has(b["pdf_sha"]):
             out["pdf_url"] = self.url(f"/api/v1/builds/{b['id']}/pdf", b["pdf_sha"][:12], b["user_id"])
         if problems:
@@ -229,7 +241,8 @@ class Library:
                  "copies": [{"computer_id": c["computer_id"], "computer": (comps.get(c["computer_id"]) or {}).get("name")
                              or self.db.val("SELECT name FROM computers WHERE id=?", (c["computer_id"],)),
                              "path": c["path"], "modified_at": iso(c["edited"] or c["mtime"])} for c in copies.get(v["id"], [])],
-                 "git": _git(v), "online": self.core.hub.online(v["computer_id"]), "removed": bool(v["removed"])}
+                 "git": _git(v), "online": self.core.hub.online(v["computer_id"]), "removed": bool(v["removed"]),
+                 "created_at": iso(v["created_at"]), "updated_at": iso(v["updated_at"])}
             if p.get("engine") and p["engine"] != "auto":
                 o["engine"] = p["engine"]
             if v["role"] != "owner":
@@ -369,10 +382,11 @@ class Library:
             raise NotFound("No such project.")
         return got[0]
 
-    def suggestion_rows(self) -> list[dict[str, Any]]:
+    def suggestion_rows(self, start: str | None = None, end: str | None = None) -> list[dict[str, Any]]:
+        where, args = within(start, end, tz=self.core.changes.tz, created="s.created_at")
         rows = self.db.q("SELECT s.*, va.project_id AS pa, vb.project_id AS pb FROM suggestions s "
-                         "JOIN versions va ON va.id=s.a JOIN versions vb ON vb.id=s.b WHERE s.user_id=? ORDER BY s.score DESC",
-                         (self.uid,))
+                         "JOIN versions va ON va.id=s.a JOIN versions vb ON vb.id=s.b "
+                         f"WHERE {' AND '.join(['s.user_id=?', *where])} ORDER BY s.score DESC", (self.uid, *args))
         return [r for r in rows if r["pa"] and r["pb"] and r["pa"] != r["pb"]]
 
     def suggestion_counts(self) -> dict[int, int]:
@@ -382,8 +396,8 @@ class Library:
             out[r["pb"]] += 1
         return out
 
-    def suggestions_out(self, project_id: int | None = None) -> list[dict[str, Any]]:
-        rows = self.suggestion_rows()
+    def suggestions_out(self, project_id: int | None = None, start: str | None = None, end: str | None = None) -> list[dict[str, Any]]:
+        rows = self.suggestion_rows(start, end)
         if project_id is not None:
             rows = [r for r in rows if project_id in (r["pa"], r["pb"])]
         if not rows:
@@ -435,7 +449,7 @@ class Library:
                        "trash_bytes": tb},
             "key_prefix": self.db.val("SELECT prefix FROM tokens WHERE computer_id=? AND scope='press' ORDER BY id DESC",
                                       (c["id"],)) if mine else None,
-            "created_at": iso(c["created_at"]),
+            "created_at": iso(c["created_at"]), "updated_at": iso(c["updated_at"] or c["created_at"]),
         }
 
     def touch_project(self, pid: int | None) -> None:
@@ -454,7 +468,8 @@ def visible_files(v: dict[str, Any]) -> list[dict[str, Any]]:
 def scan_out(s: dict[str, Any]) -> dict[str, Any]:
     return {"id": s["id"], "computer_id": s["computer_id"], "trigger": s["trigger"], "status": s["status"],
             "started_at": iso(s["started_at"]), "finished_at": iso(s["finished_at"]),
-            "counts": jload(s["counts"], {}), "error": s["error"]}
+            "counts": jload(s["counts"], {}), "error": s["error"], "created_at": iso(s["started_at"]),
+            "updated_at": iso(s["finished_at"] or s["started_at"])}
 
 
 def _git(v: dict[str, Any]) -> dict[str, Any] | None:

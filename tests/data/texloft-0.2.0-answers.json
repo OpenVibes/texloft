@@ -1,0 +1,5522 @@
+{
+ "rest": {
+  "/projects": {
+   "projects": [
+    {
+     "id": 6,
+     "title": "Letters From the North",
+     "kind": "paper",
+     "kind_by": "ai",
+     "summary": "Letters From the North is a paper. A concise summary of the research question, the method used, and the principal finding.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 0,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 7,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Texloft/letters-from-the-north/main.tex",
+     "authors": [
+      "Sam"
+     ],
+     "pages": null,
+     "words": 168,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T13:01:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T13:01:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 4,
+     "title": "Kites in Winter",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Kites in Winter is a notes.",
+     "role": "editor",
+     "owner_name": "Kim",
+     "shared_with": 1,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 6,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 2,
+       "name": "Kim laptop",
+       "online": false
+      }
+     ],
+     "path": "~/Work/kite/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 109,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T11:41:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:30:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 3,
+     "title": "Bells, the Old One",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Bells of the Valley is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 0,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 4,
+     "main_pinned": false,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/bells/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 145,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-11-22T05:10:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": null,
+   "total": 5,
+   "facets": {
+    "kinds": {
+     "notes": 4,
+     "paper": 1
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 3
+    },
+    "shared": 1,
+    "hidden": 0
+   }
+  },
+  "/projects?limit=2": {
+   "projects": [
+    {
+     "id": 6,
+     "title": "Letters From the North",
+     "kind": "paper",
+     "kind_by": "ai",
+     "summary": "Letters From the North is a paper. A concise summary of the research question, the method used, and the principal finding.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 0,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 7,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Texloft/letters-from-the-north/main.tex",
+     "authors": [
+      "Sam"
+     ],
+     "pages": null,
+     "words": 168,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T13:01:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T13:01:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 4,
+     "title": "Kites in Winter",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Kites in Winter is a notes.",
+     "role": "editor",
+     "owner_name": "Kim",
+     "shared_with": 1,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 6,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 2,
+       "name": "Kim laptop",
+       "online": false
+      }
+     ],
+     "path": "~/Work/kite/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 109,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T11:41:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:30:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": "2",
+   "total": 5,
+   "facets": {
+    "kinds": {
+     "notes": 4,
+     "paper": 1
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 3
+    },
+    "shared": 1,
+    "hidden": 0
+   }
+  },
+  "/projects?limit=2&cursor=2": {
+   "projects": [
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": "4",
+   "total": 5,
+   "facets": {
+    "kinds": {
+     "notes": 4,
+     "paper": 1
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 3
+    },
+    "shared": 1,
+    "hidden": 0
+   }
+  },
+  "/projects?q=tide&sort=title": {
+   "projects": [
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": null,
+   "total": 1,
+   "facets": {
+    "kinds": {
+     "notes": 4,
+     "paper": 1
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 3
+    },
+    "shared": 1,
+    "hidden": 0
+   }
+  },
+  "/projects?shelf=1": {
+   "projects": [
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": null,
+   "total": 2,
+   "facets": {
+    "kinds": {
+     "notes": 4,
+     "paper": 1
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 3
+    },
+    "shared": 1,
+    "hidden": 0
+   }
+  },
+  "/projects/1": {
+   "project": {
+    "id": 1,
+    "title": "Moss on Stone Walls",
+    "kind": "notes",
+    "kind_by": "ai",
+    "summary": "Moss on Stone Walls is a notes.",
+    "role": "owner",
+    "owner_name": null,
+    "shared_with": 1,
+    "status": "none",
+    "deadline": "2027-01-15",
+    "venue": "Wall Letters",
+    "page_limit": null,
+    "blind": false,
+    "engine": "auto",
+    "shell_escape": false,
+    "auto_build": false,
+    "note": "",
+    "tags": [],
+    "shelf_ids": [
+     1
+    ],
+    "starred": false,
+    "hidden": false,
+    "part_of": null,
+    "main_version_id": 1,
+    "main_pinned": true,
+    "versions_count": 2,
+    "copies_count": 0,
+    "computers": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "online": false
+     }
+    ],
+    "path": "~/Papers/moss/main.tex",
+    "authors": [
+     "Sam Example"
+    ],
+    "pages": 2,
+    "words": 125,
+    "figures": 1,
+    "missing": 0,
+    "errors": 0,
+    "warnings": 0,
+    "pdf": "fresh",
+    "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+    "updated_at": "2026-12-01T06:11:00Z",
+    "built_at": "2026-12-01T06:21:00Z",
+    "created_at": "2026-12-01T05:20:00Z",
+    "suggestions": 0
+   },
+   "versions": [
+    {
+     "id": 1,
+     "project_id": 1,
+     "computer_id": 1,
+     "computer": "Studio desk",
+     "dir": "~/Papers/moss",
+     "root": "main.tex",
+     "path": "~/Papers/moss/main.tex",
+     "title": "Moss on Stone Walls",
+     "authors": [
+      "Sam Example"
+     ],
+     "label": "Current",
+     "label_by": "rule",
+     "relation": "main",
+     "ordinal": 2,
+     "document_class": "article",
+     "class_options": [],
+     "engine": "pdflatex",
+     "bib": "none",
+     "words": 125,
+     "sections": 1,
+     "figures": 1,
+     "tables": 0,
+     "equations": 0,
+     "citations": 0,
+     "pages": 2,
+     "files": 3,
+     "missing": 0,
+     "size": 1002,
+     "modified_at": "2026-12-01T06:11:00Z",
+     "pdf": "fresh",
+     "pdf_url": "/api/v1/versions/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=18a7826cded65668e269e08fdda167de",
+     "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+     "pdf_at": "2026-12-01T06:21:00Z",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "last_build": {
+      "id": 1,
+      "version_id": 1,
+      "project_id": 1,
+      "status": "ok",
+      "trigger": "button",
+      "engine": "pdflatex",
+      "requested_by": "Sam",
+      "queued_at": "2026-12-01T06:21:00Z",
+      "started_at": "2026-12-01T06:21:00Z",
+      "seconds": 0.8,
+      "pages": 2,
+      "pdf_url": "/api/v1/builds/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=ca0ce2feb39c4a9dedfda6551417f4d9",
+      "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+      "sandboxed": true,
+      "errors": 0,
+      "warnings": 0,
+      "badboxes": 0,
+      "leftovers_removed": 0
+     },
+     "change_note": "Added 50 words; cut 2.",
+     "copies": [],
+     "git": null,
+     "online": false,
+     "removed": false
+    },
+    {
+     "id": 2,
+     "project_id": 1,
+     "computer_id": 1,
+     "computer": "Studio desk",
+     "dir": "~/Papers/moss",
+     "root": "draft1.tex",
+     "path": "~/Papers/moss/draft1.tex",
+     "title": "Moss on Stone Walls",
+     "authors": [
+      "Sam Example"
+     ],
+     "label": "First draft",
+     "label_by": "you",
+     "relation": "draft",
+     "ordinal": 1,
+     "document_class": "article",
+     "class_options": [],
+     "engine": "pdflatex",
+     "bib": "none",
+     "words": 77,
+     "sections": 1,
+     "figures": 0,
+     "tables": 0,
+     "equations": 0,
+     "citations": 0,
+     "pages": null,
+     "files": 2,
+     "missing": 0,
+     "size": 694,
+     "modified_at": "2026-11-30T05:10:00Z",
+     "pdf": "missing",
+     "pdf_url": null,
+     "pdf_sha": null,
+     "pdf_at": null,
+     "cover_url": null,
+     "last_build": null,
+     "change_note": null,
+     "copies": [],
+     "git": null,
+     "online": false,
+     "removed": false
+    }
+   ],
+   "suggestions": [],
+   "shelves": [
+    {
+     "id": 1,
+     "name": "Winter papers",
+     "color": "#9ADCF0",
+     "projects": 2,
+     "covers": [
+      "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43"
+     ]
+    }
+   ],
+   "shares": [
+    {
+     "user_id": 2,
+     "name": "Kim",
+     "email": "kim@example.com",
+     "role": "viewer"
+    }
+   ]
+  },
+  "/projects/2": {
+   "project": {
+    "id": 2,
+    "title": "A Tide Gauge, Renamed",
+    "kind": "notes",
+    "kind_by": "ai",
+    "summary": "A Tide Gauge for Small Harbours is a notes.",
+    "role": "owner",
+    "owner_name": null,
+    "shared_with": 1,
+    "status": "submitted",
+    "deadline": null,
+    "venue": null,
+    "page_limit": null,
+    "blind": false,
+    "engine": "auto",
+    "shell_escape": false,
+    "auto_build": false,
+    "note": "",
+    "tags": [
+     "water"
+    ],
+    "shelf_ids": [
+     1
+    ],
+    "starred": false,
+    "hidden": false,
+    "part_of": null,
+    "main_version_id": 3,
+    "main_pinned": false,
+    "versions_count": 1,
+    "copies_count": 0,
+    "computers": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "online": false
+     }
+    ],
+    "path": "~/Papers/tide/main.tex",
+    "authors": [
+     "Sam Example"
+    ],
+    "pages": 2,
+    "words": 146,
+    "figures": 0,
+    "missing": 0,
+    "errors": 0,
+    "warnings": 0,
+    "pdf": "stale",
+    "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+    "updated_at": "2026-12-01T11:21:00Z",
+    "built_at": "2026-12-01T06:41:00Z",
+    "created_at": "2026-12-01T05:20:00Z",
+    "suggestions": 0
+   },
+   "versions": [
+    {
+     "id": 3,
+     "project_id": 2,
+     "computer_id": 1,
+     "computer": "Studio desk",
+     "dir": "~/Papers/tide",
+     "root": "main.tex",
+     "path": "~/Papers/tide/main.tex",
+     "title": "A Tide Gauge for Small Harbours",
+     "authors": [
+      "Sam Example"
+     ],
+     "label": "Current",
+     "label_by": "rule",
+     "relation": "main",
+     "ordinal": 1,
+     "document_class": "article",
+     "class_options": [],
+     "engine": "pdflatex",
+     "bib": "none",
+     "words": 146,
+     "sections": 1,
+     "figures": 0,
+     "tables": 0,
+     "equations": 0,
+     "citations": 0,
+     "pages": 2,
+     "files": 1,
+     "missing": 0,
+     "size": 979,
+     "modified_at": "2026-12-01T11:21:00Z",
+     "pdf": "stale",
+     "pdf_url": "/api/v1/versions/3/pdf?v=1262ca868b12&exp=1796342400&sig=4482811675258038eaa1463979af1bf5",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "pdf_at": "2026-12-01T06:41:00Z",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "last_build": {
+      "id": 3,
+      "version_id": 3,
+      "project_id": 2,
+      "status": "ok",
+      "trigger": "button",
+      "engine": "pdflatex",
+      "requested_by": "Sam",
+      "queued_at": "2026-12-01T06:41:00Z",
+      "started_at": "2026-12-01T06:41:00Z",
+      "seconds": 0.8,
+      "pages": 2,
+      "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+      "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+      "sandboxed": true,
+      "errors": 0,
+      "warnings": 0,
+      "badboxes": 0,
+      "leftovers_removed": 0
+     },
+     "change_note": null,
+     "copies": [],
+     "git": null,
+     "online": false,
+     "removed": false
+    }
+   ],
+   "suggestions": [],
+   "shelves": [
+    {
+     "id": 1,
+     "name": "Winter papers",
+     "color": "#9ADCF0",
+     "projects": 2,
+     "covers": [
+      "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43"
+     ]
+    }
+   ],
+   "shares": [
+    {
+     "user_id": 2,
+     "name": "Kim",
+     "email": "kim@example.com",
+     "role": "editor"
+    }
+   ]
+  },
+  "/suggestions": {
+   "suggestions": []
+  },
+  "/shelves": {
+   "shelves": [
+    {
+     "id": 1,
+     "name": "Winter papers",
+     "color": "#9ADCF0",
+     "projects": 2,
+     "covers": [
+      "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43"
+     ]
+    }
+   ]
+  },
+  "/home": {
+   "counts": {
+    "projects": 5,
+    "versions": 7,
+    "copies": 0,
+    "computers_online": 0,
+    "computers": 1,
+    "missing": 0,
+    "stale_pdfs": 1,
+    "leftovers": 3,
+    "leftover_bytes": 300,
+    "suggestions": 0
+   },
+   "recent": [
+    {
+     "id": 6,
+     "title": "Letters From the North",
+     "kind": "paper",
+     "kind_by": "ai",
+     "summary": "Letters From the North is a paper. A concise summary of the research question, the method used, and the principal finding.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 0,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 7,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Texloft/letters-from-the-north/main.tex",
+     "authors": [
+      "Sam"
+     ],
+     "pages": null,
+     "words": 168,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T13:01:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T13:01:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 4,
+     "title": "Kites in Winter",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Kites in Winter is a notes.",
+     "role": "editor",
+     "owner_name": "Kim",
+     "shared_with": 1,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 6,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 2,
+       "name": "Kim laptop",
+       "online": false
+      }
+     ],
+     "path": "~/Work/kite/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 109,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T11:41:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:30:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 3,
+     "title": "Bells, the Old One",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Bells of the Valley is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 0,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 4,
+     "main_pinned": false,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/bells/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 145,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-11-22T05:10:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "deadlines": [
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "attention": [
+    {
+     "kind": "stale",
+     "text": "1 PDF older than sources",
+     "project_id": null,
+     "computer_id": null,
+     "count": 1
+    },
+    {
+     "kind": "leftovers",
+     "text": "3 leftover files can be cleaned",
+     "project_id": null,
+     "computer_id": null,
+     "count": 3
+    },
+    {
+     "kind": "offline",
+     "text": "Studio desk is offline",
+     "project_id": null,
+     "computer_id": 1,
+     "count": 1
+    }
+   ],
+   "building": [],
+   "last_scan": {
+    "id": 1,
+    "computer_id": 1,
+    "trigger": "button",
+    "status": "done",
+    "started_at": "2026-12-01T05:20:00Z",
+    "finished_at": "2026-12-01T05:20:00Z",
+    "counts": {
+     "folders": 5,
+     "tex_files": 5,
+     "versions": 5,
+     "added": 5,
+     "changed": 0,
+     "files": 8,
+     "removed": 0
+    },
+    "error": null
+   }
+  },
+  "/search?q=tide": {
+   "projects": [
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "hits": [
+    {
+     "project_id": 2,
+     "project": "A Tide Gauge, Renamed",
+     "version_id": 3,
+     "path": "main.tex",
+     "line": 2,
+     "text": "\\title{A Tide Gauge for Small Harbours}",
+     "marks": [
+      [
+       9,
+       13
+      ]
+     ]
+    },
+    {
+     "project_id": 2,
+     "project": "A Tide Gauge, Renamed",
+     "version_id": 3,
+     "path": "main.tex",
+     "line": 7,
+     "text": "The tide moves small boats and gauges measure water levels in the harbour. The tide moves boats and gauges measure water levels in the harbour. The tide moves boats and gauges measure water levels in the harbour. The tide moves boats and ga",
+     "marks": [
+      [
+       4,
+       8
+      ],
+      [
+       79,
+       83
+      ],
+      [
+       148,
+       152
+      ],
+      [
+       217,
+       221
+      ]
+     ]
+    }
+   ],
+   "total": 2
+  },
+  "/search?q=moss&project_id=1": {
+   "projects": [
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "hits": [
+    {
+     "project_id": 1,
+     "project": "Moss on Stone Walls",
+     "version_id": 1,
+     "path": "main.tex",
+     "line": 2,
+     "text": "\\title{Moss on Stone Walls}",
+     "marks": [
+      [
+       7,
+       11
+      ]
+     ]
+    },
+    {
+     "project_id": 1,
+     "project": "Moss on Stone Walls",
+     "version_id": 1,
+     "path": "main.tex",
+     "line": 7,
+     "text": "Moss on stone walls grows very slowly and keeps the cold rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone wall",
+     "marks": [
+      [
+       0,
+       4
+      ],
+      [
+       63,
+       67
+      ],
+      [
+       116,
+       120
+      ],
+      [
+       169,
+       173
+      ],
+      [
+       222,
+       226
+      ]
+     ]
+    },
+    {
+     "project_id": 1,
+     "project": "Moss on Stone Walls",
+     "version_id": 2,
+     "path": "draft1.tex",
+     "line": 2,
+     "text": "\\title{Moss on Stone Walls}",
+     "marks": [
+      [
+       7,
+       11
+      ]
+     ]
+    },
+    {
+     "project_id": 1,
+     "project": "Moss on Stone Walls",
+     "version_id": 2,
+     "path": "draft1.tex",
+     "line": 7,
+     "text": "Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows slowly and keeps the rain. Moss on stone walls grows sl",
+     "marks": [
+      [
+       0,
+       4
+      ],
+      [
+       53,
+       57
+      ],
+      [
+       106,
+       110
+      ],
+      [
+       159,
+       163
+      ],
+      [
+       212,
+       216
+      ]
+     ]
+    }
+   ],
+   "total": 4
+  },
+  "/computers": {
+   "computers": [
+    {
+     "id": 1,
+     "name": "Studio desk",
+     "os": "linux",
+     "mine": true,
+     "owner": null,
+     "roots": [
+      "~"
+     ],
+     "ignore": [],
+     "enabled": true,
+     "online": false,
+     "last_seen": "2026-12-01T14:41:01Z",
+     "press_version": "0.1.0-test",
+     "tex": {
+      "engines": [
+       "pdflatex",
+       "xelatex",
+       "lualatex"
+      ],
+      "latexmk": true,
+      "biber": true,
+      "synctex": true,
+      "latexdiff": true,
+      "distribution": "TeX Live 2025",
+      "sandbox": true
+     },
+     "auto_scan_hours": 6.0,
+     "watch": true,
+     "auto_clean": "off",
+     "pdf_beside": true,
+     "lent": false,
+     "scanning": false,
+     "last_scan": {
+      "id": 1,
+      "computer_id": 1,
+      "trigger": "button",
+      "status": "done",
+      "started_at": "2026-12-01T05:20:00Z",
+      "finished_at": "2026-12-01T05:20:00Z",
+      "counts": {
+       "folders": 5,
+       "tex_files": 5,
+       "versions": 5,
+       "added": 5,
+       "changed": 0,
+       "files": 8,
+       "removed": 0
+      },
+      "error": null
+     },
+     "counts": {
+      "projects": 4,
+      "versions": 6,
+      "files": 10,
+      "leftovers": 3,
+      "leftover_bytes": 300,
+      "trash_bytes": 7
+     },
+     "key_prefix": "txk_4v6r",
+     "created_at": "2026-12-01T05:00:00Z"
+    }
+   ]
+  },
+  "/scans": {
+   "scans": [
+    {
+     "id": 1,
+     "computer_id": 1,
+     "trigger": "button",
+     "status": "done",
+     "started_at": "2026-12-01T05:20:00Z",
+     "finished_at": "2026-12-01T05:20:00Z",
+     "counts": {
+      "folders": 5,
+      "tex_files": 5,
+      "versions": 5,
+      "added": 5,
+      "changed": 0,
+      "files": 8,
+      "removed": 0
+     },
+     "error": null
+    }
+   ]
+  },
+  "/scans?limit=1": {
+   "scans": [
+    {
+     "id": 1,
+     "computer_id": 1,
+     "trigger": "button",
+     "status": "done",
+     "started_at": "2026-12-01T05:20:00Z",
+     "finished_at": "2026-12-01T05:20:00Z",
+     "counts": {
+      "folders": 5,
+      "tex_files": 5,
+      "versions": 5,
+      "added": 5,
+      "changed": 0,
+      "files": 8,
+      "removed": 0
+     },
+     "error": null
+    }
+   ]
+  },
+  "/versions/1": {
+   "version": {
+    "id": 1,
+    "project_id": 1,
+    "computer_id": 1,
+    "computer": "Studio desk",
+    "dir": "~/Papers/moss",
+    "root": "main.tex",
+    "path": "~/Papers/moss/main.tex",
+    "title": "Moss on Stone Walls",
+    "authors": [
+     "Sam Example"
+    ],
+    "label": "Current",
+    "label_by": "rule",
+    "relation": "main",
+    "ordinal": 2,
+    "document_class": "article",
+    "class_options": [],
+    "engine": "pdflatex",
+    "bib": "none",
+    "words": 125,
+    "sections": 1,
+    "figures": 1,
+    "tables": 0,
+    "equations": 0,
+    "citations": 0,
+    "pages": 2,
+    "files": 3,
+    "missing": 0,
+    "size": 1002,
+    "modified_at": "2026-12-01T06:11:00Z",
+    "pdf": "fresh",
+    "pdf_url": "/api/v1/versions/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=18a7826cded65668e269e08fdda167de",
+    "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+    "pdf_at": "2026-12-01T06:21:00Z",
+    "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+    "last_build": {
+     "id": 1,
+     "version_id": 1,
+     "project_id": 1,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:21:00Z",
+     "started_at": "2026-12-01T06:21:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=ca0ce2feb39c4a9dedfda6551417f4d9",
+     "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    },
+    "change_note": "Added 50 words; cut 2.",
+    "copies": [],
+    "git": null,
+    "online": false,
+    "removed": false,
+    "outline": [
+     {
+      "level": 2,
+      "title": "Beginning",
+      "path": "main.tex",
+      "line": 6,
+      "number": "1"
+     }
+    ],
+    "abstract": null,
+    "packages": [],
+    "macros": 0,
+    "todos": []
+   }
+  },
+  "/versions/1/files": {
+   "files": [
+    {
+     "path": "main.tex",
+     "kind": "root",
+     "size": 827,
+     "sha": "8761cfb948e6f1018190cf1c5245e1507ee13350d29af63173949bec7a04b88c",
+     "modified_at": "2026-12-01T06:11:00Z",
+     "mime": "text/x-tex",
+     "state": "used",
+     "editable": true,
+     "stored": true,
+     "used_by": [],
+     "meta": {},
+     "thumb_url": null,
+     "found": []
+    },
+    {
+     "path": "../notes.tex",
+     "kind": "tex",
+     "size": 14,
+     "sha": "b05a2881a87272be74e55b3090762156acc86920a5e45fc58dab46eaaccf9330",
+     "modified_at": "2026-12-01T05:10:00Z",
+     "mime": "text/x-tex",
+     "state": "used",
+     "editable": true,
+     "stored": true,
+     "used_by": [
+      {
+       "path": "main.tex",
+       "line": 9,
+       "command": "\\input"
+      }
+     ],
+     "meta": {},
+     "thumb_url": null,
+     "found": []
+    },
+    {
+     "path": "wall.png",
+     "kind": "figure",
+     "size": 161,
+     "sha": "3530cfa07a2f8f9124bc528e7daaff1aec83e66c87ef42202546c2322651896d",
+     "modified_at": "2026-12-01T05:10:00Z",
+     "mime": "image/png",
+     "state": "used",
+     "editable": false,
+     "stored": false,
+     "used_by": [
+      {
+       "path": "main.tex",
+       "line": 8,
+       "command": "\\includegraphics"
+      }
+     ],
+     "meta": {},
+     "thumb_url": "/api/v1/versions/1/thumb?path=wall.png&v=3530cfa07a2f&exp=1796342400&sig=552b475f888290b7f44c6ef73008c11f",
+     "found": []
+    }
+   ],
+   "icons": [],
+   "totals": {
+    "used": 3,
+    "missing": 0,
+    "unresolved": 0,
+    "unused": 0,
+    "bytes": 1002
+   }
+  },
+  "/projects/1/links": {
+   "links": [
+    {
+     "id": 1,
+     "version_id": 1,
+     "created_at": "2026-12-01T12:11:00Z",
+     "expires_at": "2026-12-31T12:11:00Z",
+     "opens": 0
+    }
+   ]
+  },
+  "/builds": {
+   "builds": [
+    {
+     "id": 3,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:41:00Z",
+     "started_at": "2026-12-01T06:41:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    },
+    {
+     "id": 2,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "failed",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Desk agent",
+     "queued_at": "2026-12-01T06:31:00Z",
+     "started_at": "2026-12-01T06:31:00Z",
+     "seconds": 0.4,
+     "pages": null,
+     "pdf_url": null,
+     "pdf_sha": null,
+     "sandboxed": true,
+     "errors": 2,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    },
+    {
+     "id": 1,
+     "version_id": 1,
+     "project_id": 1,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:21:00Z",
+     "started_at": "2026-12-01T06:21:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=ca0ce2feb39c4a9dedfda6551417f4d9",
+     "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    }
+   ]
+  },
+  "/builds?project_id=2&limit=1": {
+   "builds": [
+    {
+     "id": 3,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:41:00Z",
+     "started_at": "2026-12-01T06:41:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    }
+   ]
+  },
+  "/builds?version_id=1": {
+   "builds": [
+    {
+     "id": 1,
+     "version_id": 1,
+     "project_id": 1,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:21:00Z",
+     "started_at": "2026-12-01T06:21:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=ca0ce2feb39c4a9dedfda6551417f4d9",
+     "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    }
+   ]
+  },
+  "/builds/2": {
+   "build": {
+    "id": 2,
+    "version_id": 3,
+    "project_id": 2,
+    "status": "failed",
+    "trigger": "button",
+    "engine": "pdflatex",
+    "requested_by": "Desk agent",
+    "queued_at": "2026-12-01T06:31:00Z",
+    "started_at": "2026-12-01T06:31:00Z",
+    "seconds": 0.4,
+    "pages": null,
+    "pdf_url": null,
+    "pdf_sha": null,
+    "sandboxed": true,
+    "errors": 2,
+    "warnings": 0,
+    "badboxes": 0,
+    "leftovers_removed": 0,
+    "problems": [
+     {
+      "level": "error",
+      "path": "main.tex",
+      "line": 5,
+      "message": "Undefined control sequence.",
+      "hint": "A command isn't defined: check its spelling, or load the package that provides it.",
+      "excerpt": "\\tetxbf {oops}",
+      "package": null,
+      "over_pt": null,
+      "i": 0
+     },
+     {
+      "level": "error",
+      "path": "main.tex",
+      "line": null,
+      "message": "==> Fatal error occurred, no output PDF file produced!",
+      "hint": null,
+      "excerpt": null,
+      "package": null,
+      "over_pt": null,
+      "i": 1
+     }
+    ]
+   }
+  },
+  "/projects/1/timeline": {
+   "moments": [
+    {
+     "key": "v1",
+     "type": "version",
+     "at": "2026-12-01T06:11:00Z",
+     "title": "Current",
+     "detail": "Added 50 words; cut 2.",
+     "version_id": 1,
+     "by": null,
+     "sha": "6780bc65c3fe4e197bb2d85544abbbd5e7805ea020632ae4dd263594e134b20d",
+     "main": true,
+     "restorable": false,
+     "words": 125,
+     "added": null,
+     "removed": null
+    },
+    {
+     "key": "s3",
+     "type": "state",
+     "at": "2026-12-01T06:11:00Z",
+     "title": "Edited",
+     "detail": "Better heading",
+     "version_id": 1,
+     "by": "Desk agent",
+     "sha": null,
+     "main": true,
+     "restorable": true,
+     "words": 125,
+     "added": 1,
+     "removed": 1
+    },
+    {
+     "key": "s2",
+     "type": "state",
+     "at": "2026-12-01T06:01:00Z",
+     "title": "Edited",
+     "detail": null,
+     "version_id": 1,
+     "by": "Sam",
+     "sha": null,
+     "main": true,
+     "restorable": true,
+     "words": 125,
+     "added": 2,
+     "removed": 0
+    },
+    {
+     "key": "s1",
+     "type": "state",
+     "at": "2026-12-01T06:00:00Z",
+     "title": "Before editing here",
+     "detail": "As it was on the computer",
+     "version_id": 1,
+     "by": "press",
+     "sha": null,
+     "main": true,
+     "restorable": true,
+     "words": 123,
+     "added": null,
+     "removed": null
+    },
+    {
+     "key": "v2",
+     "type": "version",
+     "at": "2026-11-30T05:10:00Z",
+     "title": "First draft",
+     "detail": null,
+     "version_id": 2,
+     "by": null,
+     "sha": "83ed65bed8f5d95bb9ccfa60bf805b4dc29e0cf1865a28d7e6be490edff296d1",
+     "main": false,
+     "restorable": true,
+     "words": 77,
+     "added": null,
+     "removed": null
+    }
+   ]
+  },
+  "/projects/1/timeline?limit=2": {
+   "moments": [
+    {
+     "key": "v1",
+     "type": "version",
+     "at": "2026-12-01T06:11:00Z",
+     "title": "Current",
+     "detail": "Added 50 words; cut 2.",
+     "version_id": 1,
+     "by": null,
+     "sha": "6780bc65c3fe4e197bb2d85544abbbd5e7805ea020632ae4dd263594e134b20d",
+     "main": true,
+     "restorable": false,
+     "words": 125,
+     "added": null,
+     "removed": null
+    },
+    {
+     "key": "s3",
+     "type": "state",
+     "at": "2026-12-01T06:11:00Z",
+     "title": "Edited",
+     "detail": "Better heading",
+     "version_id": 1,
+     "by": "Desk agent",
+     "sha": null,
+     "main": true,
+     "restorable": true,
+     "words": 125,
+     "added": 1,
+     "removed": 1
+    }
+   ]
+  },
+  "/leftovers": {
+   "items": [
+    {
+     "path": "~/Papers/moss/main.aux",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "aux",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    },
+    {
+     "path": "~/Papers/moss/main.log",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "log",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    },
+    {
+     "path": "~/Papers/moss/main.out",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "out",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    }
+   ],
+   "totals": {
+    "files": 3,
+    "bytes": 300,
+    "by_ext": {
+     "aux": {
+      "files": 1,
+      "bytes": 100
+     },
+     "log": {
+      "files": 1,
+      "bytes": 100
+     },
+     "out": {
+      "files": 1,
+      "bytes": 100
+     }
+    },
+    "by_computer": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "files": 3,
+      "bytes": 300,
+      "online": false
+     }
+    ]
+   }
+  },
+  "/leftovers?project_id=1": {
+   "items": [
+    {
+     "path": "~/Papers/moss/main.aux",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "aux",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    },
+    {
+     "path": "~/Papers/moss/main.log",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "log",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    },
+    {
+     "path": "~/Papers/moss/main.out",
+     "size": 100,
+     "modified_at": "2026-12-01T05:10:00Z",
+     "ext": "out",
+     "stem": "main",
+     "computer_id": 1,
+     "project_id": 1
+    }
+   ],
+   "totals": {
+    "files": 3,
+    "bytes": 300,
+    "by_ext": {
+     "aux": {
+      "files": 1,
+      "bytes": 100
+     },
+     "log": {
+      "files": 1,
+      "bytes": 100
+     },
+     "out": {
+      "files": 1,
+      "bytes": 100
+     }
+    },
+    "by_computer": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "files": 3,
+      "bytes": 300,
+      "online": false
+     }
+    ]
+   }
+  },
+  "/trash": {
+   "entries": [
+    {
+     "id": 4,
+     "computer_id": 1,
+     "computer": "Studio desk",
+     "at": "2026-12-01T09:51:00Z",
+     "files": 1,
+     "bytes": 7,
+     "reason": "button",
+     "why": "Leftovers, cleaned by hand",
+     "paths": [
+      "~/Papers/tide/main.aux"
+     ],
+     "expires_at": "2026-12-31T09:51:00Z",
+     "project_id": 2,
+     "kind": "leftovers"
+    }
+   ],
+   "bytes": 7
+  },
+  "/activity": {
+   "activity": [
+    {
+     "id": 43,
+     "at": "2026-12-01T14:41:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.delete",
+     "label": "Removed a computer",
+     "target": "Spare box",
+     "project_id": null,
+     "detail": {
+      "versions": 1
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 42,
+     "at": "2026-12-01T14:31:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.key",
+     "label": "Made a new computer key",
+     "target": "Studio desk",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 41,
+     "at": "2026-12-01T14:01:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.add",
+     "label": "Added a computer",
+     "target": "Spare box",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 40,
+     "at": "2026-12-01T13:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Merged documents",
+     "project_id": 2,
+     "detail": {
+      "undid": 39,
+      "result": {
+       "projects": [
+        2,
+        6
+       ]
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 39,
+     "at": "2026-12-01T13:31:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "project.merge",
+     "label": "Merged documents",
+     "target": "2 projects into A Tide Gauge, Renamed",
+     "project_id": 2,
+     "detail": {
+      "projects": [
+       2,
+       6
+      ]
+     },
+     "can_undo": false,
+     "undone": true
+    },
+    {
+     "id": 38,
+     "at": "2026-12-01T13:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.main",
+     "label": "Chose the main version",
+     "target": "Moss on Stone Walls: Current",
+     "project_id": 1,
+     "detail": {
+      "version_id": 1
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 37,
+     "at": "2026-12-01T13:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "version.update",
+     "label": "Renamed a version",
+     "target": "Draft1",
+     "project_id": 1,
+     "detail": {
+      "version_id": 2,
+      "label": "First draft"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 36,
+     "at": "2026-12-01T13:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.create",
+     "label": "Created a document",
+     "target": "Letters From the North",
+     "project_id": 6,
+     "detail": {
+      "path": "~/Texloft/letters-from-the-north/main.tex",
+      "files": 2
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 35,
+     "at": "2026-12-01T12:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.merge",
+     "label": "Merged documents",
+     "target": "2 projects into Bells of the Valley",
+     "project_id": 3,
+     "detail": {
+      "projects": [
+       3,
+       5
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 34,
+     "at": "2026-12-01T12:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.split",
+     "label": "Split off a version",
+     "target": "Bells, the Old One from Bells of the Valley",
+     "project_id": 3,
+     "detail": {
+      "new_project_id": 5,
+      "versions": [
+       5
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 33,
+     "at": "2026-12-01T12:31:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "link.delete",
+     "label": "Revoked a PDF link",
+     "target": "link 2",
+     "project_id": 1,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 32,
+     "at": "2026-12-01T12:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "link.create",
+     "label": "Made a PDF link",
+     "target": "Current",
+     "project_id": 1,
+     "detail": {
+      "days": 5
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 31,
+     "at": "2026-12-01T12:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "link.create",
+     "label": "Made a PDF link",
+     "target": "Current",
+     "project_id": 1,
+     "detail": {
+      "days": 30
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 30,
+     "at": "2026-12-01T12:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.unshare",
+     "label": "Stopped sharing",
+     "target": "Bells of the Valley",
+     "project_id": 3,
+     "detail": {
+      "user_id": 2
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 29,
+     "at": "2026-12-01T11:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.share",
+     "label": "Shared a document",
+     "target": "Bells of the Valley with kim@example.com",
+     "project_id": 3,
+     "detail": {
+      "role": "viewer"
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 27,
+     "at": "2026-12-01T11:31:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 4,
+     "detail": {
+      "version_id": 6,
+      "path": "main.tex",
+      "state": "s8",
+      "added": 1,
+      "removed": 1
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 26,
+     "at": "2026-12-01T11:21:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "main.tex",
+      "state": "s6",
+      "added": 1,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 24,
+     "at": "2026-12-01T11:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.share",
+     "label": "Shared a document",
+     "target": "A Tide Gauge, Renamed with kim@example.com",
+     "project_id": 2,
+     "detail": {
+      "role": "editor"
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 23,
+     "at": "2026-12-01T10:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.share",
+     "label": "Shared a document",
+     "target": "Moss on Stone Walls with kim@example.com",
+     "project_id": 1,
+     "detail": {
+      "role": "viewer"
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 22,
+     "at": "2026-12-01T10:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "shelf.delete",
+     "label": "Deleted a shelf",
+     "target": "Old things",
+     "project_id": null,
+     "detail": {
+      "projects": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 21,
+     "at": "2026-12-01T10:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "shelf.create",
+     "label": "Added a shelf",
+     "target": "Old things",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 20,
+     "at": "2026-12-01T10:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "shelf.create",
+     "label": "Added a shelf",
+     "target": "Winter",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 19,
+     "at": "2026-12-01T09:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "clean",
+     "label": "Cleaned up",
+     "target": "1 leftover",
+     "project_id": 2,
+     "detail": {
+      "files": 1,
+      "bytes": 7
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 18,
+     "at": "2026-12-01T09:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Cleaned up",
+     "project_id": 1,
+     "detail": {
+      "undid": 17,
+      "result": {
+       "restored": 3,
+       "skipped": []
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 17,
+     "at": "2026-12-01T09:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "clean",
+     "label": "Cleaned up",
+     "target": "3 leftovers",
+     "project_id": 1,
+     "detail": {
+      "files": 3,
+      "bytes": 21
+     },
+     "can_undo": false,
+     "undone": true
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T09:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "trash.purge",
+     "label": "Emptied from the trash",
+     "target": "1 file",
+     "project_id": 2,
+     "detail": {
+      "bytes": 16
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T08:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "file.delete",
+     "label": "Deleted a file",
+     "target": "new.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "new.tex"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 14,
+     "at": "2026-12-01T08:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "trash.restore",
+     "label": "Restored from the trash",
+     "target": "1 file",
+     "project_id": 2,
+     "detail": {
+      "trash_id": 1
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 13,
+     "at": "2026-12-01T08:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.delete",
+     "label": "Deleted a file",
+     "target": "gauge.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "gauge.png"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 12,
+     "at": "2026-12-01T08:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.move",
+     "label": "Moved a file",
+     "target": "fig.png → gauge.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "fig.png",
+      "to": "gauge.png"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 11,
+     "at": "2026-12-01T08:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.upload",
+     "label": "Uploaded a file",
+     "target": "fig.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "fig.png",
+      "size": 158
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 10,
+     "at": "2026-12-01T07:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.create",
+     "label": "Added a file",
+     "target": "new.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "new.tex",
+      "state": "s5",
+      "added": 3,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 9,
+     "at": "2026-12-01T07:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Changed details",
+     "project_id": 3,
+     "detail": {
+      "undid": 8,
+      "result": {
+       "project_id": 3
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 8,
+     "at": "2026-12-01T07:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "Bells of the Valley",
+     "project_id": 3,
+     "detail": {
+      "fields": [
+       "starred"
+      ]
+     },
+     "can_undo": false,
+     "undone": true
+    },
+    {
+     "id": 7,
+     "at": "2026-12-01T07:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "A Tide Gauge, Renamed",
+     "project_id": 2,
+     "detail": {
+      "fields": [
+       "title"
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 6,
+     "at": "2026-12-01T07:01:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "A Tide Gauge for Small Harbours",
+     "project_id": 2,
+     "detail": {
+      "fields": [
+       "status",
+       "tags"
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 5,
+     "at": "2026-12-01T06:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "Moss on Stone Walls",
+     "project_id": 1,
+     "detail": {
+      "fields": [
+       "deadline",
+       "venue"
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 4,
+     "at": "2026-12-01T06:11:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 1,
+     "detail": {
+      "version_id": 1,
+      "path": "main.tex",
+      "state": "s3",
+      "added": 1,
+      "removed": 1
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 3,
+     "at": "2026-12-01T06:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 1,
+     "detail": {
+      "version_id": 1,
+      "path": "main.tex",
+      "state": "s2",
+      "added": 2,
+      "removed": 0,
+      "since": 1796104800.2409825
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 1,
+     "at": "2026-12-01T05:00:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.add",
+     "label": "Added a computer",
+     "target": "Studio desk",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    }
+   ],
+   "next_before": null
+  },
+  "/activity?limit=5": {
+   "activity": [
+    {
+     "id": 43,
+     "at": "2026-12-01T14:41:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.delete",
+     "label": "Removed a computer",
+     "target": "Spare box",
+     "project_id": null,
+     "detail": {
+      "versions": 1
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 42,
+     "at": "2026-12-01T14:31:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.key",
+     "label": "Made a new computer key",
+     "target": "Studio desk",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 41,
+     "at": "2026-12-01T14:01:01Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "computer.add",
+     "label": "Added a computer",
+     "target": "Spare box",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 40,
+     "at": "2026-12-01T13:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Merged documents",
+     "project_id": 2,
+     "detail": {
+      "undid": 39,
+      "result": {
+       "projects": [
+        2,
+        6
+       ]
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 39,
+     "at": "2026-12-01T13:31:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "project.merge",
+     "label": "Merged documents",
+     "target": "2 projects into A Tide Gauge, Renamed",
+     "project_id": 2,
+     "detail": {
+      "projects": [
+       2,
+       6
+      ]
+     },
+     "can_undo": false,
+     "undone": true
+    }
+   ],
+   "next_before": 39
+  },
+  "/activity?limit=5&before=20": {
+   "activity": [
+    {
+     "id": 19,
+     "at": "2026-12-01T09:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "clean",
+     "label": "Cleaned up",
+     "target": "1 leftover",
+     "project_id": 2,
+     "detail": {
+      "files": 1,
+      "bytes": 7
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 18,
+     "at": "2026-12-01T09:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Cleaned up",
+     "project_id": 1,
+     "detail": {
+      "undid": 17,
+      "result": {
+       "restored": 3,
+       "skipped": []
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 17,
+     "at": "2026-12-01T09:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "clean",
+     "label": "Cleaned up",
+     "target": "3 leftovers",
+     "project_id": 1,
+     "detail": {
+      "files": 3,
+      "bytes": 21
+     },
+     "can_undo": false,
+     "undone": true
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T09:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "trash.purge",
+     "label": "Emptied from the trash",
+     "target": "1 file",
+     "project_id": 2,
+     "detail": {
+      "bytes": 16
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T08:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "file.delete",
+     "label": "Deleted a file",
+     "target": "new.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "new.tex"
+     },
+     "can_undo": true,
+     "undone": false
+    }
+   ],
+   "next_before": 15
+  },
+  "/activity?project_id=2": {
+   "activity": [
+    {
+     "id": 40,
+     "at": "2026-12-01T13:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "undo",
+     "label": "Undid",
+     "target": "Merged documents",
+     "project_id": 2,
+     "detail": {
+      "undid": 39,
+      "result": {
+       "projects": [
+        2,
+        6
+       ]
+      }
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 39,
+     "at": "2026-12-01T13:31:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "project.merge",
+     "label": "Merged documents",
+     "target": "2 projects into A Tide Gauge, Renamed",
+     "project_id": 2,
+     "detail": {
+      "projects": [
+       2,
+       6
+      ]
+     },
+     "can_undo": false,
+     "undone": true
+    },
+    {
+     "id": 26,
+     "at": "2026-12-01T11:21:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "main.tex",
+      "state": "s6",
+      "added": 1,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 24,
+     "at": "2026-12-01T11:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.share",
+     "label": "Shared a document",
+     "target": "A Tide Gauge, Renamed with kim@example.com",
+     "project_id": 2,
+     "detail": {
+      "role": "editor"
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 19,
+     "at": "2026-12-01T09:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "clean",
+     "label": "Cleaned up",
+     "target": "1 leftover",
+     "project_id": 2,
+     "detail": {
+      "files": 1,
+      "bytes": 7
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T09:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "trash.purge",
+     "label": "Emptied from the trash",
+     "target": "1 file",
+     "project_id": 2,
+     "detail": {
+      "bytes": 16
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T08:51:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "file.delete",
+     "label": "Deleted a file",
+     "target": "new.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "new.tex"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 14,
+     "at": "2026-12-01T08:41:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "trash.restore",
+     "label": "Restored from the trash",
+     "target": "1 file",
+     "project_id": 2,
+     "detail": {
+      "trash_id": 1
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 13,
+     "at": "2026-12-01T08:21:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.delete",
+     "label": "Deleted a file",
+     "target": "gauge.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "gauge.png"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 12,
+     "at": "2026-12-01T08:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.move",
+     "label": "Moved a file",
+     "target": "fig.png → gauge.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "fig.png",
+      "to": "gauge.png"
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 11,
+     "at": "2026-12-01T08:01:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.upload",
+     "label": "Uploaded a file",
+     "target": "fig.png",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "fig.png",
+      "size": 158
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 10,
+     "at": "2026-12-01T07:51:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.create",
+     "label": "Added a file",
+     "target": "new.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "new.tex",
+      "state": "s5",
+      "added": 3,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 7,
+     "at": "2026-12-01T07:11:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "A Tide Gauge, Renamed",
+     "project_id": 2,
+     "detail": {
+      "fields": [
+       "title"
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 6,
+     "at": "2026-12-01T07:01:00Z",
+     "who": "Desk agent",
+     "via": "api",
+     "action": "project.update",
+     "label": "Changed details",
+     "target": "A Tide Gauge for Small Harbours",
+     "project_id": 2,
+     "detail": {
+      "fields": [
+       "status",
+       "tags"
+      ]
+     },
+     "can_undo": true,
+     "undone": false
+    }
+   ],
+   "next_before": null
+  },
+  "/settings": {
+   "theme": "dark",
+   "editor": {
+    "wrap": true,
+    "vim": false,
+    "font_size": 14,
+    "spell": false,
+    "autosave": true
+   },
+   "build_on_save": false,
+   "notify": {
+    "builds": "failed",
+    "scans": false
+   }
+  },
+  "/storage": {
+   "server": {
+    "sources": 7230,
+    "states": 4445,
+    "pdfs": 941,
+    "thumbs": 408,
+    "total": 13024
+   },
+   "computers": [
+    {
+     "id": 1,
+     "name": "Studio desk",
+     "projects_bytes": 7552,
+     "figures_bytes": 322,
+     "leftovers_bytes": 300,
+     "trash_bytes": 7,
+     "build_cache_bytes": 0
+    }
+   ],
+   "biggest": [
+    {
+     "project_id": 6,
+     "title": "Letters From the North",
+     "bytes": 2947
+    },
+    {
+     "project_id": 3,
+     "title": "Bells, the Old One",
+     "bytes": 1930
+    },
+    {
+     "project_id": 1,
+     "title": "Moss on Stone Walls",
+     "bytes": 1696
+    },
+    {
+     "project_id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "bytes": 979
+    }
+   ]
+  }
+ },
+ "kim": {
+  "/projects": {
+   "projects": [
+    {
+     "id": 4,
+     "title": "Kites in Winter",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Kites in Winter is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "none",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 6,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 2,
+       "name": "Kim laptop",
+       "online": false
+      }
+     ],
+     "path": "~/Work/kite/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": null,
+     "words": 109,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "missing",
+     "cover_url": null,
+     "updated_at": "2026-12-01T11:41:00Z",
+     "built_at": null,
+     "created_at": "2026-12-01T05:30:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "editor",
+     "owner_name": "Sam",
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    {
+     "id": 1,
+     "title": "Moss on Stone Walls",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "Moss on Stone Walls is a notes.",
+     "role": "viewer",
+     "owner_name": "Sam",
+     "shared_with": 1,
+     "status": "none",
+     "deadline": "2027-01-15",
+     "venue": "Wall Letters",
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [],
+     "shelf_ids": [],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 1,
+     "main_pinned": true,
+     "versions_count": 2,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/moss/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 125,
+     "figures": 1,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "fresh",
+     "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+     "updated_at": "2026-12-01T06:11:00Z",
+     "built_at": "2026-12-01T06:21:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    }
+   ],
+   "next_cursor": null,
+   "total": 3,
+   "facets": {
+    "kinds": {
+     "notes": 3
+    },
+    "statuses": {
+     "submitted": 1
+    },
+    "tags": {
+     "water": 1
+    },
+    "pdf": {
+     "fresh": 1,
+     "stale": 1,
+     "missing": 1
+    },
+    "shared": 2,
+    "hidden": 0
+   }
+  },
+  "/activity": {
+   "activity": [
+    {
+     "id": 28,
+     "at": "2026-12-01T11:41:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 4,
+     "detail": {
+      "version_id": 6,
+      "path": "main.tex",
+      "state": "s9",
+      "added": 1,
+      "removed": 1
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 27,
+     "at": "2026-12-01T11:31:00Z",
+     "who": "Sam",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 4,
+     "detail": {
+      "version_id": 6,
+      "path": "main.tex",
+      "state": "s8",
+      "added": 1,
+      "removed": 1
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 26,
+     "at": "2026-12-01T11:21:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "main.tex",
+      "state": "s6",
+      "added": 1,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    },
+    {
+     "id": 25,
+     "at": "2026-12-01T11:11:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "project.share",
+     "label": "Shared a document",
+     "target": "Kites in Winter with sam@example.com",
+     "project_id": 4,
+     "detail": {
+      "role": "editor"
+     },
+     "can_undo": false,
+     "undone": false
+    },
+    {
+     "id": 2,
+     "at": "2026-12-01T05:10:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "computer.add",
+     "label": "Added a computer",
+     "target": "Kim laptop",
+     "project_id": null,
+     "detail": {},
+     "can_undo": false,
+     "undone": false
+    }
+   ],
+   "next_before": null
+  },
+  "/activity?project_id=2": {
+   "activity": [
+    {
+     "id": 26,
+     "at": "2026-12-01T11:21:00Z",
+     "who": "Kim",
+     "via": "app",
+     "action": "file.save",
+     "label": "Edited a file",
+     "target": "main.tex",
+     "project_id": 2,
+     "detail": {
+      "version_id": 3,
+      "path": "main.tex",
+      "state": "s6",
+      "added": 1,
+      "removed": 0
+     },
+     "can_undo": true,
+     "undone": false
+    }
+   ],
+   "next_before": null
+  },
+  "/projects/2": {
+   "project": {
+    "id": 2,
+    "title": "A Tide Gauge, Renamed",
+    "kind": "notes",
+    "kind_by": "ai",
+    "summary": "A Tide Gauge for Small Harbours is a notes.",
+    "role": "editor",
+    "owner_name": "Sam",
+    "shared_with": 1,
+    "status": "submitted",
+    "deadline": null,
+    "venue": null,
+    "page_limit": null,
+    "blind": false,
+    "engine": "auto",
+    "shell_escape": false,
+    "auto_build": false,
+    "note": "",
+    "tags": [
+     "water"
+    ],
+    "shelf_ids": [],
+    "starred": false,
+    "hidden": false,
+    "part_of": null,
+    "main_version_id": 3,
+    "main_pinned": false,
+    "versions_count": 1,
+    "copies_count": 0,
+    "computers": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "online": false
+     }
+    ],
+    "path": "~/Papers/tide/main.tex",
+    "authors": [
+     "Sam Example"
+    ],
+    "pages": 2,
+    "words": 146,
+    "figures": 0,
+    "missing": 0,
+    "errors": 0,
+    "warnings": 0,
+    "pdf": "stale",
+    "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+    "updated_at": "2026-12-01T11:21:00Z",
+    "built_at": "2026-12-01T06:41:00Z",
+    "created_at": "2026-12-01T05:20:00Z",
+    "suggestions": 0
+   },
+   "versions": [
+    {
+     "id": 3,
+     "project_id": 2,
+     "computer_id": 1,
+     "computer": "Studio desk",
+     "dir": "~/Papers/tide",
+     "root": "main.tex",
+     "path": "~/Papers/tide/main.tex",
+     "title": "A Tide Gauge for Small Harbours",
+     "authors": [
+      "Sam Example"
+     ],
+     "label": "Current",
+     "label_by": "rule",
+     "relation": "main",
+     "ordinal": 1,
+     "document_class": "article",
+     "class_options": [],
+     "engine": "pdflatex",
+     "bib": "none",
+     "words": 146,
+     "sections": 1,
+     "figures": 0,
+     "tables": 0,
+     "equations": 0,
+     "citations": 0,
+     "pages": 2,
+     "files": 1,
+     "missing": 0,
+     "size": 979,
+     "modified_at": "2026-12-01T11:21:00Z",
+     "pdf": "stale",
+     "pdf_url": "/api/v1/versions/3/pdf?v=1262ca868b12&exp=1796342400&sig=4482811675258038eaa1463979af1bf5",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "pdf_at": "2026-12-01T06:41:00Z",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "last_build": {
+      "id": 3,
+      "version_id": 3,
+      "project_id": 2,
+      "status": "ok",
+      "trigger": "button",
+      "engine": "pdflatex",
+      "requested_by": "Sam",
+      "queued_at": "2026-12-01T06:41:00Z",
+      "started_at": "2026-12-01T06:41:00Z",
+      "seconds": 0.8,
+      "pages": 2,
+      "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+      "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+      "sandboxed": true,
+      "errors": 0,
+      "warnings": 0,
+      "badboxes": 0,
+      "leftovers_removed": 0
+     },
+     "change_note": null,
+     "copies": [],
+     "git": null,
+     "online": false,
+     "removed": false
+    }
+   ],
+   "suggestions": [],
+   "shelves": [],
+   "shares": []
+  },
+  "/builds": {
+   "builds": [
+    {
+     "id": 3,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:41:00Z",
+     "started_at": "2026-12-01T06:41:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    },
+    {
+     "id": 2,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "failed",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Desk agent",
+     "queued_at": "2026-12-01T06:31:00Z",
+     "started_at": "2026-12-01T06:31:00Z",
+     "seconds": 0.4,
+     "pages": null,
+     "pdf_url": null,
+     "pdf_sha": null,
+     "sandboxed": true,
+     "errors": 2,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    },
+    {
+     "id": 1,
+     "version_id": 1,
+     "project_id": 1,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:21:00Z",
+     "started_at": "2026-12-01T06:21:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/1/pdf?v=ea6bd2cf09d7&exp=1796342400&sig=ca0ce2feb39c4a9dedfda6551417f4d9",
+     "pdf_sha": "ea6bd2cf09d715755c641790619eb483feec3b4c585dcd12ba635bc1debfd189",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0
+    }
+   ]
+  },
+  "/shelves": {
+   "shelves": []
+  },
+  "/trash": {
+   "entries": [],
+   "bytes": 0
+  }
+ },
+ "mcp": [
+  [
+   "overview",
+   [],
+   {
+    "counts": {
+     "projects": 5,
+     "versions": 7,
+     "computers": 1,
+     "computers_online": 0,
+     "leftovers": 3,
+     "leftover_bytes": 300,
+     "suggestions": 0
+    },
+    "recent": [
+     {
+      "id": 6,
+      "title": "Letters From the North",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Letters From the North is a paper. A concise summary of the research question, the method used, and the principal finding.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 7,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Texloft/letters-from-the-north/main.tex",
+      "authors": [
+       "Sam"
+      ],
+      "pages": null,
+      "words": 168,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-01T13:01:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T13:01:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 4,
+      "title": "Kites in Winter",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Kites in Winter is a notes.",
+      "role": "editor",
+      "owner_name": "Kim",
+      "shared_with": 1,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 6,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 2,
+        "name": "Kim laptop",
+        "online": false
+       }
+      ],
+      "path": "~/Work/kite/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": null,
+      "words": 109,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-01T11:41:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T05:30:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 2,
+      "title": "A Tide Gauge, Renamed",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "A Tide Gauge for Small Harbours is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "submitted",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+       "water"
+      ],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 3,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/tide/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 146,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "stale",
+      "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "updated_at": "2026-12-01T11:21:00Z",
+      "built_at": "2026-12-01T06:41:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 1,
+      "title": "Moss on Stone Walls",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Moss on Stone Walls is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "none",
+      "deadline": "2027-01-15",
+      "venue": "Wall Letters",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 1,
+      "main_pinned": true,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/moss/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 125,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+      "updated_at": "2026-12-01T06:11:00Z",
+      "built_at": "2026-12-01T06:21:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 3,
+      "title": "Bells, the Old One",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Bells of the Valley is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 4,
+      "main_pinned": false,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/bells/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": null,
+      "words": 145,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-22T05:10:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     }
+    ],
+    "deadlines": [
+     {
+      "id": 1,
+      "title": "Moss on Stone Walls",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Moss on Stone Walls is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "none",
+      "deadline": "2027-01-15",
+      "venue": "Wall Letters",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 1,
+      "main_pinned": true,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/moss/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 125,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+      "updated_at": "2026-12-01T06:11:00Z",
+      "built_at": "2026-12-01T06:21:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     }
+    ]
+   }
+  ],
+  [
+   "list_projects",
+   [
+    "",
+    "",
+    "",
+    ""
+   ],
+   {
+    "projects": [
+     {
+      "id": 6,
+      "title": "Letters From the North",
+      "kind": "paper",
+      "kind_by": "ai",
+      "summary": "Letters From the North is a paper. A concise summary of the research question, the method used, and the principal finding.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 7,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Texloft/letters-from-the-north/main.tex",
+      "authors": [
+       "Sam"
+      ],
+      "pages": null,
+      "words": 168,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-01T13:01:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T13:01:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 4,
+      "title": "Kites in Winter",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Kites in Winter is a notes.",
+      "role": "editor",
+      "owner_name": "Kim",
+      "shared_with": 1,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 6,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 2,
+        "name": "Kim laptop",
+        "online": false
+       }
+      ],
+      "path": "~/Work/kite/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": null,
+      "words": 109,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-12-01T11:41:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T05:30:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 2,
+      "title": "A Tide Gauge, Renamed",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "A Tide Gauge for Small Harbours is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "submitted",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+       "water"
+      ],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 3,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/tide/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 146,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "stale",
+      "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "updated_at": "2026-12-01T11:21:00Z",
+      "built_at": "2026-12-01T06:41:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 1,
+      "title": "Moss on Stone Walls",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Moss on Stone Walls is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "none",
+      "deadline": "2027-01-15",
+      "venue": "Wall Letters",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 1,
+      "main_pinned": true,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/moss/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 125,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+      "updated_at": "2026-12-01T06:11:00Z",
+      "built_at": "2026-12-01T06:21:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     },
+     {
+      "id": 3,
+      "title": "Bells, the Old One",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Bells of the Valley is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 0,
+      "status": "none",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 4,
+      "main_pinned": false,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/bells/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": null,
+      "words": 145,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "missing",
+      "cover_url": null,
+      "updated_at": "2026-11-22T05:10:00Z",
+      "built_at": null,
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     }
+    ]
+   }
+  ],
+  [
+   "list_projects",
+   [
+    "moss",
+    "",
+    "",
+    ""
+   ],
+   {
+    "projects": [
+     {
+      "id": 1,
+      "title": "Moss on Stone Walls",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "Moss on Stone Walls is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "none",
+      "deadline": "2027-01-15",
+      "venue": "Wall Letters",
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 1,
+      "main_pinned": true,
+      "versions_count": 2,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/moss/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 125,
+      "figures": 1,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "fresh",
+      "cover_url": "/api/v1/versions/1/cover?v=ea6bd2cf09d7&exp=1796342400&sig=8e1390763bf83858fe0c089f35d71a43",
+      "updated_at": "2026-12-01T06:11:00Z",
+      "built_at": "2026-12-01T06:21:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     }
+    ]
+   }
+  ],
+  [
+   "get_project",
+   [
+    "2"
+   ],
+   {
+    "project": {
+     "id": 2,
+     "title": "A Tide Gauge, Renamed",
+     "kind": "notes",
+     "kind_by": "ai",
+     "summary": "A Tide Gauge for Small Harbours is a notes.",
+     "role": "owner",
+     "owner_name": null,
+     "shared_with": 1,
+     "status": "submitted",
+     "deadline": null,
+     "venue": null,
+     "page_limit": null,
+     "blind": false,
+     "engine": "auto",
+     "shell_escape": false,
+     "auto_build": false,
+     "note": "",
+     "tags": [
+      "water"
+     ],
+     "shelf_ids": [
+      1
+     ],
+     "starred": false,
+     "hidden": false,
+     "part_of": null,
+     "main_version_id": 3,
+     "main_pinned": false,
+     "versions_count": 1,
+     "copies_count": 0,
+     "computers": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "online": false
+      }
+     ],
+     "path": "~/Papers/tide/main.tex",
+     "authors": [
+      "Sam Example"
+     ],
+     "pages": 2,
+     "words": 146,
+     "figures": 0,
+     "missing": 0,
+     "errors": 0,
+     "warnings": 0,
+     "pdf": "stale",
+     "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+     "updated_at": "2026-12-01T11:21:00Z",
+     "built_at": "2026-12-01T06:41:00Z",
+     "created_at": "2026-12-01T05:20:00Z",
+     "suggestions": 0
+    },
+    "versions": [
+     {
+      "id": 3,
+      "project_id": 2,
+      "computer_id": 1,
+      "computer": "Studio desk",
+      "dir": "~/Papers/tide",
+      "root": "main.tex",
+      "path": "~/Papers/tide/main.tex",
+      "title": "A Tide Gauge for Small Harbours",
+      "authors": [
+       "Sam Example"
+      ],
+      "label": "Current",
+      "label_by": "rule",
+      "relation": "main",
+      "ordinal": 1,
+      "document_class": "article",
+      "class_options": [],
+      "engine": "pdflatex",
+      "bib": "none",
+      "words": 146,
+      "sections": 1,
+      "figures": 0,
+      "tables": 0,
+      "equations": 0,
+      "citations": 0,
+      "pages": 2,
+      "files": 1,
+      "missing": 0,
+      "size": 979,
+      "modified_at": "2026-12-01T11:21:00Z",
+      "pdf": "stale",
+      "pdf_url": "/api/v1/versions/3/pdf?v=1262ca868b12&exp=1796342400&sig=4482811675258038eaa1463979af1bf5",
+      "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+      "pdf_at": "2026-12-01T06:41:00Z",
+      "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "last_build": {
+       "id": 3,
+       "version_id": 3,
+       "project_id": 2,
+       "status": "ok",
+       "trigger": "button",
+       "engine": "pdflatex",
+       "requested_by": "Sam",
+       "queued_at": "2026-12-01T06:41:00Z",
+       "started_at": "2026-12-01T06:41:00Z",
+       "seconds": 0.8,
+       "pages": 2,
+       "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+       "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+       "sandboxed": true,
+       "errors": 0,
+       "warnings": 0,
+       "badboxes": 0,
+       "leftovers_removed": 0
+      },
+      "change_note": null,
+      "copies": [],
+      "git": null,
+      "online": false,
+      "removed": false
+     }
+    ],
+    "files_summary": {
+     "used": 1,
+     "missing": 0,
+     "unresolved": 0,
+     "unused": 0,
+     "bytes": 979
+    },
+    "last_build": {
+     "id": 3,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "ok",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Sam",
+     "queued_at": "2026-12-01T06:41:00Z",
+     "started_at": "2026-12-01T06:41:00Z",
+     "seconds": 0.8,
+     "pages": 2,
+     "pdf_url": "/api/v1/builds/3/pdf?v=1262ca868b12&exp=1796342400&sig=1481acd458690580c8679140543f42a1",
+     "pdf_sha": "1262ca868b12cc89c1b27b817db8266c29ac0247926707a3e440033965dfdfaf",
+     "sandboxed": true,
+     "errors": 0,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0,
+     "problems": []
+    }
+   }
+  ],
+  [
+   "outline",
+   [
+    "1",
+    null
+   ],
+   {
+    "version_id": 1,
+    "title": "Moss on Stone Walls",
+    "outline": [
+     {
+      "level": 2,
+      "title": "Beginning",
+      "path": "main.tex",
+      "line": 6,
+      "number": "1"
+     }
+    ],
+    "abstract": null,
+    "todos": []
+   }
+  ],
+  [
+   "search",
+   [
+    "tide",
+    null
+   ],
+   {
+    "projects": [
+     {
+      "id": 2,
+      "title": "A Tide Gauge, Renamed",
+      "kind": "notes",
+      "kind_by": "ai",
+      "summary": "A Tide Gauge for Small Harbours is a notes.",
+      "role": "owner",
+      "owner_name": null,
+      "shared_with": 1,
+      "status": "submitted",
+      "deadline": null,
+      "venue": null,
+      "page_limit": null,
+      "blind": false,
+      "engine": "auto",
+      "shell_escape": false,
+      "auto_build": false,
+      "note": "",
+      "tags": [
+       "water"
+      ],
+      "shelf_ids": [
+       1
+      ],
+      "starred": false,
+      "hidden": false,
+      "part_of": null,
+      "main_version_id": 3,
+      "main_pinned": false,
+      "versions_count": 1,
+      "copies_count": 0,
+      "computers": [
+       {
+        "id": 1,
+        "name": "Studio desk",
+        "online": false
+       }
+      ],
+      "path": "~/Papers/tide/main.tex",
+      "authors": [
+       "Sam Example"
+      ],
+      "pages": 2,
+      "words": 146,
+      "figures": 0,
+      "missing": 0,
+      "errors": 0,
+      "warnings": 0,
+      "pdf": "stale",
+      "cover_url": "/api/v1/versions/3/cover?v=1262ca868b12&exp=1796342400&sig=1e6227a8801aeaf979d82a1d57dfb6c0",
+      "updated_at": "2026-12-01T11:21:00Z",
+      "built_at": "2026-12-01T06:41:00Z",
+      "created_at": "2026-12-01T05:20:00Z",
+      "suggestions": 0
+     }
+    ],
+    "hits": [
+     {
+      "project_id": 2,
+      "project": "A Tide Gauge, Renamed",
+      "version_id": 3,
+      "path": "main.tex",
+      "line": 2,
+      "text": "\\title{A Tide Gauge for Small Harbours}",
+      "marks": [
+       [
+        9,
+        13
+       ]
+      ]
+     },
+     {
+      "project_id": 2,
+      "project": "A Tide Gauge, Renamed",
+      "version_id": 3,
+      "path": "main.tex",
+      "line": 7,
+      "text": "The tide moves small boats and gauges measure water levels in the harbour. The tide moves boats and gauges measure water levels in the harbour. The tide moves boats and gauges measure water levels in the harbour. The tide moves boats and ga",
+      "marks": [
+       [
+        4,
+        8
+       ],
+       [
+        79,
+        83
+       ],
+       [
+        148,
+        152
+       ],
+       [
+        217,
+        221
+       ]
+      ]
+     }
+    ],
+    "total": 2
+   }
+  ],
+  [
+   "list_assets",
+   [
+    "1",
+    null
+   ],
+   {
+    "files": [
+     {
+      "path": "main.tex",
+      "kind": "root",
+      "size": 827,
+      "sha": "8761cfb948e6f1018190cf1c5245e1507ee13350d29af63173949bec7a04b88c",
+      "modified_at": "2026-12-01T06:11:00Z",
+      "mime": "text/x-tex",
+      "state": "used",
+      "editable": true,
+      "stored": true,
+      "used_by": [],
+      "meta": {},
+      "thumb_url": null,
+      "found": []
+     },
+     {
+      "path": "../notes.tex",
+      "kind": "tex",
+      "size": 14,
+      "sha": "b05a2881a87272be74e55b3090762156acc86920a5e45fc58dab46eaaccf9330",
+      "modified_at": "2026-12-01T05:10:00Z",
+      "mime": "text/x-tex",
+      "state": "used",
+      "editable": true,
+      "stored": true,
+      "used_by": [
+       {
+        "path": "main.tex",
+        "line": 9,
+        "command": "\\input"
+       }
+      ],
+      "meta": {},
+      "thumb_url": null,
+      "found": []
+     },
+     {
+      "path": "wall.png",
+      "kind": "figure",
+      "size": 161,
+      "sha": "3530cfa07a2f8f9124bc528e7daaff1aec83e66c87ef42202546c2322651896d",
+      "modified_at": "2026-12-01T05:10:00Z",
+      "mime": "image/png",
+      "state": "used",
+      "editable": false,
+      "stored": false,
+      "used_by": [
+       {
+        "path": "main.tex",
+        "line": 8,
+        "command": "\\includegraphics"
+       }
+      ],
+      "meta": {},
+      "thumb_url": "/api/v1/versions/1/thumb?path=wall.png&v=3530cfa07a2f&exp=1796342400&sig=552b475f888290b7f44c6ef73008c11f",
+      "found": []
+     }
+    ],
+    "icons": [],
+    "totals": {
+     "used": 3,
+     "missing": 0,
+     "unresolved": 0,
+     "unused": 0,
+     "bytes": 1002
+    }
+   }
+  ],
+  [
+   "timeline",
+   [
+    "1"
+   ],
+   {
+    "moments": [
+     {
+      "key": "v1",
+      "type": "version",
+      "at": "2026-12-01T06:11:00Z",
+      "title": "Current",
+      "detail": "Added 50 words; cut 2.",
+      "version_id": 1,
+      "by": null,
+      "sha": "6780bc65c3fe4e197bb2d85544abbbd5e7805ea020632ae4dd263594e134b20d",
+      "main": true,
+      "restorable": false,
+      "words": 125,
+      "added": null,
+      "removed": null
+     },
+     {
+      "key": "s3",
+      "type": "state",
+      "at": "2026-12-01T06:11:00Z",
+      "title": "Edited",
+      "detail": "Better heading",
+      "version_id": 1,
+      "by": "Desk agent",
+      "sha": null,
+      "main": true,
+      "restorable": true,
+      "words": 125,
+      "added": 1,
+      "removed": 1
+     },
+     {
+      "key": "s2",
+      "type": "state",
+      "at": "2026-12-01T06:01:00Z",
+      "title": "Edited",
+      "detail": null,
+      "version_id": 1,
+      "by": "Sam",
+      "sha": null,
+      "main": true,
+      "restorable": true,
+      "words": 125,
+      "added": 2,
+      "removed": 0
+     },
+     {
+      "key": "s1",
+      "type": "state",
+      "at": "2026-12-01T06:00:00Z",
+      "title": "Before editing here",
+      "detail": "As it was on the computer",
+      "version_id": 1,
+      "by": "press",
+      "sha": null,
+      "main": true,
+      "restorable": true,
+      "words": 123,
+      "added": null,
+      "removed": null
+     },
+     {
+      "key": "v2",
+      "type": "version",
+      "at": "2026-11-30T05:10:00Z",
+      "title": "First draft",
+      "detail": null,
+      "version_id": 2,
+      "by": null,
+      "sha": "83ed65bed8f5d95bb9ccfa60bf805b4dc29e0cf1865a28d7e6be490edff296d1",
+      "main": false,
+      "restorable": true,
+      "words": 77,
+      "added": null,
+      "removed": null
+     }
+    ]
+   }
+  ],
+  [
+   "get_build",
+   [
+    2
+   ],
+   {
+    "build": {
+     "id": 2,
+     "version_id": 3,
+     "project_id": 2,
+     "status": "failed",
+     "trigger": "button",
+     "engine": "pdflatex",
+     "requested_by": "Desk agent",
+     "queued_at": "2026-12-01T06:31:00Z",
+     "started_at": "2026-12-01T06:31:00Z",
+     "seconds": 0.4,
+     "pages": null,
+     "pdf_url": null,
+     "pdf_sha": null,
+     "sandboxed": true,
+     "errors": 2,
+     "warnings": 0,
+     "badboxes": 0,
+     "leftovers_removed": 0,
+     "problems": [
+      {
+       "level": "error",
+       "path": "main.tex",
+       "line": 5,
+       "message": "Undefined control sequence.",
+       "hint": "A command isn't defined: check its spelling, or load the package that provides it.",
+       "excerpt": "\\tetxbf {oops}",
+       "package": null,
+       "over_pt": null,
+       "i": 0
+      },
+      {
+       "level": "error",
+       "path": "main.tex",
+       "line": null,
+       "message": "==> Fatal error occurred, no output PDF file produced!",
+       "hint": null,
+       "excerpt": null,
+       "package": null,
+       "over_pt": null,
+       "i": 1
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "leftovers",
+   [
+    null
+   ],
+   {
+    "items": [
+     {
+      "path": "~/Papers/moss/main.aux",
+      "size": 100,
+      "modified_at": "2026-12-01T05:10:00Z",
+      "ext": "aux",
+      "stem": "main",
+      "computer_id": 1,
+      "project_id": 1
+     },
+     {
+      "path": "~/Papers/moss/main.log",
+      "size": 100,
+      "modified_at": "2026-12-01T05:10:00Z",
+      "ext": "log",
+      "stem": "main",
+      "computer_id": 1,
+      "project_id": 1
+     },
+     {
+      "path": "~/Papers/moss/main.out",
+      "size": 100,
+      "modified_at": "2026-12-01T05:10:00Z",
+      "ext": "out",
+      "stem": "main",
+      "computer_id": 1,
+      "project_id": 1
+     }
+    ],
+    "totals": {
+     "files": 3,
+     "bytes": 300,
+     "by_ext": {
+      "aux": {
+       "files": 1,
+       "bytes": 100
+      },
+      "log": {
+       "files": 1,
+       "bytes": 100
+      },
+      "out": {
+       "files": 1,
+       "bytes": 100
+      }
+     },
+     "by_computer": [
+      {
+       "id": 1,
+       "name": "Studio desk",
+       "files": 3,
+       "bytes": 300,
+       "online": false
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "list_computers",
+   [],
+   {
+    "computers": [
+     {
+      "id": 1,
+      "name": "Studio desk",
+      "os": "linux",
+      "mine": true,
+      "owner": null,
+      "roots": [
+       "~"
+      ],
+      "ignore": [],
+      "enabled": true,
+      "online": false,
+      "last_seen": "2026-12-01T14:41:01Z",
+      "press_version": "0.1.0-test",
+      "tex": {
+       "engines": [
+        "pdflatex",
+        "xelatex",
+        "lualatex"
+       ],
+       "latexmk": true,
+       "biber": true,
+       "synctex": true,
+       "latexdiff": true,
+       "distribution": "TeX Live 2025",
+       "sandbox": true
+      },
+      "auto_scan_hours": 6.0,
+      "watch": true,
+      "auto_clean": "off",
+      "pdf_beside": true,
+      "lent": false,
+      "scanning": false,
+      "last_scan": {
+       "id": 1,
+       "computer_id": 1,
+       "trigger": "button",
+       "status": "done",
+       "started_at": "2026-12-01T05:20:00Z",
+       "finished_at": "2026-12-01T05:20:00Z",
+       "counts": {
+        "folders": 5,
+        "tex_files": 5,
+        "versions": 5,
+        "added": 5,
+        "changed": 0,
+        "files": 8,
+        "removed": 0
+       },
+       "error": null
+      },
+      "counts": {
+       "projects": 4,
+       "versions": 6,
+       "files": 10,
+       "leftovers": 3,
+       "leftover_bytes": 300,
+       "trash_bytes": 7
+      },
+      "key_prefix": "txk_4v6r",
+      "created_at": "2026-12-01T05:00:00Z"
+     }
+    ]
+   }
+  ]
+ ],
+ "tools": {
+  "full": {
+   "overview": [],
+   "list_projects": [
+    "kind",
+    "q",
+    "shelf",
+    "status"
+   ],
+   "get_project": [
+    "project"
+   ],
+   "read_file": [
+    "path",
+    "project",
+    "version"
+   ],
+   "outline": [
+    "project",
+    "version"
+   ],
+   "search": [
+    "project",
+    "q"
+   ],
+   "list_assets": [
+    "project",
+    "state"
+   ],
+   "references": [
+    "project"
+   ],
+   "timeline": [
+    "project"
+   ],
+   "compare_versions": [
+    "a",
+    "b",
+    "project"
+   ],
+   "get_build": [
+    "build_id"
+   ],
+   "checks": [
+    "project"
+   ],
+   "leftovers": [
+    "project"
+   ],
+   "list_computers": [],
+   "edit_file": [
+    "new_text",
+    "old_text",
+    "path",
+    "project",
+    "version"
+   ],
+   "write_file": [
+    "base_sha",
+    "path",
+    "project",
+    "text",
+    "version"
+   ],
+   "build": [
+    "project",
+    "version",
+    "wait_s"
+   ],
+   "new_project": [
+    "computer",
+    "template",
+    "title"
+   ],
+   "update_project": [
+    "blind",
+    "deadline",
+    "engine",
+    "hidden",
+    "kind",
+    "note",
+    "page_limit",
+    "project",
+    "starred",
+    "status",
+    "tags",
+    "title",
+    "venue"
+   ],
+   "merge_projects": [
+    "into",
+    "projects"
+   ],
+   "split_versions": [
+    "project",
+    "title",
+    "versions"
+   ],
+   "set_main_version": [
+    "project",
+    "version"
+   ],
+   "clean_leftovers": [
+    "computer",
+    "project"
+   ],
+   "restore": [
+    "key",
+    "path",
+    "project"
+   ],
+   "scan": [
+    "computer"
+   ],
+   "undo": [
+    "activity_id"
+   ]
+  },
+  "read": {
+   "overview": [],
+   "list_projects": [
+    "kind",
+    "q",
+    "shelf",
+    "status"
+   ],
+   "get_project": [
+    "project"
+   ],
+   "read_file": [
+    "path",
+    "project",
+    "version"
+   ],
+   "outline": [
+    "project",
+    "version"
+   ],
+   "search": [
+    "project",
+    "q"
+   ],
+   "list_assets": [
+    "project",
+    "state"
+   ],
+   "references": [
+    "project"
+   ],
+   "timeline": [
+    "project"
+   ],
+   "compare_versions": [
+    "a",
+    "b",
+    "project"
+   ],
+   "get_build": [
+    "build_id"
+   ],
+   "checks": [
+    "project"
+   ],
+   "leftovers": [
+    "project"
+   ],
+   "list_computers": []
+  }
+ },
+ "ids": {
+  "moss": 1,
+  "tide": 2,
+  "bells": 3,
+  "kite": 4,
+  "north": 6,
+  "split": 5,
+  "spare": 7,
+  "version": 1,
+  "tide_version": 3,
+  "builds": [
+   1,
+   2,
+   3
+  ],
+  "shelf": 1,
+  "shelf_gone": 2,
+  "link": 1,
+  "trash": [
+   1,
+   2
+  ],
+  "desk": 1
+ }
+}

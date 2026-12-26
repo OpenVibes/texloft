@@ -295,14 +295,15 @@ class Exports:
         res = await self.core.press(c["id"], "make_project", {"abs_dir": folder, "user": lib.uid if guest else None,
                                                               "files": payload}, timeout=120)
         abs_dir = str(res.data.get("abs_dir") or folder).rstrip("/")
-        vid = self._version_from(lib.uid, c["id"], abs_dir, root, files)
-        pid = self.db.x("INSERT INTO projects(user_id, title, title_by, kind, kind_by, created_at, updated_at, main_version_id) "
-                        "VALUES(?,?,?,?,?,?,?,?)", (lib.uid, title, "you", "other", "rule", time.time(), time.time(),
-                                                    vid)).lastrowid
-        self.db.x("UPDATE versions SET project_id=? WHERE id=?", (pid, vid))
-        self.db.x("INSERT INTO rules(user_id, kind, a, value, created_at) VALUES(?,?,?,?,?)",
-                  (lib.uid, "title", f"{c['id']}:{abs_dir}/{root}", title, time.time()))
-        self.core.activity.log(lib.uid, actor, action, title, pid, {"path": f"{abs_dir}/{root}", "files": len(files)})
+        with self.db.tx():
+            vid = self._version_from(lib.uid, c["id"], abs_dir, root, files)
+            pid = self.db.x("INSERT INTO projects(user_id, title, title_by, kind, kind_by, created_at, updated_at, main_version_id) "
+                            "VALUES(?,?,?,?,?,?,?,?)", (lib.uid, title, "you", "other", "rule", time.time(), time.time(),
+                                                        vid)).lastrowid
+            self.db.x("UPDATE versions SET project_id=? WHERE id=?", (pid, vid))
+            self.db.x("INSERT INTO rules(user_id, kind, a, value, created_at) VALUES(?,?,?,?,?)",
+                      (lib.uid, "title", f"{c['id']}:{abs_dir}/{root}", title, time.time()))
+            self.core.activity.log(lib.uid, actor, action, title, pid, {"path": f"{abs_dir}/{root}", "files": len(files)})
         self.core.updater.request(lib.uid, delay=0.2)
         return lib.project(pid)
 

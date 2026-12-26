@@ -99,6 +99,7 @@ LIST_ROUTES = {
     ("GET", "/api/v1/leftovers"),
     ("GET", "/api/v1/trash"),
     ("GET", "/api/v1/activity"),
+    ("GET", "/api/v1/changes"),
     ("GET", "/api/v1/storage"),
 }
 

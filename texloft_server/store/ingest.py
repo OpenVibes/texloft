@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any
 
-from ..db import Actor, Invalid, NotFound, jdump, jload, marks
+from ..db import SYSTEM, Actor, Invalid, NotFound, jdump, jload, marks
 from .library import is_text, scan_out, watchers
 
 if TYPE_CHECKING:
@@ -101,10 +101,18 @@ class Ingest:
         counts.update(press_counts(body))
         removed = jload(s["removed"], []) if status == "done" else []
         gone = 0
-        for i in range(0, len(removed), 400):
-            part = removed[i:i + 400]
-            gone += self.db.x(f"UPDATE versions SET removed=1, updated_at=? WHERE computer_id=? AND removed=0 "
-                              f"AND path IN ({marks(len(part))})", [time.time(), cid] + part).rowcount
+        with self.db.tx():
+            lost: dict[int, list[dict[str, Any]]] = {}
+            for i in range(0, len(removed), 400):
+                part = removed[i:i + 400]
+                for v in self.db.q(f"SELECT user_id, project_id, root FROM versions WHERE computer_id=? AND removed=0 "
+                                   f"AND project_id IS NOT NULL AND path IN ({marks(len(part))})", [cid] + part):
+                    lost.setdefault(v["project_id"], []).append(v)
+                gone += self.db.x(f"UPDATE versions SET removed=1, updated_at=? WHERE computer_id=? AND removed=0 "
+                                  f"AND path IN ({marks(len(part))})", [time.time(), cid] + part).rowcount
+            for pid, vs in lost.items():
+                self.core.activity.log(vs[0]["user_id"], SYSTEM, "version.gone", vs[0]["root"], pid,
+                                       {"computer": c["name"], "roots": [v["root"] for v in vs][:20]}, quiet=True)
         out = {k: counts.get(k, 0) for k in ("folders", "tex_files", "versions", "added", "changed", "files")}
         out["removed"] = gone
         self.db.x("UPDATE scans SET status=?, finished_at=?, counts=?, error=? WHERE id=?",
@@ -171,8 +179,11 @@ class Ingest:
                 if row["user_id"] != uid:
                     vals["project_id"] = None
                 sets = ", ".join(f"{k}=:{k}" for k in vals)
-                self.db.x(f"UPDATE versions SET {sets}, removed=0, updated_at=:now WHERE id=:id",
-                          dict(vals, now=now, id=row["id"]))
+                with self.db.tx():
+                    self.db.x(f"UPDATE versions SET {sets}, removed=0, updated_at=:now WHERE id=:id",
+                              dict(vals, now=now, id=row["id"]))
+                    if row["project_id"] and row["user_id"] == uid:
+                        self._note(c, row, files, old)
                 vid = row["id"]
             else:
                 added += 1
@@ -201,6 +212,17 @@ class Ingest:
         return {"need_blobs": blobs.missing(texts), "need_pdfs": need_pdfs,
                 "need_thumbs": sorted((figures - have_fig) | ((covers - have_cov) - set(need_pdfs))),
                 "added": added, "changed": changed, "changed_ids": changed_ids}
+
+    def _note(self, c: dict[str, Any], v: dict[str, Any], files: list[dict[str, Any]], old: dict[str, Any]) -> None:
+        """A quiet line for what changed on disk. What was saved here is already known, so it isn't said twice."""
+        edited = [f["path"] for f in files if f.get("sha") and f.get("state") != "missing"
+                  and (f["path"] not in old or old[f["path"]] not in (None, f["sha"]))]
+        if v["removed"]:
+            self.core.activity.log(v["user_id"], SYSTEM, "version.back", v["root"], v["project_id"],
+                                   {"computer": c["name"], "roots": [v["root"]]}, quiet=True)
+        elif edited:
+            self.core.activity.go_on(v["user_id"], SYSTEM, "version.disk", v["root"], v["project_id"],
+                                     {"version_id": v["id"], "computer": c["name"], "paths": sorted(edited)[:50]})
 
     def set_refs(self, vid: int) -> None:
         v = self.db.one("SELECT files, pdf, pdf_sha FROM versions WHERE id=?", (vid,))

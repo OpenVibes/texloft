@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from .core import Core
 from .db import Invalid, NotFound, jdump, jload, marks
-from .deps import Ctx, current, need_full
+from .deps import Ctx, From, current, need_full
 from .store.library import is_text
 
 router = APIRouter(prefix="/api/v1")
@@ -59,9 +59,9 @@ class UndoIn(BaseModel):
 
 @router.get("/projects/{pid}/timeline")
 async def timeline(pid: int, request: Request, limit: int = Query(100, ge=1, le=500),
-                   ctx: Ctx = Depends(current)) -> dict[str, Any]:
+                   start: From = None, to: str | None = None, ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return {"moments": await core.history.timeline(core.lib(ctx.uid), pid, limit)}
+    return {"moments": await core.history.timeline(core.lib(ctx.uid), pid, limit, start, to)}
 
 
 @router.get("/projects/{pid}/moment")
@@ -98,9 +98,9 @@ async def compare_pdf(pid: int, body: ComparePdfIn, request: Request,
 
 @router.get("/leftovers")
 def list_leftovers(request: Request, project_id: int | None = Query(None), computer_id: int | None = Query(None),
-                   ctx: Ctx = Depends(current)) -> dict[str, Any]:
+                   start: From = None, to: str | None = None, ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return core.cleaning.list(core.lib(ctx.uid), project_id, computer_id)
+    return core.cleaning.list(core.lib(ctx.uid), project_id, computer_id, start, to)
 
 
 @router.post("/leftovers/clean")
@@ -113,9 +113,10 @@ async def clean_leftovers(request: Request, ctx: Ctx = Depends(need_full)) -> di
 
 
 @router.get("/trash")
-def list_trash(request: Request, ctx: Ctx = Depends(current)) -> dict[str, Any]:
+def list_trash(request: Request, start: From = None, to: str | None = None, by: str = "",
+               ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return core.cleaning.trash(core.lib(ctx.uid))
+    return core.cleaning.trash(core.lib(ctx.uid), start, to, by)
 
 
 @router.post("/trash/{tid}/restore")
@@ -266,9 +267,18 @@ async def patch_settings(request: Request, ctx: Ctx = Depends(need_full)) -> dic
 
 @router.get("/activity")
 def list_activity(request: Request, project_id: int | None = Query(None), limit: int = Query(60, ge=1, le=200),
-                  before: int | None = Query(None), ctx: Ctx = Depends(current)) -> dict[str, Any]:
+                  before: int | None = Query(None), start: From = None, to: str | None = None,
+                  ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return core.activity.list(core.lib(ctx.uid), project_id, limit, before)
+    return core.activity.list(core.lib(ctx.uid), project_id, limit, before, start, to)
+
+
+@router.get("/changes")
+def list_changes(request: Request, start: From = None, to: str | None = None, kinds: str = "", actor: str = "",
+                 limit: int = Query(50, ge=1, le=200), cursor: str | None = None, ctx: Ctx = Depends(current)) -> dict[str, Any]:
+    """Everything that was made, changed or deleted, newest first (docs/CHANGES.md)."""
+    core = _core(request)
+    return core.changes.list(core.lib(ctx.uid), start, to, kinds, actor, limit, cursor)
 
 
 @router.post("/activity/{aid}/undo")

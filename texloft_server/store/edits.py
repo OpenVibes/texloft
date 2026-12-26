@@ -132,31 +132,32 @@ class Edits:
             last = self.db.val("SELECT MAX(id) FROM states WHERE version_id=?", (v["id"],))
             return {"path": p, "sha": sha, "size": len(data), "modified_at": iso(f.get("mtime")),
                     "state_key": f"s{last}" if last else f"v{v['id']}"}
-        self.core.blobs.put(data, "source")
-        mtime = res.data.get("mtime") or time.time()
-        sitting = self._sitting(v, p, f, actor, message) if undoable and kind == "save" else None
-        if f and not sitting:
-            self._keep_start(v, p, f)
-        if f is None:
-            files = jload(v["files"], [])
-            files.append({"path": p, "abs": abs_, "kind": kind_of(p), "size": len(data), "mtime": mtime, "sha": sha,
-                          "state": "unused", "used_by": []})
-            self._set_files(v, files)
-        else:
-            self._update_entry(v, p, sha, len(data), mtime)
         if before_text is None and base_sha:
             before_text = self.core.blobs.text(base_sha)
         stats = diffing.compare(before_text or "", text) if before_text is not None else {"words_added": len(text.split()), "words_removed": 0}
-        if sitting:
-            state = self._go_on(v, sitting, sha, text, stats)
-        else:
-            state = self.save_state(v, kind, actor, message, stats)
-        if undoable and not sitting:
-            self.core.activity.log(v["user_id"], actor, "file.save" if f else "file.create", f"{posixpath.basename(p)}",
-                                   v["project_id"], {"version_id": v["id"], "path": p, "state": f"s{state}",
-                                                     "added": stats["words_added"], "removed": stats["words_removed"]},
-                                   {"op": "file.save", "version_id": v["id"], "path": p,
-                                    "before": f.get("sha") if f else None, "after": sha})
+        self.core.blobs.put(data, "source")
+        mtime = res.data.get("mtime") or time.time()
+        sitting = self._sitting(v, p, f, actor, message) if undoable and kind == "save" else None
+        with self.db.tx():
+            if f and not sitting:
+                self._keep_start(v, p, f)
+            if f is None:
+                files = jload(v["files"], [])
+                files.append({"path": p, "abs": abs_, "kind": kind_of(p), "size": len(data), "mtime": mtime, "sha": sha,
+                              "state": "unused", "used_by": []})
+                self._set_files(v, files)
+            else:
+                self._update_entry(v, p, sha, len(data), mtime)
+            if sitting:
+                state = self._go_on(v, sitting, sha, text, stats)
+            else:
+                state = self.save_state(v, kind, actor, message, stats)
+            if undoable and not sitting:
+                self.core.activity.log(v["user_id"], actor, "file.save" if f else "file.create", f"{posixpath.basename(p)}",
+                                       v["project_id"], {"version_id": v["id"], "path": p, "state": f"s{state}",
+                                                         "added": stats["words_added"], "removed": stats["words_removed"]},
+                                       {"op": "file.save", "version_id": v["id"], "path": p,
+                                        "before": f.get("sha") if f else None, "after": sha})
         self.changed(v, [p])
         self.core.builds.auto_on_save(v["id"], actor)
         return {"path": p, "sha": sha, "size": len(data), "modified_at": iso(mtime), "state_key": f"s{state}"}
@@ -167,7 +168,7 @@ class Edits:
         fill the history with one entry per pause; one sitting is one entry, and undoing it goes back to its start."""
         if message or not f or v["project_id"] is None:
             return None
-        a = self.db.one("SELECT * FROM activity WHERE project_id=? ORDER BY id DESC LIMIT 1", (v["project_id"],))
+        a = self.db.one("SELECT * FROM activity WHERE project_id=? AND quiet IS NULL ORDER BY id DESC LIMIT 1", (v["project_id"],))
         if not a or a["action"] != "file.save" or a["undone_at"] or (a["actor_id"], a["who"], a["via"]) != (
                 actor.user_id, actor.who[:80], actor.via):
             return None
@@ -262,12 +263,13 @@ class Edits:
         if is_text(entry) and len(data) <= 4 << 20:
             self.core.blobs.put(data, "source")
         files = jload(v["files"], []) + [entry]
-        self._set_files(v, files)
+        with self.db.tx():
+            self._set_files(v, files)
+            self.core.activity.log(v["user_id"], actor, "file.upload", posixpath.basename(p), v["project_id"],
+                                   {"version_id": v["id"], "path": p, "size": len(data)},
+                                   {"op": "file.unupload", "version_id": v["id"], "path": p, "sha": sha})
         if entry["kind"] == "figure":
             self.core.covers.want_figure(v["computer_id"], abs_, sha)
-        self.core.activity.log(v["user_id"], actor, "file.upload", posixpath.basename(p), v["project_id"],
-                               {"version_id": v["id"], "path": p, "size": len(data)},
-                               {"op": "file.unupload", "version_id": v["id"], "path": p, "sha": sha})
         self.changed(v, [p])
         lib = Library(self.core, v["user_id"])
         v2 = lib.version(v["id"])
@@ -288,11 +290,12 @@ class Edits:
         for x in files:
             if x.get("path") == p:
                 x.update(path=dest, abs=join(v["dir"], dest))
-        self._set_files(v, files)
-        if log:
-            self.core.activity.log(v["user_id"], actor, "file.move", f"{p} → {dest}", v["project_id"],
-                                   {"version_id": v["id"], "path": p, "to": dest},
-                                   {"op": "file.move", "version_id": v["id"], "path": dest, "to": p})
+        with self.db.tx():
+            self._set_files(v, files)
+            if log:
+                self.core.activity.log(v["user_id"], actor, "file.move", f"{p} → {dest}", v["project_id"],
+                                       {"version_id": v["id"], "path": p, "to": dest},
+                                       {"op": "file.move", "version_id": v["id"], "path": dest, "to": p})
         self.changed(v, [p, dest])
         return {"ok": True, "path": dest}
 
@@ -302,12 +305,13 @@ class Edits:
             raise Invalid("The root file can't be deleted here.")
         self.core.check_lent(v)
         res = await self.core.press(v["computer_id"], "trash_file", {"abs": join(v["dir"], p)})
-        trash_id = self.core.cleaning.record_file_trash(v, p, f, res.data)
-        files = [x for x in jload(v["files"], []) if x.get("path") != p]
-        self._set_files(v, files)
-        self.core.activity.log(v["user_id"], actor, "file.delete", posixpath.basename(p), v["project_id"],
-                               {"version_id": v["id"], "path": p},
-                               {"op": "file.trash", "trash_id": trash_id, "version_id": v["id"], "entry": f})
+        with self.db.tx():
+            trash_id = self.core.cleaning.record_file_trash(v, p, f, res.data)
+            files = [x for x in jload(v["files"], []) if x.get("path") != p]
+            self._set_files(v, files)
+            self.core.activity.log(v["user_id"], actor, "file.delete", posixpath.basename(p), v["project_id"],
+                                   {"version_id": v["id"], "path": p},
+                                   {"op": "file.trash", "trash_id": trash_id, "version_id": v["id"], "entry": f})
         self.changed(v, [p])
         return {"ok": True, "trash_id": trash_id}
 
@@ -367,13 +371,14 @@ class Edits:
             adopted_paths.append(dest)
             undo_entries.append({"path": dest, "sha": sha, "before": before_f})
         if adopted_paths:
-            self._set_files(v, files)
-            self.core.activity.log(
-                v["user_id"], actor, "file.adopt",
-                f"{len(adopted_paths)} file{'s' if len(adopted_paths) != 1 else ''}",
-                v["project_id"], {"version_id": v["id"], "paths": adopted_paths},
-                {"op": "file.adopt", "version_id": v["id"], "items": undo_entries},
-            )
+            with self.db.tx():
+                self._set_files(v, files)
+                self.core.activity.log(
+                    v["user_id"], actor, "file.adopt",
+                    f"{len(adopted_paths)} file{'s' if len(adopted_paths) != 1 else ''}",
+                    v["project_id"], {"version_id": v["id"], "paths": adopted_paths},
+                    {"op": "file.adopt", "version_id": v["id"], "items": undo_entries},
+                )
             self.changed(v, adopted_paths)
         lib = Library(self.core, v["user_id"])
         v2 = lib.version(v["id"])

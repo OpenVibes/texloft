@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from .core import Core
 from .db import Invalid, NotFound, jload
-from .deps import Ctx, current, need_full
+from .deps import Ctx, From, current, need_full
 from .store.library import scan_out
 
 router = APIRouter(prefix="/api/v1")
@@ -134,11 +134,14 @@ def list_projects(
     sort: str = Query("updated"),
     limit: int = Query(60, ge=1, le=200),
     cursor: str | None = Query(None),
+    start: From = None,
+    to: str | None = None,
+    by: str = "",
     ctx: Ctx = Depends(current),
 ) -> dict[str, Any]:
     core = _core(request)
     lib = core.lib(ctx.uid)
-    pids = lib.visible_project_ids()
+    pids = lib.projects_within(lib.visible_project_ids(), start, to, by)
     if not pids:
         return {"projects": [], "next_cursor": None, "total": 0,
                 "facets": {"kinds": {}, "statuses": {}, "tags": {}, "pdf": {}, "shared": 0, "hidden": 0}}
@@ -266,8 +269,9 @@ def split_project(pid: int, body: SplitIn, request: Request, ctx: Ctx = Depends(
 # ------------------------------------------------------------------ suggestions
 
 @router.get("/suggestions")
-def list_suggestions(request: Request, ctx: Ctx = Depends(current)) -> dict[str, Any]:
-    return {"suggestions": _core(request).lib(ctx.uid).suggestions_out()}
+def list_suggestions(request: Request, start: From = None, to: str | None = None,
+                     ctx: Ctx = Depends(current)) -> dict[str, Any]:
+    return {"suggestions": _core(request).lib(ctx.uid).suggestions_out(start=start, end=to)}
 
 
 @router.post("/suggestions/{sid}/accept")
@@ -302,9 +306,10 @@ def remove_share(pid: int, uid: int, request: Request, ctx: Ctx = Depends(need_f
 # ------------------------------------------------------------------ shelves
 
 @router.get("/shelves")
-def list_shelves(request: Request, ctx: Ctx = Depends(current)) -> dict[str, Any]:
+def list_shelves(request: Request, start: From = None, to: str | None = None, by: str = "",
+                 ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return {"shelves": core.projects.shelves(core.lib(ctx.uid))}
+    return {"shelves": core.projects.shelves(core.lib(ctx.uid), start, to, by)}
 
 
 @router.post("/shelves")
@@ -329,7 +334,7 @@ def delete_shelf(sid: int, request: Request, ctx: Ctx = Depends(need_full)) -> d
 @router.post("/shelves/{sid}/projects")
 def shelf_projects(sid: int, body: ShelfProjectsIn, request: Request, ctx: Ctx = Depends(need_full)) -> dict[str, Any]:
     core = _core(request)
-    return {"shelf": core.projects.shelf_projects(core.lib(ctx.uid), sid, body.add or [], body.remove or [])}
+    return {"shelf": core.projects.shelf_projects(core.lib(ctx.uid), sid, body.add or [], body.remove or [], ctx.actor)}
 
 
 # ------------------------------------------------------------------ home & search
@@ -420,7 +425,10 @@ def search(
     project_id: int | None = Query(None),
     kind: str | None = Query(None),
     limit: int = Query(40, ge=1, le=200),
+    start: From = None,
+    to: str | None = None,
+    by: str = "",
     ctx: Ctx = Depends(current),
 ) -> dict[str, Any]:
     core = _core(request)
-    return core.search.run(core.lib(ctx.uid), q, project_id, kind, limit)
+    return core.search.run(core.lib(ctx.uid), q, project_id, kind, limit, start, to, by)

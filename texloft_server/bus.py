@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 
 @dataclass(eq=False)
@@ -19,7 +19,8 @@ class Sub:
 
 
 class Bus:
-    def __init__(self) -> None:
+    def __init__(self, after: Callable[[Callable[[], Any]], None] | None = None) -> None:
+        self.after = after or (lambda fn: fn())     # DB.after: nobody hears of a change before it is saved
         self.loop: asyncio.AbstractEventLoop | None = None
         self.subs: set[Sub] = set()
         self._lock = threading.Lock()
@@ -39,8 +40,12 @@ class Bus:
 
     def publish(self, user_ids: Iterable[int | None], event: dict[str, Any]) -> None:
         to = {u for u in user_ids if u is not None}
+        if to and self.loop is not None:
+            self.after(lambda: self._send(to, event))
+
+    def _send(self, to: set[int], event: dict[str, Any]) -> None:
         loop = self.loop
-        if not to or loop is None or loop.is_closed():
+        if loop is None or loop.is_closed():
             return
         try:
             running = asyncio.get_running_loop()

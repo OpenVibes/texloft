@@ -52,9 +52,9 @@ class Builds:
                     self.db.x("UPDATE builds SET status='cancelled', finished_at=? WHERE id=?", (now, old["id"]))
                     self._event(old["id"], "build.finished")
             bid = self.db.x("INSERT INTO builds(user_id, version_id, project_id, computer_id, trigger, engine, clean, "
-                            "requested_by, queued_at, compare) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            "requested_by, queued_at, compare, actor_id, actor_via) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                             (v["user_id"], v["id"], v["project_id"], v["computer_id"], trigger, engine, 1 if clean else 0,
-                             actor.who, now, jdump(compare) if compare else None)).lastrowid
+                             actor.who, now, jdump(compare) if compare else None, actor.user_id, actor.via)).lastrowid
         self.done[bid] = cf.Future()
         self._event(bid, "build.queued")
         self.kick(v["computer_id"])
@@ -203,11 +203,13 @@ class Builds:
             problems.append(p)
         pdf = body.get("pdf") if isinstance(body.get("pdf"), dict) else None
         pages = (pdf or {}).get("pages") or parsed.get("pages")
-        self.db.x("UPDATE builds SET status=?, finished_at=?, seconds=?, engine=COALESCE(?, engine), sandboxed=?, "
-                  "pages=?, pdf_sha=?, errors=?, warnings=?, badboxes=?, leftovers_removed=?, problems=?, log=? WHERE id=?",
-                  (status, time.time(), _num(body.get("seconds")), body.get("engine"), 1 if body.get("sandboxed") else 0,
-                   pages, (pdf or {}).get("sha"), int(parsed.get("errors") or 0), int(parsed.get("warnings") or 0),
-                   int(parsed.get("badboxes") or 0), int(body.get("leftovers_removed") or 0), jdump(problems), log, bid))
+        with self.db.tx():
+            self.db.x("UPDATE builds SET status=?, finished_at=?, seconds=?, engine=COALESCE(?, engine), sandboxed=?, "
+                      "pages=?, pdf_sha=?, errors=?, warnings=?, badboxes=?, leftovers_removed=?, problems=?, log=? WHERE id=?",
+                      (status, time.time(), _num(body.get("seconds")), body.get("engine"), 1 if body.get("sandboxed") else 0,
+                       pages, (pdf or {}).get("sha"), int(parsed.get("errors") or 0), int(parsed.get("warnings") or 0),
+                       int(parsed.get("badboxes") or 0), int(body.get("leftovers_removed") or 0), jdump(problems), log, bid))
+            self._note(bid, ran=True)
         need: list[str] = []
         if pdf and pdf.get("sha"):
             self.core.blobs.set_refs(f"b:{bid}", [pdf["sha"]])
@@ -306,13 +308,35 @@ class Builds:
             return
         problems = [{"i": 0, "level": "error" if status != "cancelled" else "info", "path": None, "line": None,
                      "message": message, "hint": None, "excerpt": None, "package": None, "over_pt": None}]
-        self.db.x("UPDATE builds SET status=?, finished_at=?, problems=?, errors=?, log=? WHERE id=?",
-                  (status, time.time(), jdump(problems), 0 if status == "cancelled" else 1,
-                   "".join(self.live.pop(bid, [])) + f"\n{message}\n", bid))
+        with self.db.tx():
+            self.db.x("UPDATE builds SET status=?, finished_at=?, problems=?, errors=?, log=? WHERE id=?",
+                      (status, time.time(), jdump(problems), 0 if status == "cancelled" else 1,
+                       "".join(self.live.pop(bid, [])) + f"\n{message}\n", bid))
+            self._note(bid)
         self._event(bid, "build.finished")
         fut = self.done.pop(bid, None)
         if fut and not fut.done():
             fut.set_result(status)
+
+    def _note(self, bid: int, ran: bool = False) -> None:
+        """A line about a finished build. `ran`: LaTeX got to its end, so a failure is the document's."""
+        b = self.db.one("SELECT * FROM builds WHERE id=?", (bid,)) or {}
+        if b["status"] not in ("ok", "failed", "timeout"):
+            return
+        via = b["actor_via"] or {"agent": "mcp", "auto": "press"}.get(b["trigger"], "web")
+        actor = Actor(b["requested_by"] or "Texloft", via, b["actor_id"])
+        detail = {"version_id": b["version_id"], "trigger": b["trigger"], "pages": b["pages"], "warnings": b["warnings"]}
+        action = "build.done" if b["status"] == "ok" else "build.failed"
+        if action == "build.failed":
+            first = next((p for p in jload(b["problems"], []) if p.get("level") == "error"), {})
+            detail.update(problem=str(first.get("message") or "The build failed")[:200], ran=ran and b["trigger"] == "button")
+        root = self.db.val("SELECT root FROM versions WHERE id=?", (b["version_id"],)) or ""
+        log = self.core.activity
+        if b["trigger"] == "auto" and b["project_id"]:          # after every save: one line per sitting, no alert
+            log.go_on(b["user_id"], actor, action, root, b["project_id"], detail, f"build:{bid}")
+        else:
+            log.log(b["user_id"], actor, action, root, b["project_id"], detail, object=f"build:{bid}", quiet=True,
+                    alert=b["trigger"] in ("button", "agent"))
 
     def _event(self, bid: int, type_: str) -> None:
         b = self.db.one("SELECT * FROM builds WHERE id=?", (bid,))

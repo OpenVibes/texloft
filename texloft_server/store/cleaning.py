@@ -11,7 +11,9 @@ import time
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
-from ..db import Actor, Invalid, LoftError, NotFound, iso, jdump, jload, marks
+from ..changes import file_title
+from ..db import SYSTEM, Actor, Invalid, LoftError, NotFound, iso, jdump, jload, marks
+from ..timewords import within
 from .library import Library
 from .paths import stem
 
@@ -45,7 +47,9 @@ class Cleaning:
             out[(v["computer_id"], f"{v['dir']}/{stem(v['root'])}")] = v["project_id"]
         return out
 
-    def rows(self, lib: Library, project_id: Any = None, computer_id: Any = None) -> list[dict[str, Any]]:
+    def rows(self, lib: Library, project_id: Any = None, computer_id: Any = None, start: str | None = None,
+             end: str | None = None) -> list[dict[str, Any]]:
+        where, args = within(start, end, tz=self.core.changes.tz, created="mtime")
         comps = {c["id"]: c for c in self.db.q("SELECT id, name FROM computers WHERE user_id=?", (lib.uid,))}
         if computer_id not in (None, ""):
             lib.computer(computer_id)
@@ -55,8 +59,8 @@ class Cleaning:
         pmap = self._project_map(lib.uid)
         out = []
         ids = list(comps)
-        for r in self.db.q(f"SELECT * FROM leftovers WHERE computer_id IN ({marks(len(ids))}) ORDER BY computer_id, path",
-                           ids or [0]):
+        only = " AND ".join([f"computer_id IN ({marks(len(ids))})", *where])
+        for r in self.db.q(f"SELECT * FROM leftovers WHERE {only} ORDER BY computer_id, path", [*(ids or [0]), *args]):
             d = posixpath.dirname(r["path"])
             pid = pmap.get((r["computer_id"], f"{d}/{r['stem']}"))
             if project_id not in (None, "") and pid != int(project_id):
@@ -64,8 +68,9 @@ class Cleaning:
             out.append(dict(r, project_id=pid, computer=comps[r["computer_id"]]["name"]))
         return out
 
-    def list(self, lib: Library, project_id: Any = None, computer_id: Any = None) -> dict[str, Any]:
-        rows = self.rows(lib, project_id, computer_id)
+    def list(self, lib: Library, project_id: Any = None, computer_id: Any = None, start: str | None = None,
+             end: str | None = None) -> dict[str, Any]:
+        rows = self.rows(lib, project_id, computer_id, start, end)
         by_ext: dict[str, dict[str, int]] = defaultdict(lambda: {"files": 0, "bytes": 0})
         by_comp: dict[int, dict[str, Any]] = {}
         for r in rows:
@@ -173,11 +178,12 @@ class Cleaning:
         name = self.db.val("SELECT name FROM computers WHERE id=?", (t["computer_id"],))
         return {"id": t["id"], "computer_id": t["computer_id"], "computer": name, "at": iso(t["at"]), "files": t["files"],
                 "bytes": t["bytes"], "reason": t["reason"], "why": why(t), "paths": jload(t["paths"], [])[:50],
-                "expires_at": iso(t["expires_at"]), "project_id": t["project_id"], "kind": t["kind"]}
+                "expires_at": iso(t["expires_at"]), "project_id": t["project_id"], "kind": t["kind"], "created_at": iso(t["at"])}
 
-    def trash(self, lib: Library) -> dict[str, Any]:
-        rows = self.db.q("SELECT * FROM trash WHERE user_id=? AND gone=0 AND expires_at>? ORDER BY id DESC",
-                         (lib.uid, time.time()))
+    def trash(self, lib: Library, start: str | None = None, end: str | None = None, by: str = "") -> dict[str, Any]:
+        where, args = within(start, end, by, self.core.changes.tz, "at", "at")
+        rows = self.db.q(f"SELECT * FROM trash WHERE {' AND '.join(['user_id=? AND gone=0 AND expires_at>?', *where])} ORDER BY id DESC",
+                         (lib.uid, time.time(), *args))
         return {"entries": [self.entry_out(t) for t in rows], "bytes": sum(t["bytes"] for t in rows)}
 
     def record_file_trash(self, v: dict[str, Any], path: str, f: dict[str, Any] | None, data: dict[str, Any]) -> int:
@@ -195,19 +201,20 @@ class Cleaning:
         res = await self.core.press(t["computer_id"], "trash_restore", {"id": t["press_id"]}, timeout=60)
         skipped = res.data.get("skipped") or []
         skipped_paths = {s.get("path") for s in skipped if isinstance(s, dict)}
-        if skipped_paths:       # what couldn't go back stays in the trash
-            self.db.x("UPDATE trash SET files=?, paths=?, items=? WHERE id=?",
-                      (len(skipped_paths), jdump(sorted(str(x) for x in skipped_paths)),
-                       jdump([i for i in jload(t["items"], []) if i["path"] in skipped_paths]), t["id"]))
-        else:
-            self.db.x("UPDATE trash SET gone=1 WHERE id=?", (t["id"],))
-        for it in jload(t["items"], []):
-            if it["path"] not in skipped_paths:
-                self.core.ingest.leftovers(t["computer_id"], [it])
         restored = int(res.data.get("restored") if res.data.get("restored") is not None else t["files"] - len(skipped))
-        if log:
-            self.core.activity.log(lib.uid, actor, "trash.restore", f"{restored} file{'s' if restored != 1 else ''}",
-                                   t["project_id"], {"trash_id": t["id"]})
+        with self.db.tx():
+            if skipped_paths:       # what couldn't go back stays in the trash
+                self.db.x("UPDATE trash SET files=?, paths=?, items=? WHERE id=?",
+                          (len(skipped_paths), jdump(sorted(str(x) for x in skipped_paths)),
+                           jdump([i for i in jload(t["items"], []) if i["path"] in skipped_paths]), t["id"]))
+            else:
+                self.db.x("UPDATE trash SET gone=1 WHERE id=?", (t["id"],))
+            for it in jload(t["items"], []):
+                if it["path"] not in skipped_paths:
+                    self.core.ingest.leftovers(t["computer_id"], [it])
+            if log:
+                self.core.activity.log(lib.uid, actor, "trash.restore", f"{restored} file{'s' if restored != 1 else ''}",
+                                       t["project_id"], {"trash_id": t["id"]}, title=file_title(jload(t["paths"], []), t["files"]))
         self.core.bus.publish([lib.uid], {"type": "trash.changed"})
         return {"restored": restored, "skipped": skipped, "names": res.data.get("names") or []}
 
@@ -215,9 +222,11 @@ class Cleaning:
         t = lib.own("trash", tid, "trash entry")
         if not t["gone"]:
             await self.core.press(t["computer_id"], "trash_purge", {"id": t["press_id"]}, timeout=60)
-        self.db.x("UPDATE trash SET gone=1 WHERE id=?", (t["id"],))
-        self.core.activity.log(lib.uid, actor, "trash.purge", f"{t['files']} file{'s' if t['files'] != 1 else ''}",
-                               t["project_id"], {"bytes": t["bytes"]})
+        with self.db.tx():
+            self.db.x("UPDATE trash SET gone=1 WHERE id=?", (t["id"],))
+            self.core.activity.log(lib.uid, actor, "trash.purge", f"{t['files']} file{'s' if t['files'] != 1 else ''}",
+                                   t["project_id"], {"bytes": t["bytes"]}, object=f"trash:{t['id']}",
+                                   title=file_title(jload(t["paths"], []), t["files"]))
         self.core.bus.publish([lib.uid], {"type": "trash.changed"})
 
     async def _undo_clean(self, lib: Library, u: dict[str, Any], force: bool, a: Actor) -> dict[str, Any]:
@@ -232,7 +241,13 @@ class Cleaning:
         return {"restored": restored, "skipped": skipped}
 
     def sweep(self) -> None:
-        self.db.x("UPDATE trash SET gone=1 WHERE gone=0 AND expires_at<?", (time.time(),))
+        now = time.time()
+        with self.db.tx():
+            for t in self.db.q("SELECT * FROM trash WHERE gone=0 AND expires_at<? AND kind='file'", (now,)):      # leftovers go quietly
+                self.core.activity.log(t["user_id"], SYSTEM, "trash.expire", f"{t['files']} file{'s' if t['files'] != 1 else ''}",
+                                       t["project_id"], object=f"trash:{t['id']}", quiet=True,
+                                       title=file_title(jload(t["paths"], []), t["files"]))
+            self.db.x("UPDATE trash SET gone=1 WHERE gone=0 AND expires_at<?", (now,))
 
 
 def _int(x: Any) -> int:

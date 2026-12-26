@@ -47,7 +47,8 @@ class Search:
     def __init__(self, core: "Core"):
         self.core, self.db = core, core.db
 
-    def run(self, lib: Library, q: str, project_id: Any = None, kind: str | None = None, limit: int = 40) -> dict[str, Any]:
+    def run(self, lib: Library, q: str, project_id: Any = None, kind: str | None = None, limit: int = 40,
+            start: str | None = None, end: str | None = None, by: str = "") -> dict[str, Any]:
         limit = max(1, min(200, int(limit or 40)))
         match, words = fts_query(q)
         if kind not in (None, "", "tex", "bib"):
@@ -55,6 +56,7 @@ class Search:
         pids = lib.visible_project_ids()
         if project_id not in (None, ""):
             pids = [lib.project(project_id)["id"]]
+        pids = lib.projects_within(pids, start, end, by)
         if not pids:
             return {"projects": [], "hits": [], "total": 0}
         vrows = self.db.q(f"SELECT v.id, v.project_id, v.user_id, p.main_version_id FROM versions v JOIN projects p ON p.id=v.project_id "

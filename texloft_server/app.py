@@ -28,6 +28,7 @@ from .routes_more import router as more_router
 from .routes_press import router as press_router
 from .routes_versions import pdf_response, router as versions_router
 from .store.paths import stem
+from .timewords import BadTime
 
 WEB = Path(__file__).parent / "web"
 HTML_CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
@@ -108,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         loop = asyncio.get_running_loop()
         core.loop = loop
         core.bus.bind(loop)
+        core.notifier.start()
         tasks: list[asyncio.Task] = []
         if settings.run_background:
             tasks.append(asyncio.create_task(core.background()))
@@ -121,6 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         for t in tasks:
             with suppress(asyncio.CancelledError):
                 await t
+        await asyncio.to_thread(core.notifier.stop)
 
     app = FastAPI(title="Texloft", version=__version__, docs_url="/api/docs", redoc_url=None,
                   openapi_url="/api/openapi.json", lifespan=lifespan)
@@ -150,6 +153,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(LoftError)
     async def _err(_: Request, e: LoftError) -> JSONResponse:
         return JSONResponse(e.body(), status_code=e.status)
+
+    @app.exception_handler(BadTime)
+    async def _bad_time(_: Request, e: BadTime) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=400)
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_: Request, e: RequestValidationError) -> JSONResponse:

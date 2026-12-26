@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..auth import _h
 from ..db import Actor, Conflict, Forbidden, Invalid, NotFound, iso, jdump, jload, marks
+from ..timewords import within
 from .library import Library, lies_loose, watchers
 from .regroup import key
 
@@ -135,13 +136,13 @@ class Projects:
                 if v:
                     self.db.x("DELETE FROM rules WHERE user_id=? AND kind='title' AND a=?", (p["user_id"], self._vkey(v)))
                     self._rule(p["user_id"], "title", self._vkey(v), value=sets["title"])
-        after = lib.project(p["id"])
-        if log:
-            fields = sorted(before)
-            self.core.activity.log(p["user_id"], actor, "project.update", after["title"], p["id"],
-                                   {"fields": fields},
-                                   {"op": "project.update", "project_id": p["id"], "before": before,
-                                    "after": self.snapshot(lib, after, fields)})
+            after = lib.project(p["id"])
+            if log:
+                fields = sorted(before)
+                self.core.activity.log(p["user_id"], actor, "project.update", after["title"], p["id"],
+                                       {"fields": fields},
+                                       {"op": "project.update", "project_id": p["id"], "before": before,
+                                        "after": self.snapshot(lib, after, fields)})
         self._changed(after)
         return after
 
@@ -180,8 +181,8 @@ class Projects:
                 self._rule(lib.uid, "main", self._vkey(v))
                 self.db.x("UPDATE projects SET main_version_id=?, main_pinned=1 WHERE id=?", (v["id"], p["id"]))
                 target = v["label"] or v["root"]
-        self.core.activity.log(lib.uid, actor, "project.main", f"{p['title']}: {target}", p["id"], {"version_id": version_id},
-                               {"op": "project.main", "project_id": p["id"], "before": before, "rules": old_rules})
+            self.core.activity.log(lib.uid, actor, "project.main", f"{p['title']}: {target}", p["id"], {"version_id": version_id},
+                                   {"op": "project.main", "project_id": p["id"], "before": before, "rules": old_rules})
         self.core.updater.request(lib.uid, delay=0.2)
         out = lib.project(p["id"])
         self._changed(out)
@@ -240,10 +241,10 @@ class Projects:
                 self.db.x("DELETE FROM projects WHERE id=?", (o["id"],))
             self.db.x("DELETE FROM suggestions WHERE user_id=? AND a IN (SELECT id FROM versions WHERE project_id=?) "
                       "AND b IN (SELECT id FROM versions WHERE project_id=?)", (lib.uid, into_p["id"], into_p["id"]))
-        self.core.activity.log(lib.uid, actor, f"project.{why}", f"{len(ids)} projects into {into_p['title']}", into_p["id"],
-                               {"projects": ids},
-                               {"op": "project.merge", "into": into_p["id"], "moved": moved, "gone": gone,
-                                "rules": rules_added, "apart": apart_removed})
+            self.core.activity.log(lib.uid, actor, f"project.{why}", f"{len(ids)} projects into {into_p['title']}", into_p["id"],
+                                   {"projects": ids},
+                                   {"op": "project.merge", "into": into_p["id"], "moved": moved, "gone": gone,
+                                    "rules": rules_added, "apart": apart_removed})
         self.core.updater.request(lib.uid, delay=0.2)
         self.core.bus.publish([lib.uid], {"type": "library.changed", "project_ids": ids})
         return lib.project(into_p["id"])
@@ -309,10 +310,10 @@ class Projects:
             rules.append(self._rule(lib.uid, "title", self._vkey(main), value=new_title))
             if p["main_version_id"] in {v["id"] for v in out_vs}:
                 self.db.x("UPDATE projects SET main_version_id=?, main_pinned=0 WHERE id=?", (stay[0]["id"], p["id"]))
-        self.core.activity.log(lib.uid, actor, "project.split", f"{new_title} from {p['title']}", p["id"],
-                               {"new_project_id": npid, "versions": sorted(want)},
-                               {"op": "project.split", "from": p["id"], "new": npid, "versions": [v["id"] for v in out_vs],
-                                "rules": rules, "main_before": p["main_version_id"]})
+            self.core.activity.log(lib.uid, actor, "project.split", f"{new_title} from {p['title']}", p["id"],
+                                   {"new_project_id": npid, "versions": sorted(want)},
+                                   {"op": "project.split", "from": p["id"], "new": npid, "versions": [v["id"] for v in out_vs],
+                                    "rules": rules, "main_before": p["main_version_id"]}, title=new_title)
         self.core.updater.request(lib.uid, delay=0.2)
         self.core.bus.publish([lib.uid], {"type": "library.changed", "project_ids": [p["id"], npid]})
         return lib.project(npid)
@@ -350,16 +351,18 @@ class Projects:
             return lib.project(pa)
         count = {pid: self.db.val("SELECT COUNT(*) FROM versions WHERE project_id=?", (pid,), default=0) for pid in (pa, pb)}
         into = pa if (count[pa], -pa) >= (count[pb], -pb) else pb
-        self.db.x("DELETE FROM suggestions WHERE id=?", (s["id"],))
-        return self.merge(lib, [pa, pb], into, actor, why="accept")
+        with self.db.tx():
+            self.db.x("DELETE FROM suggestions WHERE id=?", (s["id"],))
+            return self.merge(lib, [pa, pb], into, actor, why="accept")
 
     def dismiss(self, lib: Library, sid: Any, actor: Actor) -> dict[str, Any]:
         s = self._suggestion(lib, sid)
-        rid = self._rule(lib.uid, "apart", self._vkey(s["va"]), self._vkey(s["vb"]))
-        self.db.x("DELETE FROM suggestions WHERE id=?", (s["id"],))
-        self.core.activity.log(lib.uid, actor, "suggestion.dismiss",
-                               f"{s['va']['root']} and {s['vb']['root']} stay apart", s["va"]["project_id"],
-                               {"versions": [s["a"], s["b"]]}, {"op": "rules.drop", "rules": [rid]})
+        with self.db.tx():
+            rid = self._rule(lib.uid, "apart", self._vkey(s["va"]), self._vkey(s["vb"]))
+            self.db.x("DELETE FROM suggestions WHERE id=?", (s["id"],))
+            self.core.activity.log(lib.uid, actor, "suggestion.dismiss",
+                                   f"{s['va']['root']} and {s['vb']['root']} stay apart", s["va"]["project_id"],
+                                   {"versions": [s["a"], s["b"]]}, {"op": "rules.drop", "rules": [rid]})
         self.core.updater.request(lib.uid, delay=0.2)
         return {"ok": True}
 
@@ -389,10 +392,10 @@ class Projects:
                 self.db.x("DELETE FROM rules WHERE user_id=? AND kind='relation' AND a=?", (lib.uid, k))
                 self._rule(lib.uid, "relation", k, value=body["relation"])
                 self.db.x("UPDATE versions SET relation=? WHERE id=?", (body["relation"], v["id"]))
-        if log:
-            self.core.activity.log(lib.uid, actor, "version.update", v["label"] or v["root"], v["project_id"],
-                                   {"version_id": v["id"], **{x: body[x] for x in ("label", "relation") if x in body}},
-                                   {"op": "version.update", "version_id": v["id"], "before": before})
+            if log:
+                self.core.activity.log(lib.uid, actor, "version.update", v["label"] or v["root"], v["project_id"],
+                                       {"version_id": v["id"], **{x: body[x] for x in ("label", "relation") if x in body}},
+                                       {"op": "version.update", "version_id": v["id"], "before": before})
         self.core.updater.request(lib.uid, delay=0.5)
         return lib.version(v["id"])
 
@@ -411,9 +414,11 @@ class Projects:
 
     # ------------------------------------------------------------------ shelves
 
-    def shelves(self, lib: Library) -> list[dict[str, Any]]:
+    def shelves(self, lib: Library, start: str | None = None, end: str | None = None, by: str = "") -> list[dict[str, Any]]:
+        where, args = within(start, end, by, self.core.changes.tz, updated="COALESCE(updated_at, created_at)")
         out = []
-        for s in self.db.q("SELECT * FROM shelves WHERE user_id=? ORDER BY name COLLATE NOCASE", (lib.uid,)):
+        for s in self.db.q(f"SELECT * FROM shelves WHERE {' AND '.join(['user_id=?', *where])} ORDER BY name COLLATE NOCASE",
+                           (lib.uid, *args)):
             pids = self.db.col("SELECT sp.project_id FROM shelf_projects sp JOIN projects p ON p.id=sp.project_id "
                                "WHERE sp.shelf_id=? ORDER BY p.updated_at DESC", (s["id"],))
             pids = [pid for pid in pids if self._can_see(lib, pid)]
@@ -425,7 +430,8 @@ class Projects:
                     covers.append(url)
                 if len(covers) == 3:
                     break
-            out.append({"id": s["id"], "name": s["name"], "color": s["color"], "projects": len(pids), "covers": covers})
+            out.append({"id": s["id"], "name": s["name"], "color": s["color"], "projects": len(pids), "covers": covers,
+                        "created_at": iso(s["created_at"]), "updated_at": iso(s["updated_at"] or s["created_at"])})
         return out
 
     def _can_see(self, lib: Library, pid: int) -> bool:
@@ -453,24 +459,32 @@ class Projects:
         sets = self.shelf_fields(body)
         if "name" not in sets:
             raise Invalid("Give the shelf a name.")
-        sid = self.db.x("INSERT INTO shelves(user_id, name, color, created_at) VALUES(?,?,?,?)",
-                        (lib.uid, sets["name"], sets.get("color"), time.time())).lastrowid
-        self.core.activity.log(lib.uid, actor, "shelf.create", sets["name"])
+        now = time.time()
+        with self.db.tx():
+            sid = self.db.x("INSERT INTO shelves(user_id, name, color, created_at, updated_at) VALUES(?,?,?,?,?)",
+                            (lib.uid, sets["name"], sets.get("color"), now, now)).lastrowid
+            self.core.activity.log(lib.uid, actor, "shelf.create", sets["name"], object=f"shelf:{sid}")
         return next(s for s in self.shelves(lib) if s["id"] == sid)
 
     def edit_shelf(self, lib: Library, sid: Any, body: dict[str, Any], actor: Actor) -> dict[str, Any]:
         s = lib.own("shelves", sid, "shelf")
         sets = self.shelf_fields(body)
-        if sets:
-            self.db.x(f"UPDATE shelves SET {', '.join(f'{k}=?' for k in sets)} WHERE id=?", [*sets.values(), s["id"]])
+        if any(sets[k] != s[k] for k in sets):
+            with self.db.tx():
+                self.db.x(f"UPDATE shelves SET {', '.join(f'{k}=?' for k in sets)}, updated_at=? WHERE id=?",
+                          [*sets.values(), time.time(), s["id"]])
+                was = s["name"] if sets.get("name", s["name"]) != s["name"] else None
+                self.core.activity.log(lib.uid, actor, "shelf.update", sets.get("name") or s["name"], None, {"was": was},
+                                       object=f"shelf:{s['id']}", quiet=True)
         return next(x for x in self.shelves(lib) if x["id"] == s["id"])
 
     def delete_shelf(self, lib: Library, sid: Any, actor: Actor) -> None:
         s = lib.own("shelves", sid, "shelf")
         members = self.db.col("SELECT project_id FROM shelf_projects WHERE shelf_id=?", (s["id"],))
-        self.db.x("DELETE FROM shelves WHERE id=?", (s["id"],))
-        self.core.activity.log(lib.uid, actor, "shelf.delete", s["name"], None, {"projects": len(members)},
-                               {"op": "shelf.restore", "shelf": s, "projects": members})
+        with self.db.tx():
+            self.db.x("DELETE FROM shelves WHERE id=?", (s["id"],))
+            self.core.activity.log(lib.uid, actor, "shelf.delete", s["name"], None, {"projects": len(members)},
+                                   {"op": "shelf.restore", "shelf": s, "projects": members})
 
     def _undo_shelf(self, lib: Library, u: dict[str, Any], force: bool, a: Actor) -> dict[str, Any]:
         s = u["shelf"]
@@ -484,13 +498,17 @@ class Projects:
                           (s["id"], pid))
         return {"shelf_id": s["id"]}
 
-    def shelf_projects(self, lib: Library, sid: Any, add: list[Any], remove: list[Any]) -> dict[str, Any]:
+    def shelf_projects(self, lib: Library, sid: Any, add: list[Any], remove: list[Any], actor: Actor) -> dict[str, Any]:
         s = lib.own("shelves", sid, "shelf")
-        for pid in add or []:
-            p = lib.project(pid)
-            self.db.x("INSERT OR IGNORE INTO shelf_projects(shelf_id, project_id) VALUES(?,?)", (s["id"], p["id"]))
-        for pid in remove or []:
-            self.db.x("DELETE FROM shelf_projects WHERE shelf_id=? AND project_id=?", (s["id"], _int(pid)))
+        with self.db.tx():
+            put = [self.db.x("INSERT OR IGNORE INTO shelf_projects(shelf_id, project_id) VALUES(?,?)",
+                             (s["id"], lib.project(pid)["id"])).rowcount for pid in add or []]
+            gone = [self.db.x("DELETE FROM shelf_projects WHERE shelf_id=? AND project_id=?", (s["id"], _int(pid))).rowcount
+                    for pid in remove or []]
+            if sum(put) + sum(gone):
+                self.db.x("UPDATE shelves SET updated_at=? WHERE id=?", (time.time(), s["id"]))
+                self.core.activity.log(lib.uid, actor, "shelf.update", s["name"], None, {"add": sum(put), "remove": sum(gone)},
+                                       object=f"shelf:{s['id']}", quiet=True)
         return next(x for x in self.shelves(lib) if x["id"] == s["id"])
 
     # ------------------------------------------------------------------ shares and links
@@ -511,9 +529,10 @@ class Projects:
             raise Invalid("That's you.")
         if role == "editor":
             self._ready_for_editors(p)
-        self.db.x("INSERT INTO shares(project_id, user_id, role, created_at) VALUES(?,?,?,?) "
-                  "ON CONFLICT(project_id, user_id) DO UPDATE SET role=excluded.role", (p["id"], u["id"], role, time.time()))
-        self.core.activity.log(lib.uid, actor, "project.share", f"{p['title']} with {u['email']}", p["id"], {"role": role})
+        with self.db.tx():
+            self.db.x("INSERT INTO shares(project_id, user_id, role, created_at) VALUES(?,?,?,?) "
+                      "ON CONFLICT(project_id, user_id) DO UPDATE SET role=excluded.role", (p["id"], u["id"], role, time.time()))
+            self.core.activity.log(lib.uid, actor, "project.share", f"{p['title']} with {u['email']}", p["id"], {"role": role})
         self.core.bus.publish([u["id"]], {"type": "library.changed", "project_ids": [p["id"]]})
         return self.shares(p)
 
@@ -532,9 +551,10 @@ class Projects:
 
     def unshare(self, lib: Library, pid: Any, user_id: Any, actor: Actor) -> None:
         p = lib.project(pid, "own")
-        if not self.db.x("DELETE FROM shares WHERE project_id=? AND user_id=?", (p["id"], _int(user_id))).rowcount:
-            raise NotFound("It isn't shared with that person.")
-        self.core.activity.log(lib.uid, actor, "project.unshare", p["title"], p["id"], {"user_id": _int(user_id)})
+        with self.db.tx():
+            if not self.db.x("DELETE FROM shares WHERE project_id=? AND user_id=?", (p["id"], _int(user_id))).rowcount:
+                raise NotFound("It isn't shared with that person.")
+            self.core.activity.log(lib.uid, actor, "project.unshare", p["title"], p["id"], {"user_id": _int(user_id)})
         self.core.bus.publish([_int(user_id)], {"type": "library.changed", "project_ids": [p["id"]]})
 
     def make_link(self, lib: Library, vid: Any, days: Any, actor: Actor) -> dict[str, Any]:
@@ -547,24 +567,29 @@ class Projects:
             raise Invalid("days is a number of days.") from None
         raw = secrets.token_urlsafe(18)
         now = time.time()
-        lid = self.db.x("INSERT INTO share_links(user_id, project_id, version_id, hash, created_at, expires_at) VALUES(?,?,?,?,?,?)",
-                        (v["user_id"], v["project_id"], v["id"], _h(raw), now, now + d * 86400)).lastrowid
-        self.core.activity.log(v["user_id"], actor, "link.create", v["label"] or v["root"], v["project_id"], {"days": d})
+        with self.db.tx():
+            lid = self.db.x("INSERT INTO share_links(user_id, project_id, version_id, hash, created_at, expires_at) VALUES(?,?,?,?,?,?)",
+                            (v["user_id"], v["project_id"], v["id"], _h(raw), now, now + d * 86400)).lastrowid
+            self.core.activity.log(v["user_id"], actor, "link.create", v["label"] or v["root"], v["project_id"], {"days": d},
+                                   object=f"link:{lid}")
         return {"id": lid, "url_path": f"/s/{raw}", "expires_at": iso(now + d * 86400)}
 
-    def links(self, lib: Library, pid: Any) -> list[dict[str, Any]]:
+    def links(self, lib: Library, pid: Any, start: str | None = None, end: str | None = None) -> list[dict[str, Any]]:
         p = lib.project(pid)
+        where, args = within(start, end, tz=self.core.changes.tz)
         return [{"id": r["id"], "version_id": r["version_id"], "created_at": iso(r["created_at"]),
                  "expires_at": iso(r["expires_at"]), "opens": r["opens"]}
-                for r in self.db.q("SELECT * FROM share_links WHERE project_id=? ORDER BY id DESC", (p["id"],))]
+                for r in self.db.q(f"SELECT * FROM share_links WHERE {' AND '.join(['project_id=?', *where])} ORDER BY id DESC",
+                                   (p["id"], *args))]
 
     def drop_link(self, lib: Library, lid: Any, actor: Actor) -> None:
         r = self.db.one("SELECT * FROM share_links WHERE id=?", (_int(lid),))
         if not r:
             raise NotFound("No such link.")
         lib.project(r["project_id"], "edit")
-        self.db.x("DELETE FROM share_links WHERE id=?", (r["id"],))
-        self.core.activity.log(r["user_id"], actor, "link.delete", f"link {r['id']}", r["project_id"])
+        with self.db.tx():
+            self.db.x("DELETE FROM share_links WHERE id=?", (r["id"],))
+            self.core.activity.log(r["user_id"], actor, "link.delete", f"link {r['id']}", r["project_id"])
 
     def open_link(self, raw: str) -> tuple[dict[str, Any], dict[str, Any]]:
         r = self.db.one("SELECT * FROM share_links WHERE hash=?", (_h(raw or ""),))

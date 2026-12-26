@@ -12,7 +12,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
+
+from .notify import init_outbox
 
 SCHEMA_VERSION = 1
 
@@ -267,6 +269,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(text, uid UNINDEXED, vid UNIND
   tokenize='unicode61 remove_diacritics 2');
 """
 
+# Columns that came after 0.2.0: (table, column, type). They may be null, so an older version can still open the file.
+ADDED = [("shelves", "updated_at", "REAL"), ("computers", "updated_at", "REAL"),
+         ("builds", "actor_id", "INTEGER"), ("builds", "actor_via", "TEXT"),      # who asked for it; `requested_by` is a name
+         ("activity", "object", "TEXT"), ("activity", "title", "TEXT"),
+         ("activity", "quiet", "INTEGER")]          # 1: only `changes` shows the line, GET /activity stays as it was
+
 # version -> statements that bring a database at that version one step up
 MIGRATIONS: dict[int, list[str]] = {}
 
@@ -329,6 +337,7 @@ class Actor:
     who: str
     via: str
     user_id: int | None = None
+    kind: str | None = None                         # me | agent | app, where `via` alone doesn't say
 
 
 SYSTEM = Actor("Texloft", "press")
@@ -360,6 +369,7 @@ class DB:
         c = sqlite3.connect(self.path, timeout=30)
         c.execute("PRAGMA journal_mode=WAL")
         c.executescript(SCHEMA)
+        init_outbox(c)
         c.execute("BEGIN IMMEDIATE")
         row = c.execute("SELECT version FROM schema_version").fetchone()
         if row is None:
@@ -371,6 +381,9 @@ class DB:
                     c.execute(sql)
                 v += 1
             c.execute("UPDATE schema_version SET version=?", (v,))
+        for table, column, kind in ADDED:
+            if column not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         c.commit()
         c.close()
 
@@ -382,8 +395,15 @@ class DB:
             c.execute("PRAGMA foreign_keys=ON")
             c.execute("PRAGMA synchronous=NORMAL")
             c.execute("PRAGMA busy_timeout=30000")
-            self._local.c = c
+            self._local.c, self._local.after = c, []
         return c
+
+    def after(self, fn: Callable[[], Any]) -> None:
+        """Run `fn` once the open transaction is saved (never, if it fails); at once when there is none."""
+        if self.conn().in_transaction:
+            self._local.after.append(fn)
+        else:
+            fn()
 
     def q(self, sql: str, args: tuple | list | dict = ()) -> list[dict[str, Any]]:
         return [dict(r) for r in self.conn().execute(sql, args).fetchall()]
@@ -413,8 +433,12 @@ class DB:
             yield c
             c.execute("COMMIT")
         except BaseException:
+            self._local.after = []
             c.execute("ROLLBACK")
             raise
+        done, self._local.after = self._local.after, []
+        for fn in done:
+            fn()
 
     def meta(self, key: str, default: Any = None) -> Any:
         return jload(self.val("SELECT value FROM meta WHERE key=?", (key,)), default)

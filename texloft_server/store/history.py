@@ -11,6 +11,7 @@ from .. import diffing
 from ..db import Actor, Invalid, NotFound, iso, jload
 from ..hub import Offline, PressError, Timeout
 from ..tex import parse
+from ..timewords import span, within
 from .library import Library, is_text
 
 if TYPE_CHECKING:
@@ -39,16 +40,23 @@ class History:
     def _versions(self, p: dict[str, Any]) -> list[dict[str, Any]]:
         return self.db.q("SELECT * FROM versions WHERE project_id=? AND copy_of IS NULL ORDER BY ordinal, id", (p["id"],))
 
-    async def timeline(self, lib: Library, pid: Any, limit: int = 100) -> list[dict[str, Any]]:
+    async def timeline(self, lib: Library, pid: Any, limit: int = 100, start: str | None = None,
+                       end: str | None = None) -> list[dict[str, Any]]:
         p = lib.project(pid)
+        tz = self.core.changes.tz
+        where, args = within(start, end, tz=tz, created="at")
         versions = self._versions(p)
         out = [self._version_moment(p, v) for v in reversed(versions)]    # newest first, also when dates are equal
-        for s in self.db.q("SELECT * FROM states WHERE project_id=? ORDER BY id DESC LIMIT ?", (p["id"], max(1, limit))):
+        for s in self.db.q(f"SELECT * FROM states WHERE {' AND '.join(['project_id=?', *where])} ORDER BY id DESC LIMIT ?",
+                           (p["id"], *args, max(1, limit))):
             out.append(self._state_moment(p, s))
         main = next((v for v in versions if v["id"] == p["main_version_id"]), None)
         if main and jload(main["git"]):
             for c in await self._commits(main):
                 out.append(self._commit_moment(main, c))
+        if where:                                   # versions and commits aren't in one table: by the time they show
+            a, b = (iso(t) for t in span(start, end, tz))
+            out = [m for m in out if m["at"] and (a is None or m["at"] >= a) and (b is None or m["at"] < b)]
         out.sort(key=lambda m: m["at"] or "", reverse=True)
         return out[:max(1, min(500, limit))]
 

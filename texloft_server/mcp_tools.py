@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from fastapi import FastAPI
-from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import JSONResponse
@@ -20,8 +19,10 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .core import Core
 from .db import Actor, Conflict, Forbidden, Invalid, LoftError, NotFound, jload
+from .mcp_from import RANGE_SENTENCE, By, From, Server, To
 from .routes_versions import _references_for, _run_checks
 from .store.library import Library
+from .timewords import BadTime
 
 INSTRUCTIONS = """Texloft is the user's self-hosted library of LaTeX documents across their computers.
 
@@ -32,6 +33,8 @@ INSTRUCTIONS = """Texloft is the user's self-hosted library of LaTeX documents a
   `new_project`, `update_project`, `merge_projects`, `split_versions`, `set_main_version`,
   `clean_leftovers`, `restore`, `scan` and `undo`.
 - Every write is recorded in the user's activity log and can be undone.
+- """ + RANGE_SENTENCE + """
+  Lists and searches take `from`, `to` and mostly `by` too.
 """
 
 
@@ -50,7 +53,8 @@ class Caller:
 
     @property
     def actor(self) -> Actor:
-        return Actor(self.token["name"] or self.user.get("name") or self.user["email"], "mcp", self.uid)
+        return Actor(self.token["name"] or self.user.get("name") or self.user["email"], "mcp", self.uid,
+                     "agent" if self.token["kind"] == "key" else "me")
 
 
 _caller: contextvars.ContextVar[Caller | None] = contextvars.ContextVar("texloft_mcp", default=None)
@@ -147,10 +151,10 @@ class Tools:
             "deadlines": sorted([p for p in projs if p["deadline"]], key=lambda p: p["deadline"])[:8],
         }
 
-    async def list_projects(self, c: Caller, q: str = "", kind: str = "", status: str = "",
-                            shelf: str = "") -> dict[str, Any]:
+    async def list_projects(self, c: Caller, q: str = "", kind: str = "", status: str = "", shelf: str = "",
+                            start: str = "", end: str = "", by: str = "") -> dict[str, Any]:
         lib = self._lib(c)
-        pids = lib.visible_project_ids()
+        pids = lib.projects_within(lib.visible_project_ids(), start, end, by)
         rows = self.core.db.q(f"SELECT * FROM projects WHERE id IN ({','.join('?' * len(pids))})", pids) if pids else []
         items = [p for p in lib.projects_out(rows) if not p["hidden"] and (not p["part_of"] or kind == "figure")]
         ql = q.strip().lower()
@@ -199,10 +203,11 @@ class Tools:
         return {"version_id": v["id"], "title": vd["title"], "outline": vd["outline"],
                 "abstract": vd["abstract"], "todos": vd["todos"]}
 
-    async def search(self, c: Caller, q: str, project: int | str | None = None) -> dict[str, Any]:
+    async def search(self, c: Caller, q: str, project: int | str | None = None, start: str = "", end: str = "",
+                     by: str = "") -> dict[str, Any]:
         lib = self._lib(c)
         pid = self._find_project(lib, project)["id"] if project not in (None, "") else None
-        return self.core.search.run(lib, q, project_id=pid)
+        return self.core.search.run(lib, q, project_id=pid, start=start, end=end, by=by)
 
     async def list_assets(self, c: Caller, project: int | str, state: str | None = None) -> dict[str, Any]:
         lib = self._lib(c)
@@ -216,10 +221,14 @@ class Tools:
         v = self._find_version(lib, p)
         return _references_for(self.core, lib, v)
 
-    async def timeline(self, c: Caller, project: int | str) -> dict[str, Any]:
+    async def timeline(self, c: Caller, project: int | str, start: str = "", end: str = "") -> dict[str, Any]:
         lib = self._lib(c)
         p = self._find_project(lib, project)
-        return {"moments": await self.core.history.timeline(lib, p["id"], 100)}
+        return {"moments": await self.core.history.timeline(lib, p["id"], 100, start, end)}
+
+    async def changes(self, c: Caller, start: str = "", end: str = "", kinds: list[str] | None = None, actor: str = "",
+                      limit: int = 50, cursor: str = "") -> dict[str, Any]:
+        return self.core.changes.list(self._lib(c), start, end, kinds, actor, limit, cursor or None)
 
     async def compare_versions(self, c: Caller, project: int | str, a: str, b: str) -> dict[str, Any]:
         lib = self._lib(c)
@@ -236,14 +245,14 @@ class Tools:
         v = self._find_version(lib, p)
         return await _run_checks(self.core, lib, v)
 
-    async def leftovers(self, c: Caller, project: int | str | None = None) -> dict[str, Any]:
+    async def leftovers(self, c: Caller, project: int | str | None = None, start: str = "", end: str = "") -> dict[str, Any]:
         lib = self._lib(c)
         pid = self._find_project(lib, project, "own")["id"] if project not in (None, "") else None
-        return self.core.cleaning.list(lib, project_id=pid)
+        return self.core.cleaning.list(lib, project_id=pid, start=start, end=end)
 
-    async def list_computers(self, c: Caller) -> dict[str, Any]:
+    async def list_computers(self, c: Caller, start: str = "", end: str = "", by: str = "") -> dict[str, Any]:
         lib = self._lib(c)
-        return {"computers": [lib.computer_out(x) for x in lib.computers()]}
+        return {"computers": [lib.computer_out(x) for x in lib.computers(start, end, by)]}
 
     # ------------------------------------------------------------------ write tools
 
@@ -387,8 +396,8 @@ class McpAuth:
             _caller.reset(reset)
 
 
-def _build(tools: Tools, scope_name: str) -> FastMCP:
-    mcp = FastMCP(name="Texloft", instructions=INSTRUCTIONS, stateless_http=True, streamable_http_path="/",
+def _build(tools: Tools, scope_name: str) -> Server:
+    mcp = Server(name="Texloft", instructions=INSTRUCTIONS, stateless_http=True, streamable_http_path="/",
                   transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
     def caller() -> Caller:
@@ -403,15 +412,26 @@ def _build(tools: Tools, scope_name: str) -> FastMCP:
             return json.dumps(res, ensure_ascii=False, default=str)
         except LoftError as e:
             raise ToolError(e.detail) from e
+        except BadTime as e:
+            raise ToolError(str(e)) from e
 
     # Read tools
     @mcp.tool(description="Library summary: counts, recent projects, upcoming deadlines.")
     async def overview() -> str:
         return await call(tools.overview)
 
-    @mcp.tool(description="List projects filtered by query q, kind, status, or shelf name/id.")
-    async def list_projects(q: str = "", kind: str = "", status: str = "", shelf: str = "") -> str:
-        return await call(tools.list_projects, q, kind, status, shelf)
+    @mcp.tool(description="Everything that was made, changed or deleted in the library, newest first: documents, files, builds, "
+                          "versions found or changed on a computer, shelves. from/to as in `yesterday` or `last 7 days`; kinds such "
+                          "as `build.failed`, `file` or `project.created`; actor me, agent, app or a name; pass next_cursor back as cursor.")
+    async def changes(from_: From = "", to: To = "", kinds: list[str] | None = None, actor: str = "", limit: int = 50,
+                      cursor: str = "") -> str:
+        return await call(tools.changes, from_, to, kinds, actor, limit, cursor)
+
+    @mcp.tool(description="List projects filtered by query q, kind, status, or shelf name/id, and by time "
+                          "(by=updated: the newest change of a source file).")
+    async def list_projects(q: str = "", kind: str = "", status: str = "", shelf: str = "", from_: From = "", to: To = "",
+                            by: By = "") -> str:
+        return await call(tools.list_projects, q, kind, status, shelf, from_, to, by)
 
     @mcp.tool(description="Project detail by id or title: versions, files summary and last build.")
     async def get_project(project: str) -> str:
@@ -425,9 +445,10 @@ def _build(tools: Tools, scope_name: str) -> FastMCP:
     async def outline(project: str, version: str = "") -> str:
         return await call(tools.outline, project, version or None)
 
-    @mcp.tool(description="Full-text search across LaTeX and BibTeX sources, optionally limited to one project.")
-    async def search(q: str, project: str = "") -> str:
-        return await call(tools.search, q, project or None)
+    @mcp.tool(description="Full-text search across LaTeX and BibTeX sources, optionally limited to one project "
+                          "or to projects made or changed in a time range.")
+    async def search(q: str, project: str = "", from_: From = "", to: To = "", by: By = "") -> str:
+        return await call(tools.search, q, project or None, from_, to, by)
 
     @mcp.tool(description="List files and icons of a project's main version (optional state: used|missing|unresolved|unused).")
     async def list_assets(project: str, state: str = "") -> str:
@@ -437,9 +458,10 @@ def _build(tools: Tools, scope_name: str) -> FastMCP:
     async def references(project: str) -> str:
         return await call(tools.references, project)
 
-    @mcp.tool(description="Timeline of versions, saved states and git commits for a project.")
-    async def timeline(project: str) -> str:
-        return await call(tools.timeline, project)
+    @mcp.tool(description="Timeline of versions, saved states and git commits for a project. "
+                          "`changes` tells the same across all projects, with a time range.")
+    async def timeline(project: str, from_: From = "", to: To = "") -> str:
+        return await call(tools.timeline, project, from_, to)
 
     @mcp.tool(description="Compare two timeline points (keys like v12, s98 or g12:abc) of a project.")
     async def compare_versions(project: str, a: str, b: str) -> str:
@@ -453,13 +475,13 @@ def _build(tools: Tools, scope_name: str) -> FastMCP:
     async def checks(project: str) -> str:
         return await call(tools.checks, project)
 
-    @mcp.tool(description="List LaTeX leftover files (optionally for one project).")
-    async def leftovers(project: str = "") -> str:
-        return await call(tools.leftovers, project or None)
+    @mcp.tool(description="List LaTeX leftover files (optionally for one project, or by when they were written).")
+    async def leftovers(project: str = "", from_: From = "", to: To = "") -> str:
+        return await call(tools.leftovers, project or None, from_, to)
 
     @mcp.tool(description="List your computers and lent computers with online status and TeX capabilities.")
-    async def list_computers() -> str:
-        return await call(tools.list_computers)
+    async def list_computers(from_: From = "", to: To = "", by: By = "") -> str:
+        return await call(tools.list_computers, from_, to, by)
 
     if scope_name == "full":
         @mcp.tool(description="Replace a unique occurrence of old_text with new_text in a file (undoable).")
@@ -531,7 +553,7 @@ def _build(tools: Tools, scope_name: str) -> FastMCP:
     return mcp
 
 
-def create_mcp(app: FastAPI) -> tuple[dict[str, FastMCP], ASGIApp]:
+def create_mcp(app: FastAPI) -> tuple[dict[str, Server], ASGIApp]:
     tools = Tools(app)
     servers = {s: _build(tools, s) for s in ("full", "read")}
     return servers, McpAuth(app, {s: m.streamable_http_app() for s, m in servers.items()})

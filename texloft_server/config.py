@@ -23,6 +23,9 @@ class Settings:
     model: str = "qwen2.5:7b"
     embed_model: str = "bge-m3"
     demo_ai: str = ""                               # "" outside the demo; off | fake | real inside it
+    tz: str = "UTC"                                 # what `today` means in lists, searches and `changes`
+    notify_url: str = ""                            # alerts to Pingdesk; off unless both are set
+    notify_key: str = ""
     build_timeout: float = 300.0
     run_background: bool = True                     # sweeps and presence checks; tests turn this off
 
@@ -38,4 +41,7 @@ class Settings:
             ollama=os.environ.get("TEXLOFT_OLLAMA", "http://127.0.0.1:11434").rstrip("/"),
             model=os.environ.get("TEXLOFT_MODEL", "qwen2.5:7b"),
             embed_model=os.environ.get("TEXLOFT_EMBED_MODEL", "bge-m3"),
+            tz=os.environ.get("TEXLOFT_TZ", "").strip() or "UTC",
+            notify_url=os.environ.get("NOTIFY_URL", "").strip(),
+            notify_key=os.environ.get("NOTIFY_KEY", "").strip(),
         )

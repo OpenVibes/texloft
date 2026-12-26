@@ -15,10 +15,11 @@ from pydantic import BaseModel
 from . import bib, checks
 from .core import Core
 from .db import Conflict, Invalid, NotFound, Unauthorized, iso, jload, marks
-from .deps import Ctx, current, maybe, need_full
+from .deps import Ctx, From, current, maybe, need_full
 from .hub import Offline, PressError, Timeout
 from .store.builds import _rel_path
 from .store.paths import inside, join, relative
+from .timewords import within
 
 router = APIRouter(prefix="/api/v1")
 
@@ -419,9 +420,10 @@ def share_version(vid: int, request: Request, body: ShareLinkIn | None = None,
 
 
 @router.get("/projects/{pid}/links")
-def project_links(pid: int, request: Request, ctx: Ctx = Depends(current)) -> dict[str, Any]:
+def project_links(pid: int, request: Request, start: From = None, to: str | None = None,
+                  ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
-    return {"links": core.projects.links(core.lib(ctx.uid), pid)}
+    return {"links": core.projects.links(core.lib(ctx.uid), pid, start, to)}
 
 
 @router.delete("/links/{lid}")
@@ -490,20 +492,17 @@ def get_build_pdf(bid: int, request: Request, v: str | None = Query(None),
 
 @router.get("/builds")
 def list_builds(request: Request, project_id: int | None = Query(None), version_id: int | None = Query(None),
-                limit: int = Query(30, ge=1, le=200), ctx: Ctx = Depends(current)) -> dict[str, Any]:
+                limit: int = Query(30, ge=1, le=200), start: From = None, to: str | None = None, by: str = "",
+                ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
     lib = core.lib(ctx.uid)
+    where, args = within(start, to, by, core.changes.tz, "queued_at", "COALESCE(finished_at, started_at, queued_at)")
     if version_id is not None:
-        v = lib.version(version_id)
-        rows = core.db.q("SELECT * FROM builds WHERE version_id=? ORDER BY id DESC LIMIT ?", (v["id"], limit))
+        mine, ids = "version_id=?", [lib.version(version_id)["id"]]
     elif project_id is not None:
-        p = lib.project(project_id)
-        rows = core.db.q("SELECT * FROM builds WHERE project_id=? ORDER BY id DESC LIMIT ?", (p["id"], limit))
+        mine, ids = "project_id=?", [lib.project(project_id)["id"]]
     else:
         pids = lib.visible_project_ids()
-        if pids:
-            rows = core.db.q(f"SELECT * FROM builds WHERE user_id=? OR project_id IN ({marks(len(pids))}) "
-                             f"ORDER BY id DESC LIMIT ?", [ctx.uid] + pids + [limit])
-        else:
-            rows = core.db.q("SELECT * FROM builds WHERE user_id=? ORDER BY id DESC LIMIT ?", (ctx.uid, limit))
+        mine, ids = f"(user_id=? OR project_id IN ({marks(len(pids))}))", [ctx.uid] + (pids or [0])
+    rows = core.db.q(f"SELECT * FROM builds WHERE {' AND '.join([mine, *where])} ORDER BY id DESC LIMIT ?", [*ids, *args, limit])
     return {"builds": [lib.build_out(b) for b in rows]}

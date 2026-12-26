@@ -9,8 +9,9 @@ from pydantic import BaseModel
 
 from .core import Core, clean_roots
 from .db import Conflict, Invalid, NotFound, jdump, jload, marks
-from .deps import Ctx, current, need_full
+from .deps import Ctx, From, current, need_full
 from .store.library import scan_out
+from .timewords import within
 
 router = APIRouter(prefix="/api/v1")
 
@@ -56,9 +57,10 @@ class ScanIn(BaseModel):
 
 
 @router.get("/computers")
-def list_computers(request: Request, ctx: Ctx = Depends(current)) -> dict[str, Any]:
+def list_computers(request: Request, start: From = None, to: str | None = None, by: str = "",
+                   ctx: Ctx = Depends(current)) -> dict[str, Any]:
     lib = _core(request).lib(ctx.uid)
-    return {"computers": [lib.computer_out(c) for c in lib.computers()]}
+    return {"computers": [lib.computer_out(c) for c in lib.computers(start, to, by)]}
 
 
 @router.post("/computers")
@@ -103,8 +105,7 @@ def patch_computer(cid: int, body: ComputerPatch, request: Request, ctx: Ctx = D
             raise Conflict("This computer can't be lent without a build sandbox (bwrap).")
         sets["lent"] = 1 if body.lent else 0
     if sets:
-        core.db.x(f"UPDATE computers SET {', '.join(f'{k}=?' for k in sets)} WHERE id=?", [*sets.values(), c["id"]])
-        core.bump_config(c["id"])
+        core.edit_computer(lib, c, sets, ctx.actor)
     return {"computer": lib.computer_out(lib.computer(cid))}
 
 
@@ -141,17 +142,18 @@ def request_scan(request: Request, body: ScanIn | None = None, ctx: Ctx = Depend
 
 @router.get("/scans")
 def list_scans(request: Request, computer_id: int | None = Query(None), limit: int = Query(20, ge=1, le=200),
-               ctx: Ctx = Depends(current)) -> dict[str, Any]:
+               start: From = None, to: str | None = None, by: str = "", ctx: Ctx = Depends(current)) -> dict[str, Any]:
     core = _core(request)
     lib = core.lib(ctx.uid)
+    where, args = within(start, to, by, core.changes.tz, "started_at", "COALESCE(finished_at, started_at)")
     if computer_id is not None:
         cids = [lib.computer(computer_id)["id"]]
     else:
         cids = [c["id"] for c in lib.computers() if c["user_id"] == ctx.uid]
     if not cids:
         return {"scans": []}
-    rows = core.db.q(f"SELECT * FROM scans WHERE computer_id IN ({marks(len(cids))}) ORDER BY id DESC LIMIT ?",
-                     cids + [limit])
+    only = " AND ".join([f"computer_id IN ({marks(len(cids))})", *where])
+    rows = core.db.q(f"SELECT * FROM scans WHERE {only} ORDER BY id DESC LIMIT ?", [*cids, *args, limit])
     return {"scans": [scan_out(s) for s in rows]}
 
 

@@ -15,7 +15,7 @@ from collections import Counter
 from typing import TYPE_CHECKING, Any
 
 from .. import diffing, grouping
-from ..db import jdump, jload, marks
+from ..db import SYSTEM, jdump, jload, marks
 from ..tex import parse
 from .library import is_text, watchers
 from .paths import stem
@@ -64,6 +64,9 @@ class Updater:
         self.last_error: str | None = None
 
     def request(self, uid: int, delay: float = 1.0) -> None:
+        self.db.after(lambda: self._wake(uid, delay))           # never before the change it is about is saved
+
+    def _wake(self, uid: int, delay: float) -> None:
         with self.cond:
             self.pending[uid] = time.time() + delay
             if self.thread is None or not self.thread.is_alive():
@@ -240,6 +243,7 @@ class Updater:
         changed: set[int] = set()
         used: set[int] = set()
         now = time.time()
+        was, known = {i: r["project_id"] for i, r in by_id.items()}, set(projects)
         clusters = sorted(result.clusters, key=lambda c: (c.get("project_id") is None, min(c["doc_ids"])))
         with self.db.tx():
             for cl in clusters:
@@ -302,8 +306,26 @@ class Updater:
                 if not self.db.val("SELECT 1 FROM versions WHERE project_id=?", (pid,)):
                     self._fold_away(pid)
                     changed.add(pid)
+            self._note(uid, by_id, was, known)
             self.suggestions(uid, result.suggestions, by_id)
         return changed
+
+    def _note(self, uid: int, by_id: dict[int, dict[str, Any]], was: dict[int, int | None], known: set[int]) -> None:
+        """Quiet lines for the documents this run made and the versions it found for those already there. Drawings
+        that belong to another document get none."""
+        found: dict[int, list[dict[str, Any]]] = {}
+        for i, v in by_id.items():
+            if v["project_id"] not in known or was[i] is None:
+                found.setdefault(v["project_id"], []).append(v)
+        for pid, vs in found.items():
+            p = self.db.one("SELECT title, part_of FROM projects WHERE id=?", (pid,))
+            if not p or p["part_of"]:
+                continue
+            computer = self.db.val("SELECT name FROM computers WHERE id=?", (vs[0]["computer_id"],))
+            roots, new = [v["root"] for v in vs], all(was[v["id"]] is None for v in vs)
+            self.core.activity.log(uid, SYSTEM, "version.found" if pid in known else "project.found",
+                                   roots[0] if pid in known else p["title"], pid,
+                                   {"computer": computer, "roots": roots[:20], "new": new}, quiet=True)
 
     def _parts(self, uid: int, parts: list[dict[str, Any]], by_id: dict[int, dict[str, Any]],
                projects: dict[int, dict[str, Any]], used: set[int], rule_val: dict) -> set[int]:
@@ -381,6 +403,9 @@ class Updater:
             self.db.x("UPDATE builds SET project_id=? WHERE project_id=?", (heir, pid))
             self.db.x("UPDATE states SET project_id=? WHERE project_id=?", (heir, pid))
             self.db.x("UPDATE share_links SET project_id=? WHERE project_id=?", (heir, pid))
+        if p and not p["part_of"]:
+            into = self.db.val("SELECT title FROM projects WHERE id=?", (heir,)) if heir else None
+            self.core.activity.log(p["user_id"], SYSTEM, "project.gone", p["title"], pid, {"into": into}, quiet=True)
         self.db.x("DELETE FROM projects WHERE id=?", (pid,))
 
     def suggestions(self, uid: int, sugg: list[dict[str, Any]], by_id: dict[int, dict[str, Any]]) -> None:

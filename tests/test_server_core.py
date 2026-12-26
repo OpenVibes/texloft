@@ -429,7 +429,7 @@ def test_landing_press_bundle_adopt_and_sse_isolation(env: dict[str, Any], tmp_p
     bundled.write_text(r_press.text, encoding="utf-8")
     proc = subprocess.run([sys.executable, str(bundled), "--version"], capture_output=True, text=True, timeout=15)
     assert proc.returncode == 0, proc.stderr
-    assert "0.2.0" in proc.stdout
+    assert "0.2.3" in proc.stdout
 
     # Adopt missing file from `found` + undo
     t1, u1 = env["make_user"]("adopt@example.com")

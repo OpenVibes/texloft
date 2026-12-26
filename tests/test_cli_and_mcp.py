@@ -48,16 +48,16 @@ def test_mcp_read_and_full_keys_and_undo(env: dict[str, Any]) -> None:
     assert client.post("/mcp", headers={"Authorization": f"Bearer {fp.token}"},
                        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).status_code == 403
 
-    # Read key lists ONLY the 14 read tools
+    # Read key lists ONLY the 15 read tools
     r_tools = {t["name"] for t in _mcp_call(client, rk, "tools/list")["result"]["tools"]}
     expected_read = {
         "overview", "list_projects", "get_project", "read_file", "outline", "search",
         "list_assets", "references", "timeline", "compare_versions", "get_build",
-        "checks", "leftovers", "list_computers",
+        "checks", "leftovers", "list_computers", "changes",
     }
     assert r_tools == expected_read
 
-    # Full key lists all 26 tools
+    # Full key lists all 27 tools
     f_tools = {t["name"] for t in _mcp_call(client, fk, "tools/list")["result"]["tools"]}
     expected_write = {
         "edit_file", "write_file", "build", "new_project", "update_project",

@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import Request
+from fastapi import Query, Request
 
 from .db import Actor, Forbidden, Unauthorized
 
 COOKIE = "txs"
 CSRF_HEADER = "x-texloft"
 PRESS_PREFIX = "/api/v1/press/"
+From = Annotated[str | None, Query(alias="from")]       # `from` is a word Python keeps for itself
 
 
 @dataclass(frozen=True)
@@ -39,8 +40,8 @@ class Ctx:
     @property
     def actor(self) -> Actor:
         if self.token["kind"] == "key":
-            return Actor(self.token["name"] or "API key", "mcp" if self.via == "mcp" else "api", self.uid)
-        return Actor(self.user.get("name") or self.user["email"].split("@")[0], self.via, self.uid)
+            return Actor(self.token["name"] or "API key", "mcp" if self.via == "mcp" else "api", self.uid, "agent")
+        return Actor(self.user.get("name") or self.user["email"].split("@")[0], self.via, self.uid, "me")
 
 
 def bearer(request: Request) -> tuple[str | None, bool]:

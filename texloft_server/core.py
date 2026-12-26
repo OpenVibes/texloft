@@ -13,10 +13,12 @@ from .ai import AI
 from .auth import Auth
 from .blobs import Blobs
 from .bus import Bus
+from .changes import Changes
 from .config import Settings
 from .covers import Covers
 from .db import DB, Actor, Conflict, Forbidden, GatewayTimeout, Invalid, Locked, LoftError, NotFound, jdump, jload
 from .hub import Hub, Offline, PressError, Result, Timeout
+from .notify import Notifier
 from .store.activity import Activity
 from .store.builds import Builds
 from .store.cleaning import Cleaning
@@ -55,7 +57,9 @@ class Core:
         self.db = DB(settings.data / "texloft.sqlite")
         self.blobs = Blobs(self.db, settings.data)
         self.auth = Auth(self.db, settings.registration, settings.session_days)
-        self.bus = Bus()
+        self.bus = Bus(self.db.after)
+        self.changes = Changes(self.db, settings.tz)
+        self.notifier = Notifier("texloft", self.db.path, settings.notify_url, settings.notify_key, settings.tz)
         self.hub = Hub(on_seen=self._seen)
         self.loop: asyncio.AbstractEventLoop | None = None
         self.started = time.time()
@@ -158,20 +162,33 @@ class Core:
         if not name:
             raise Invalid("Give the computer a name.")
         roots = clean_roots(roots or ["~"])
-        cid = self.db.x("INSERT INTO computers(user_id, name, os, roots, created_at) VALUES(?,?,?,?,?)",
-                        (lib.uid, name, os_ if os_ in ("linux", "mac", "other") else "linux", jdump(roots),
-                         time.time())).lastrowid
-        raw, _ = self.auth.issue(lib.uid, "key", f"{name} press", "press", computer_id=cid)
-        self.activity.log(lib.uid, actor, "computer.add", name)
+        now = time.time()
+        with self.db.tx():
+            cid = self.db.x("INSERT INTO computers(user_id, name, os, roots, created_at, updated_at) VALUES(?,?,?,?,?,?)",
+                            (lib.uid, name, os_ if os_ in ("linux", "mac", "other") else "linux", jdump(roots), now, now)).lastrowid
+            raw, _ = self.auth.issue(lib.uid, "key", f"{name} press", "press", computer_id=cid)
+            self.activity.log(lib.uid, actor, "computer.add", name, object=f"computer:{cid}")
         return self.db.one("SELECT * FROM computers WHERE id=?", (cid,)) or {}, raw
 
     def new_press_key(self, lib: Library, cid: Any, actor: Actor) -> str:
         c = lib.computer(cid)
-        self.db.x("DELETE FROM tokens WHERE computer_id=? AND scope='press'", (c["id"],))
-        raw, _ = self.auth.issue(lib.uid, "key", f"{c['name']} press", "press", computer_id=c["id"])
+        with self.db.tx():
+            self.db.x("DELETE FROM tokens WHERE computer_id=? AND scope='press'", (c["id"],))
+            raw, _ = self.auth.issue(lib.uid, "key", f"{c['name']} press", "press", computer_id=c["id"])
+            self.db.x("UPDATE computers SET updated_at=? WHERE id=?", (time.time(), c["id"]))
+            self.activity.log(lib.uid, actor, "computer.key", c["name"], object=f"computer:{c['id']}")
         self.hub.forget(c["id"])
-        self.activity.log(lib.uid, actor, "computer.key", c["name"])
         return raw
+
+    def edit_computer(self, lib: Library, c: dict[str, Any], sets: dict[str, Any], actor: Actor) -> None:
+        with self.db.tx():
+            self.db.x(f"UPDATE computers SET {', '.join(f'{k}=?' for k in sets)}, updated_at=? WHERE id=?",
+                      [*sets.values(), time.time(), c["id"]])
+            changed = [k for k in sets if sets[k] != c[k]]
+            if changed:
+                self.activity.log(lib.uid, actor, "computer.update", sets.get("name") or c["name"], None, {"fields": changed},
+                                  object=f"computer:{c['id']}", quiet=True)
+            self.bump_config(c["id"])
 
     def delete_computer(self, lib: Library, cid: Any, actor: Actor) -> None:
         c = lib.computer(cid)
@@ -181,13 +198,15 @@ class Core:
             for vid in vids:
                 self.db.x("DELETE FROM fts WHERE vid=?", (vid,))
             self.db.x("DELETE FROM computers WHERE id=?", (c["id"],))
-            self.db.x("DELETE FROM projects WHERE user_id IN (SELECT id FROM users) AND id NOT IN "
-                      "(SELECT DISTINCT project_id FROM versions WHERE project_id IS NOT NULL) AND id IN "
-                      "(SELECT id FROM projects WHERE user_id=?)", (lib.uid,))
+            empty = "user_id=? AND id NOT IN (SELECT project_id FROM versions WHERE project_id IS NOT NULL)"
+            for p in self.db.q(f"SELECT id, title FROM projects WHERE part_of IS NULL AND {empty}", (lib.uid,)):
+                self.activity.log(lib.uid, actor, "project.gone", p["title"], p["id"], {"computer": c["name"]}, quiet=True)
+            self.db.x(f"DELETE FROM projects WHERE {empty}", (lib.uid,))
+            self.activity.log(lib.uid, actor, "computer.delete", c["name"], None, {"versions": len(vids)},
+                              object=f"computer:{c['id']}")
         for vid in vids:
             self.blobs.drop_refs(f"v:{vid}")
         self.hub.forget(c["id"])
-        self.activity.log(lib.uid, actor, "computer.delete", c["name"], None, {"versions": len(vids)})
         for uid in uids:
             self.bus.publish([uid], {"type": "library.changed", "project_ids": None})
 
@@ -213,6 +232,7 @@ class Core:
                 self.db.x("DELETE FROM states WHERE id=?", (s["id"],))
                 self.blobs.drop_refs(f"s:{s['id']}")
         self.cleaning.sweep()
+        self.activity.sweep()
         self.builds.sweep()
         self.db.x("DELETE FROM share_links WHERE expires_at<?", (time.time() - 30 * 86400,))
         self.db.x("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at<?", (time.time(),))
