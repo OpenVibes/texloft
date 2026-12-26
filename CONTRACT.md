@@ -14,6 +14,7 @@ computer is offline (`code:"offline"`) or isn't lent to you any more (`code:"not
   (`dir`), with `/`, and may start with `../` only if that file is already one of the version's files.
 - `sha` is the lowercase hex SHA-256 of a file's bytes.
 - Lists that page return `next_cursor` (string|null); pass it back as `cursor`.
+- Since 0.2.3 lists and searches take `from`, `to` and most also `by=created|updated` ([docs/CHANGES.md](docs/CHANGES.md)); what can't be read is a `400`. Without them they answer as before.
 
 ### Auth
 
@@ -47,11 +48,11 @@ online bool (seen in the last 60 s), last_seen|null, press_version|null,
 tex {engines ["pdflatex","xelatex","lualatex"], latexmk bool, biber bool, synctex bool, latexdiff bool, distribution "TeX Live 2025"|null, sandbox bool}|null,
 auto_scan_hours number (default 6, 0 = only by hand), watch bool (default true), auto_clean "off|after_build|daily", pdf_beside bool (default true),
 lent bool (other accounts may keep projects here; only settable when tex.sandbox), scanning bool, last_scan Scan|null,
-counts {projects, versions, files, leftovers, leftover_bytes, trash_bytes}, key_prefix, created_at
+counts {projects, versions, files, leftovers, leftover_bytes, trash_bytes}, key_prefix, created_at, updated_at (its settings or key)
 ```
 
 ### Scan
-`{id, computer_id, trigger "button|schedule|first|watch|cli", status "running|done|failed", started_at, finished_at|null, counts {folders, tex_files, versions, added, changed, removed, files}, error|null}`
+`{id, computer_id, trigger "button|schedule|first|watch|cli", status "running|done|failed", started_at, finished_at|null, counts {folders, tex_files, versions, added, changed, removed, files}, error|null, created_at (= started_at), updated_at (= finished_at, else started_at)}`
 
 ### Project
 ```
@@ -73,7 +74,7 @@ relation "main|draft|backup|variant", ordinal int (1 = oldest), document_class, 
 words, sections int, figures int, tables int, equations int, citations int, pages|null,
 files int, missing int, size (bytes of all its files), modified_at (its newest own change: a bibliography or figure that other versions also use doesn't count), pdf "fresh|stale|missing|building|failed", pdf_url|null, pdf_sha|null, pdf_at|null, cover_url|null,
 last_build BuildBrief|null, change_note|null ("what changed since the version before"), copies [{computer_id, computer, path, modified_at}], git {repo, branch}|null,
-online bool, removed bool (gone from disk; its last sources and PDF are still here)
+online bool, removed bool (gone from disk; its last sources and PDF are still here), created_at (when Texloft found it), updated_at
 ```
 `VersionDetail` = Version + `outline [{level 0-6, title, path, line, number|null}]`, `abstract|null`, `packages [string]`, `macros int`, `todos [{path,line,text}]`.
 
@@ -91,7 +92,7 @@ used_by [{path, line, command}], meta {width?, height?, pages?, format?}, thumb_
 ```
 id, version_id, project_id, status "queued|running|ok|failed|cancelled|timeout", trigger "button|auto|agent|compare|check", engine, requested_by string,
 queued_at, started_at|null, seconds number|null, pages|null, pdf_url|null, pdf_sha|null, sandboxed bool,
-errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem] (only in GET /builds/{id})
+errors int, warnings int, badboxes int, leftovers_removed int, created_at (= queued_at), updated_at (its last step), problems [Problem] (only in GET /builds/{id})
 ```
 `BuildBrief` = the first rows without `problems`.
 `Problem` = `{i int, level "error|warning|badbox|info", path|null, line|null, message, hint|null, excerpt|null, package|null, over_pt number|null}`
@@ -107,7 +108,7 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 `{path (~), size, modified_at, ext, stem, computer_id, project_id|null}`
 
 ### TrashEntry
-`{id, computer_id, computer, at, files int, bytes, reason "button|after_build|daily|agent|replaced", why (the reason in words), paths [string] (≤ 50), expires_at, project_id|null, kind "leftovers|file|pdf"}` (`pdf`, reason `replaced`: a PDF beside the source that Texloft didn't write, kept when a build put a new one there)
+`{id, computer_id, computer, at, files int, bytes, reason "button|after_build|daily|agent|replaced", why (the reason in words), paths [string] (≤ 50), expires_at, project_id|null, kind "leftovers|file|pdf", created_at (= at)}` (`pdf`, reason `replaced`: a PDF beside the source that Texloft didn't write, kept when a build put a new one there)
 
 ### Activity
 `{id, at, who, via "web|app|api|mcp|cli|press", action, label (the action in words, "Shared a document"), target, project_id|null, detail {}, can_undo bool, undone bool}`
@@ -141,25 +142,25 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 
 ## Computers
 
-- `GET /computers` → `{computers:[Computer]}` (yours, then lent ones).
+- `GET /computers?from=&to=&by=` → `{computers:[Computer]}` (yours, then lent ones).
 - `POST /computers {name, os?, roots?}` → `{computer, token, install {linux, mac} (one-line commands using the request's address)}`. `token` shown once.
 - `PATCH /computers/{id}` any of `name, roots, ignore, enabled, auto_scan_hours, watch, auto_clean, pdf_beside, lent` → `{computer}`.
 - `POST /computers/{id}/key` → `{token, install}` (replaces the key). `DELETE /computers/{id}` → `{ok}` (removes what was scanned from it; nothing on the computer).
-- `POST /scan {computer_ids?}` → `{requested:[int], offline:[int]}`. `GET /scans?computer_id=&limit=20` → `{scans:[Scan]}`. `GET /scans/{id}`.
+- `POST /scan {computer_ids?}` → `{requested:[int], offline:[int]}`. `GET /scans?computer_id=&limit=20&from=&to=&by=` → `{scans:[Scan]}`. `GET /scans/{id}`.
 - `GET /computers/{id}/folders?path=~` → `{path, parent|null, folders:[{name, path}]}` (folder picker, only your own computers).
 
 ## Library
 
-- `GET /projects?q=&kind=&status=&shelf=&computer=&tag=&pdf=&starred=&hidden=&shared=&parts=0|1&sort=updated|title|deadline|size|created&limit=60&cursor=` → `{projects:[Project], next_cursor, total, facets {kinds{}, statuses{}, tags{}, pdf{}, shared int, hidden int}}`. Without `kind`, templates are left out (the facet still counts them); drawings with `part_of` are left out unless `parts=1` or `kind=figure`.
+- `GET /projects?q=&kind=&status=&shelf=&computer=&tag=&pdf=&starred=&hidden=&shared=&parts=0|1&sort=updated|title|deadline|size|created&limit=60&cursor=&from=&to=&by=` (`updated`: the newest source change, as shown in `updated_at`) → `{projects:[Project], next_cursor, total, facets {kinds{}, statuses{}, tags{}, pdf{}, shared int, hidden int}}`. Without `kind`, templates are left out (the facet still counts them); drawings with `part_of` are left out unless `parts=1` or `kind=figure`.
 - `GET /projects/{id}` → `{project, versions:[Version] (the main one first, then newest to oldest), suggestions:[Suggestion], shelves:[…], shares:[{user_id, name, email, role}] (owner only)}`.
 - `PATCH /projects/{id}` any of `title, kind, status, deadline, venue, page_limit, blind, engine, shell_escape, auto_build, note, tags, starred, hidden, shelf_ids` → `{project}`.
 - `POST /projects/{id}/main {version_id|null}` pins the main version (null = automatic again).
 - `POST /projects/merge {project_ids:[≥2], into}` → `{project}`. `POST /projects/{id}/split {version_ids:[…], title?}` → `{project (the new one)}`. Both undoable and remembered.
-- `GET /suggestions` → `{suggestions:[Suggestion]}`; `POST /suggestions/{id}/accept` → `{project}`; `POST /suggestions/{id}/dismiss`.
+- `GET /suggestions?from=&to=` → `{suggestions:[Suggestion]}`; `POST /suggestions/{id}/accept` → `{project}`; `POST /suggestions/{id}/dismiss`.
 - `POST /projects/{id}/shares {email, role "viewer|editor"}` / `DELETE /projects/{id}/shares/{user_id}`. An editor is refused (`422`) while a version lies loose in a shared folder (home, Desktop, Documents, Downloads or a scan root); such a version added later answers `403` to the editor.
-- `GET /shelves` → `{shelves:[{id, name, color|null, projects int, covers [url] (≤3)}]}`; `POST /shelves {name, color?}`; `PATCH /shelves/{id}`; `DELETE /shelves/{id}`; `POST /shelves/{id}/projects {add?:[int], remove?:[int]}`.
+- `GET /shelves?from=&to=&by=` → `{shelves:[{id, name, color|null, projects int, covers [url] (≤3), created_at, updated_at}]}`; `POST /shelves {name, color?}`; `PATCH /shelves/{id}`; `DELETE /shelves/{id}`; `POST /shelves/{id}/projects {add?:[int], remove?:[int]}`.
 - `GET /home` → `{counts {projects, versions, copies, computers_online, computers, missing, stale_pdfs, leftovers, leftover_bytes, suggestions}, recent:[Project ≤8], deadlines:[Project], attention:[{kind "missing|failed|stale|suggestion|leftovers|offline", text, project_id|null, computer_id|null, count}], building:[Build], last_scan|null}`.
-- `GET /search?q=&project_id=&kind=tex|bib&limit=40` → `{projects:[Project ≤6], hits:[{project_id, project, version_id, path, line, text, marks [[start,end]]}], total}`. Main versions first; copies never repeat.
+- `GET /search?q=&project_id=&kind=tex|bib&limit=40&from=&to=&by=` (projects made or changed then) → `{projects:[Project ≤6], hits:[{project_id, project, version_id, path, line, text, marks [[start,end]]}], total}`. Main versions first; copies never repeat.
 
 ### New documents
 
@@ -181,15 +182,15 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 - `GET /versions/{id}/references` → `{entries:[{key, type, title, authors, year, venue, doi|null, url|null, path, line, cited int, preprint bool, duplicate_of|null}], missing:[{key, used_by:[{path,line}]}], totals {entries, cited, uncited, missing, preprints, duplicates}}`.
 - `GET /versions/{id}/checks` → `{ran_at, built bool, items:[{id, level "error|warning|info|ok", title, detail, where:[{path, line}]}], totals {error, warning, info, ok}}`; `POST /versions/{id}/checks {build? bool}` re-runs (building first if asked) → the same.
 - `GET /versions/{id}/export?what=sources|arxiv|pdf` → a zip (only the used files; `arxiv` adds the `.bbl`, strips comments and flattens figure folders) or the PDF.
-- `POST /versions/{id}/share {days? 30}` → `{id, url_path "/s/<token>", expires_at}`; `GET /projects/{id}/links` → `{links:[{id, version_id, created_at, expires_at, opens}]}`; `DELETE /links/{id}`. Only the owner of the project can make or see links.
+- `POST /versions/{id}/share {days? 30}` → `{id, url_path "/s/<token>", expires_at}`; `GET /projects/{id}/links?from=&to=` → `{links:[{id, version_id, created_at, expires_at, opens}]}`; `DELETE /links/{id}`. Only the owner of the project can make or see links.
 
 ## Builds
 
-- `POST /versions/{id}/build {engine?, clean? bool (start from nothing), trigger?}` → `{build}`. `POST /builds/{id}/cancel`. `GET /builds/{id}` → `{build}` with problems. `GET /builds/{id}/log` → `text/plain`. `GET /builds?project_id=&version_id=&limit=30` → `{builds}`.
+- `POST /versions/{id}/build {engine?, clean? bool (start from nothing), trigger?}` → `{build}`. `POST /builds/{id}/cancel`. `GET /builds/{id}` → `{build}` with problems. `GET /builds/{id}/log` → `text/plain`. `GET /builds?project_id=&version_id=&limit=30&from=&to=&by=` → `{builds}`.
 
 ## Timeline and compare
 
-- `GET /projects/{id}/timeline?limit=100` → `{moments:[Moment]}` newest first (`commit` moments are read from git when the computer is online).
+- `GET /projects/{id}/timeline?limit=100&from=&to=` → `{moments:[Moment]}` newest first (`commit` moments are read from git when the computer is online).
 - `GET /projects/{id}/moment?key=&path=` → `{key, files:[{path, size}], path, text}` (path defaults to the root). `POST /projects/{id}/restore {key, path}` → writes that text back as a normal save → `{path, sha, state_key}`.
 - `GET /projects/{id}/compare?a=&b=&path=` → `{a Moment, b Moment, files:[{path, status "same|changed|added|removed", added int, removed int}], path, hunks:[{a_line, b_line, rows:[{t "eq|del|add|mod", a?, b?, spans? [{t "eq|del|add", s}]}]}], stats {words_added, words_removed, sections_changed [string]}, note|null}`.
   `mod` rows carry word-level `spans`; long equal stretches are cut to 3 lines of context.
@@ -197,9 +198,9 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 
 ## Cleaning
 
-- `GET /leftovers?project_id=&computer_id=` → `{items:[Leftover] (≤ 2000), totals {files, bytes, by_ext{ext:{files,bytes}}, by_computer:[{id,name,files,bytes,online}]}}` (as of the last scan).
+- `GET /leftovers?project_id=&computer_id=&from=&to=` (when the file was written) → `{items:[Leftover] (≤ 2000), totals {files, bytes, by_ext{ext:{files,bytes}}, by_computer:[{id,name,files,bytes,online}]}}` (as of the last scan).
 - `POST /leftovers/clean {project_id?|computer_id?|paths? [{computer_id, path}], confirm true}` → `{entries:[TrashEntry], skipped:[{path, why}]}`. The press re-checks every rule before moving anything.
-- `GET /trash` → `{entries:[TrashEntry], bytes}`; `POST /trash/{id}/restore` → `{restored int, skipped:[…], names:[path]}` (what's skipped stays in the trash; a `pdf` whose place is taken comes back as `name (date).pdf`, listed in `names`); `DELETE /trash/{id}` (for good).
+- `GET /trash?from=&to=&by=` → `{entries:[TrashEntry], bytes}`; `POST /trash/{id}/restore` → `{restored int, skipped:[…], names:[path]}` (what's skipped stays in the trash; a `pdf` whose place is taken comes back as `name (date).pdf`, listed in `names`); `DELETE /trash/{id}` (for good).
 
 ## AI
 
@@ -218,7 +219,8 @@ errors int, warnings int, badboxes int, leftovers_removed int, problems [Problem
 ## Settings, activity, storage
 
 - `GET /settings` → `{theme "dark|paper", editor {wrap, vim bool, font_size, spell bool, autosave bool}, build_on_save bool, notify {builds "all|failed|off", scans bool}}`; `PATCH /settings` (merges).
-- `GET /activity?project_id=&limit=60&before=` → `{activity:[Activity], next_before|null}`; `POST /activity/{id}/undo` → `{ok, undid}` (`409` if it changed again since; `{force:true}` to insist).
+- `GET /activity?project_id=&limit=60&before=&from=&to=` → `{activity:[Activity], next_before|null}`; `POST /activity/{id}/undo` → `{ok, undid}` (`409` if it changed again since; `{force:true}` to insist).
+- `GET /changes?from=&to=&kinds=&actor=&limit=50&cursor=` → `{changes:[{id, at, kind, object, title, actor {type "me|agent|app", name, via}, summary, can_undo bool, undone bool}], next_cursor|null}`: everything in your library and what you or its computer did in documents shared with you, newest first, also builds and what a computer found, changed or lost on disk (those lines aren't in `/activity`). `id` works in `POST /activity/{id}/undo`. A sitting in the editor is one change whose time moves on. Kinds: `texloft.` + `project.created|updated|deadline_set|merged|split|shared|unshared|deleted`, `file.created|updated|deleted|restored`, `version.created|updated|deleted|restored`, `build.done|failed`, `shelf.created|updated|deleted|restored`, `suggestion.dismissed|restored`, `link.created|deleted`, `computer.created|updated|deleted`, `leftovers.deleted|restored`, `pdf.replaced|restored`, `trash.restored|purged`.
 - `GET /storage` → `{server {sources, states, pdfs, thumbs, total}, computers:[{id, name, projects_bytes, figures_bytes, leftovers_bytes, trash_bytes, build_cache_bytes}], biggest:[{project_id, title, bytes}]}`.
 
 ## Press API (press key only)
@@ -250,5 +252,5 @@ The press refuses any path that isn't inside a root (or the guest folder of the 
 
 `/mcp`, streamable HTTP, `mcp<2`, stateless, `Authorization: Bearer txk_…`. `read` keys see the read tools; `full` keys all. Results are JSON text. Writes are logged (`via:"mcp"`, who = key name) and undoable.
 
-Read: `overview()`, `list_projects(q?, kind?, status?, shelf?)`, `get_project(project)` (id or title; versions, files summary, last build), `read_file(project, path?, version?)`, `outline(project, version?)`, `search(q, project?)`, `list_assets(project, state?)`, `references(project)`, `timeline(project)`, `compare_versions(project, a, b)`, `get_build(build_id)`, `checks(project)`, `leftovers(project?)`, `list_computers()`.
+Read: `overview()`, `changes(from?, to?, kinds?, actor?, limit?, cursor?)`, `list_projects(q?, kind?, status?, shelf?, from?, to?, by?)`, `get_project(project)` (id or title; versions, files summary, last build), `read_file(project, path?, version?)`, `outline(project, version?)`, `search(q, project?, from?, to?, by?)`, `list_assets(project, state?)`, `references(project)`, `timeline(project, from?, to?)`, `compare_versions(project, a, b)`, `get_build(build_id)`, `checks(project)`, `leftovers(project?, from?, to?)`, `list_computers(from?, to?, by?)`.
 Write: `edit_file(project, path, old_text, new_text, version?)` (old_text must match once), `write_file(project, path, text, base_sha?, version?)`, `build(project, version?, wait_s? 90)` → problems, `new_project(title, template?, computer?)`, `update_project(project, …)`, `merge_projects(projects, into)`, `split_versions(project, versions, title?)`, `set_main_version(project, version)`, `clean_leftovers(project?|computer?)`, `restore(project, key, path)`, `scan(computer?)`, `undo(activity_id)`.

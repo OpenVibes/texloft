@@ -145,7 +145,7 @@ Check status or run a scan manually at any time:
 
 ## Connect AI agents (MCP)
 
-Texloft serves a stateless streamable-HTTP MCP server at `http://<server>:8950/mcp` authenticated with `Authorization: Bearer txk_...`. Read-only keys expose the 14 read tools; full keys expose all 26 tools (every write is logged and undoable).
+Texloft serves a stateless streamable-HTTP MCP server at `http://<server>:8950/mcp` authenticated with `Authorization: Bearer txk_...`. Read-only keys expose the 15 read tools; full keys expose all 27 tools (every write is logged and undoable).
 
 Create a key in the web app under **Account → AI access**, or from the server CLI:
 
@@ -161,6 +161,12 @@ claude mcp add --transport http texloft http://100.64.0.1:8950/mcp --header "Aut
 
 Codex CLI and Gemini CLI are also supported directly from the **AI access** page in the web app.
 
+## What happened, and alerts
+
+Lists and searches take a time range, in the API and over MCP: `from`, `to` (a date, a time, or words such as `yesterday` and `last 7 days`) and `by=created|updated`. `changes` (`GET /api/v1/changes`) tells what was made, changed or deleted in that range across all your documents, by you, an agent or Texloft itself: also builds, and what a computer found, changed or lost on disk, which the activity list doesn't show. What was deleted for good stays listed there for 30 days. The rules are in [docs/CHANGES.md](docs/CHANGES.md).
+
+With `NOTIFY_URL` and `NOTIFY_KEY` set, Texloft posts an alert for each change in the server owner's library to that address (`POST /api/v1/alerts`); without them it sends nothing, and it never sends anything about the other accounts' libraries. Two kinds need an agent, when the owner did it: `texloft.build.failed` (a build started by hand that LaTeX couldn't finish) and `texloft.project.deadline_set`. All others are for information: `build.done`, `project.created`, `.updated`, `.merged`, `.split`, `.shared`, `.unshared`, `file.created`, `.updated`, `.deleted`, `.restored`, `version.updated`, `shelf.created`, `.deleted`, `.restored`, `suggestion.dismissed`, `.restored`, `link.created`, `.deleted`, `computer.created`, `.updated`, `.deleted`, `leftovers.deleted`, `.restored`, `pdf.restored`, `trash.restored`, `.purged`. Builds after every save and what the computers do by themselves send none.
+
 ## Settings
 
 Set these in `server/.env` (see `server/.env.example`) or as environment variables:
@@ -172,6 +178,8 @@ Set these in `server/.env` (see `server/.env.example`) or as environment variabl
 | `TEXLOFT_PORT` | `8950` | HTTP port |
 | `TEXLOFT_REGISTRATION` | `invite` | After the owner signs up: `closed`, `invite`, or `open` |
 | `TEXLOFT_SESSION_DAYS` | `30` | Sliding web and mobile session lifetime in days |
+| `TEXLOFT_TZ` | `UTC` | Time zone for words such as `today`, e.g. `Europe/Berlin` |
+| `NOTIFY_URL`, `NOTIFY_KEY` | empty | Where alerts about changes go, and the key for it; empty = off |
 | `TEXLOFT_AI` | `on` | Enable optional local Ollama features (`on` or `off`) |
 | `TEXLOFT_OLLAMA` | `http://127.0.0.1:11434` | Ollama base URL (reachable via `network_mode: host` in Compose) |
 | `TEXLOFT_MODEL` | `qwen2.5:7b` | Ollama chat model for summaries, diffs, error explanations and Q&A |
@@ -239,7 +247,7 @@ texloft/
 │   ├── grouping.py         Deterministic + optional AI draft clustering
 │   ├── diffing.py          LaTeX-aware word diff
 │   ├── bib.py  checks.py   Bibliography parser and "Ready to send?" checks
-│   ├── mcp_tools.py        26 MCP tools (read & full scopes)
+│   ├── mcp_tools.py        27 MCP tools (read & full scopes)
 │   ├── tex/                Stdlib-only Python 3.9+ parser, log parser and press
 │   └── web/app/            Vanilla JS web client (dark & paper themes)
 ├── android/                Kotlin + Jetpack Compose Android client
@@ -253,6 +261,7 @@ texloft/
 |---|---|
 | [docs/PRODUCT.md](docs/PRODUCT.md) | Full product behavior: discovery, grouping, building, cleaning, checks, sharing |
 | [CONTRACT.md](CONTRACT.md) | Frozen v1 REST API, Press protocol and MCP tool signatures |
+| [docs/CHANGES.md](docs/CHANGES.md) | Time ranges, `changes` and alerts, the same in all our apps |
 | [docs/INTERNALS.md](docs/INTERNALS.md) | Server and press module interfaces |
 
 ## License
